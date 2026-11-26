@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>복기 노트 — 코인 트레이딩</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#13151b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="복기노트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
   :root{
     --bg:#13151b;
@@ -292,6 +294,8 @@
     .undo-toast{width:calc(100% - 32px);justify-content:space-between;white-space:normal}
   }
 </style>
+<link rel="stylesheet" href="./pwa-install.css">
+<script defer src="./pwa-install.js"></script>
 </head>
 <body>
 <header>
@@ -315,6 +319,7 @@
       <button class="tab active" data-view="log">기록</button>
       <button class="tab" data-view="list">거래</button>
       <button class="tab" data-view="stats">통계</button>
+      <button type="button" id="pwa-install" hidden>앱 설치</button>
     </nav>
   </div>
 </header>
@@ -2186,5 +2191,13 @@ resetForm();
 restoreDraft();
 scheduleAutoSync('app-open',500);
 </script>
+<dialog id="pwa-help" aria-labelledby="pwa-help-title" aria-describedby="pwa-help-text">
+  <h2 id="pwa-help-title">코인로그 앱 설치</h2>
+  <p id="pwa-help-text"></p>
+  <div class="pwa-help-actions">
+    <form method="dialog"><button type="submit" autofocus>닫기</button></form>
+    <button type="button" id="pwa-install-now" hidden>설치</button>
+  </div>
+</dialog>
 </body>
 </html>
