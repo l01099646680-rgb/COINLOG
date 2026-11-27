@@ -1,0 +1,11 @@
+{
+  "name": "coinlog-mobile-sync-tests",
+  "private": true,
+  "scripts": {
+    "test": "node mobile-r2-recovery-test.cjs && node service-worker-test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1",
+    "fake-indexeddb": "6.2.8"
+  }
+}

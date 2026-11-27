@@ -78,8 +78,9 @@
   updateVisibility();
 
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
+    navigator.serviceWorker.register("./sw.js", {updateViaCache: "none"}).then(registration => registration.update()).catch(() => {
       // The page and its records remain usable when registration is unavailable.
     });
   }
 })();
+

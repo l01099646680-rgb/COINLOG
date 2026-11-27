@@ -12,6 +12,15 @@
 <meta name="apple-mobile-web-app-title" content="복기노트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="./icon-192.png">
+
+<link rel="stylesheet" href="./pwa-install.css">
+<script defer src="./pwa-install.js"></script>
+<meta name="theme-color" content="#13151b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="복기노트">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#13151b;
@@ -33,7 +42,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  body{line-height:1.5;padding:0 0 80px}
+  body{line-height:1.5;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
   button{font-family:inherit;cursor:pointer}
   input,select,textarea{font-family:inherit}
   ::selection{background:var(--gold);color:#000}
@@ -46,7 +55,8 @@
       var(--panel);
     padding:22px 24px 0;
   }
-  .head-inner{max-width:1400px;margin:0 auto}
+  .head-inner{width:100%;margin:0 auto}
+  .app-header{position:sticky;top:0;z-index:20;flex-shrink:0}
   .brand{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
   .brand-mark{border-radius:8px;flex-shrink:0}
   .brand h1{font-size:23px;font-weight:800;letter-spacing:-.5px}
@@ -62,7 +72,7 @@
   .tab:hover{color:var(--ink)}
   .tab.active{color:var(--gold);border-bottom-color:var(--gold)}
 
-  main{max-width:1400px;margin:0 auto;padding:28px 24px 0}
+  main{width:100%;flex:1;margin:0 auto;padding:24px 24px 0}
   .view{display:none}
   .view.active{display:block;animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -143,6 +153,12 @@
   .filters select,.filters input{padding:8px 11px;font-size:13px}
   .filters input[type=text]{flex:1;min-width:160px}
   .count-tag{color:var(--muted);font-size:12.5px;font-family:var(--mono);margin-left:auto}
+  #list-pagination{gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;margin:20px 0}
+  #list-page-numbers{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+  #list-page-numbers button{min-width:34px;padding:7px 9px}
+  #list-page-numbers button[aria-current=page]{background:var(--gold);border-color:var(--gold);color:#1a1300;font-weight:800}
+  #list-pagination button:disabled{opacity:.35;cursor:default}
+  #list-page-label{flex-basis:100%;text-align:center;font-size:11px;color:var(--muted);margin-top:3px}
 
   .trade{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px;transition:border-color .15s}
   .trade:hover{border-color:var(--line2)}
@@ -172,7 +188,7 @@
   .link.del:hover{color:var(--red)}
 
   /* chart panel */
-  .trade-chart{display:none;margin-top:13px;border-top:1px solid var(--line);padding-top:14px}
+  .trade-chart{display:none;margin-top:13px;border-top:1px solid var(--line);padding-top:14px;scroll-margin-top:var(--inline-chart-scroll-top,112px)}
   .trade-chart.show{display:block}
   .chart-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
   .chart-tools .src{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:11.5px}
@@ -182,7 +198,7 @@
   .tf-btn:hover{color:var(--ink);border-color:var(--faint)}
   .tf-btn.on{background:var(--gold);border-color:var(--gold);color:#1a1300}
   .chart-wrap{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
-  .chart-wrap svg{width:100%;height:auto;display:block}
+  .chart-wrap svg{width:100%;height:clamp(180px,48vh,460px);display:block}
   .chart-msg{padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
   .chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;padding-left:2px;font-size:11px;font-family:var(--mono);color:var(--muted)}
   .chart-legend i{display:inline-block;width:15px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
@@ -235,7 +251,7 @@
   .undo-toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
   .undo-toast button{border:0;border-radius:6px;background:var(--gold);color:#1a1300;font-size:12.5px;font-weight:800;padding:8px 12px}
 
-  .app-foot{max-width:1400px;margin:34px auto 0;padding:16px 24px 30px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--faint)}
+  .app-foot{width:100%;margin:24px auto 0;padding:16px 24px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--faint)}
   .foot-main{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .foot-actions{display:flex;gap:8px;flex-wrap:wrap}
   .sync-state{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--line2);border-radius:999px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -254,6 +270,36 @@
   @keyframes sync-pulse{to{opacity:.25}}
   .footer-link{background:none;border:1px solid var(--line2);color:var(--muted);font-size:12px;font-weight:600;padding:7px 13px;border-radius:6px}
   .footer-link:hover{border-color:var(--gold);color:var(--gold)}
+  .app-header-actions{display:flex;gap:8px;margin-left:auto;flex-shrink:0}
+  .app-settings-trigger{color:var(--ink);border-color:var(--gold)}
+  .shell-nav{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .app-status-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0}
+  .app-status-strip [hidden]{display:none}
+  .background-compact{font-size:11px;color:var(--muted)}
+  .app-settings{position:fixed;inset:0;margin:0 0 0 auto;width:min(540px,100vw);height:100vh;height:100dvh;max-width:100vw;max-height:100vh;max-height:100dvh;padding:0;border:0;border-left:1px solid var(--line2);background:var(--bg);color:var(--ink);box-shadow:-15px 0 60px rgba(0,0,0,.5);overflow:hidden}
+  .app-settings:not([open]){display:none}
+  .app-settings[open]{display:flex;flex-direction:column}
+  .app-settings::backdrop{background:rgba(7,8,12,.7)}
+  .settings-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;padding:20px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .settings-heading h2{font-size:19px}.settings-heading p{font-size:12px;color:var(--muted);margin-top:3px}
+  .settings-body{overflow:auto;flex:1;min-height:0;padding:20px;overscroll-behavior:contain}
+  .settings-body .card{margin-bottom:16px!important;padding:18px!important}
+  .settings-body h3{font-size:15px;margin-bottom:10px}
+  .settings-body p{font-size:12px;line-height:1.7;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+  .settings-body a{color:var(--gold)}
+  .settings-body label{display:flex;align-items:center;gap:7px;margin:12px 0;font-size:12px}
+  .settings-body .field label{margin:0}
+  .settings-body .grid{grid-template-columns:1fr;gap:12px}
+  .settings-body button{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:6px;padding:8px 11px;font-size:12px;margin:3px 0}
+  .settings-body button:hover{border-color:var(--gold)}
+  .settings-body .btn-primary{border-color:var(--gold);background:var(--gold);color:#1a1300}
+  .settings-body input[type=password]{width:100%;min-width:0;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:9px 11px;font:13px var(--mono)}
+  .settings-body summary{cursor:pointer;font-size:12px;color:var(--gold);padding:8px 0}
+  .settings-storage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .settings-storage [role=status]{width:100%;font-size:12px;color:var(--muted)}
+  .settings-help{border:1px solid var(--line);border-radius:9px;padding:8px 14px}
+  @media(max-width:1000px){.app-status-strip{gap:6px}.background-compact{flex-basis:100%}.shell-nav{gap:4px}}
+  @media(max-width:720px){.brand .sub{flex-basis:100%;order:2}.app-header-actions{margin-left:auto}.app-status-strip{width:100%;padding:8px 0 12px}.app-status-strip .sync-state{font-size:10px}.settings-heading{padding:16px}.settings-body{padding:14px}.settings-body .card{padding:14px!important}}
   .import-modal{position:fixed;inset:0;background:rgba(7,8,12,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:70}
   .import-dialog{width:min(520px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
   .import-dialog h3{font-size:17px;margin:0 0 8px}
@@ -265,6 +311,18 @@
   .import-actions button{border:1px solid var(--line2);border-radius:7px;padding:9px 13px;background:none;color:var(--muted);font-weight:700}
   .import-actions .recommended{background:var(--gold);border-color:var(--gold);color:#191300}
   .import-actions .danger{color:var(--red);border-color:rgba(229,89,79,.5)}
+  .app-input-dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+  .app-input-dialog::backdrop{background:rgba(7,8,12,.8)}
+  .app-input-dialog h3{margin:0 0 10px;font-size:19px}
+  .app-input-dialog p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.7;white-space:pre-line}
+  .app-input-dialog label{display:block;margin:16px 0 7px;font-size:13px;font-weight:700}
+  .app-input-dialog input{width:100%;box-sizing:border-box;padding:11px 12px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--ink);font:14px var(--sans,system-ui)}
+  .app-input-dialog input:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .app-input-dialog .dialog-error{min-height:20px;margin:12px 0;color:var(--red);font-size:12px;line-height:1.6}
+  .app-input-dialog .dialog-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+  .app-input-dialog button{padding:9px 14px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-weight:700;cursor:pointer}
+  .app-input-dialog button[type=submit]{background:var(--gold);border-color:var(--gold);color:#191300}
+  .app-input-dialog [data-action=clear]{margin-right:auto;color:var(--red)}
 
   @media(max-width:720px){
     .grid{grid-template-columns:1fr}
@@ -293,12 +351,18 @@
     input[type=text],input[type=number],input[type=date],select,textarea{font-size:16px}
     .undo-toast{width:calc(100% - 32px);justify-content:space-between;white-space:normal}
   }
+
+.period-controls{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}.period-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.period-row label{display:flex;align-items:center;gap:8px}.period-row input,.period-row select{width:auto;max-width:100%;min-height:40px}.period-controls p,.period-comparison p{margin-top:10px}.period-comparison{margin:20px 0}.period-table{overflow-x:auto}.period-table table{min-width:660px}.period-bars{max-height:320px;overflow:auto;margin:16px 0}.period-bar-row{display:grid;grid-template-columns:110px 1fr 100px;gap:12px;align-items:center;font-size:12px;margin:7px 0}.period-bar-track{background:var(--line);height:10px;border-radius:5px;overflow:hidden}.period-bar-track i{display:block;height:100%}.period-bar-row strong{text-align:right}.review-summary{padding:12px 0;color:var(--muted)}@media(max-width:600px){.period-row{gap:8px}.period-bar-row{grid-template-columns:90px 1fr 80px;gap:6px}.period-controls{padding:12px}}
+.okx-progress{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.okx-progress.error{color:var(--red);border-color:var(--red)}
+
+#desktop-update-panel{padding:18px;margin-bottom:20px}#desktop-update-panel progress[hidden]{display:none}#desktop-update-panel progress{display:block;width:100%;height:8px;margin:10px 0;accent-color:#59c9ad}#desktop-update-notice{position:fixed;right:20px;bottom:20px;z-index:20000;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 40px);padding:12px 16px;border:1px solid #547867;border-radius:8px;background:#192a25;color:#e6f2ec;box-shadow:0 4px 22px #0007;font-size:14px}#desktop-update-notice[hidden]{display:none}#desktop-update-badge{max-width:220px;overflow:hidden;text-overflow:ellipsis;color:#8ddac2}
+#okx-pending-dialog{width:min(900px,95vw);max-height:90vh;overflow:auto;border:1px solid #536078;border-radius:12px;background:#171e2b;color:#e8eef7;padding:22px}#okx-pending-dialog::backdrop{background:#0009}#okx-pending-dialog header,#okx-pending-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#okx-pending-dialog h2{font-size:19px}#okx-pending-dialog button,#okx-pending-dialog select{padding:9px 12px;border:1px solid #526078;border-radius:6px;background:#243247;color:#fff;max-width:100%;cursor:pointer}#okx-pending-dialog button:disabled{opacity:.4;cursor:default}#okx-pending-dialog table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}#okx-pending-dialog td,#okx-pending-dialog th{padding:9px 7px;border-bottom:1px solid #344154;text-align:left;overflow-wrap:anywhere}#okx-pending-dialog .pending-different{background:#5c452533}#okx-pending-dialog p{line-height:1.65;margin:14px 0}#okx-pending-dialog [data-pending-body]{margin-top:16px}#okx-pending-dialog [data-pending-message]{color:#6fe1bf}
+.mobile-recovery{max-width:1100px;margin:18px auto;padding:18px 20px;background:#172830;border:1px solid #32626b;border-radius:12px;box-sizing:border-box;color:#e9f4f5}.mobile-recovery[hidden]{display:none}.mobile-recovery strong{font-size:16px}.mobile-recovery p{margin:10px 0;font-size:15px;line-height:1.6}.mobile-recovery>div{display:flex;gap:8px;flex-wrap:wrap}.mobile-recovery button{font-size:14px;min-height:42px}@media(max-width:700px){.mobile-recovery{margin:12px}}
 </style>
-<link rel="stylesheet" href="./pwa-install.css">
-<script defer src="./pwa-install.js"></script>
+<link rel="stylesheet" href="review.css">
 </head>
 <body>
-<header>
+<header class="app-header">
   <div class="head-inner">
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
@@ -314,17 +378,21 @@
       </svg>
       <h1>복기<span class="belt">노트</span></h1>
       <span class="sub">매매는 끝났고, 테이프를 돌릴 시간 · 코인 트레이딩 리뷰</span>
+      <div class="app-header-actions"><button type="button" class="footer-link" id="app-fullscreen" hidden>전체 화면</button><button type="button" class="footer-link" id="desktop-update-badge" hidden>업데이트</button><button type="button" class="footer-link app-settings-trigger" id="app-settings-open" aria-controls="app-settings" aria-expanded="false" aria-haspopup="dialog">⚙ 설정</button></div>
     </div>
-    <nav class="tabs">
+    <div class="shell-nav"><nav class="tabs">
       <button class="tab active" data-view="log">기록</button>
       <button class="tab" data-view="list">거래</button>
       <button class="tab" data-view="stats">통계</button>
-      <button type="button" id="pwa-install" hidden>앱 설치</button>
-    </nav>
+    <button type="button" id="pwa-install" hidden>앱 설치</button></nav><div class="app-status-strip" aria-label="연결과 자동 작업 상태"><span class="sync-state" id="sync-status">동기화 확인 중</span><span id="background-compact" class="background-compact" hidden></span><button class="footer-link" id="sync-now">↻ 동기화</button><span id="okx-quick-status" class="sync-state okx-progress" role="status" aria-live="polite" hidden></span><button type="button" class="footer-link" id="okx-refresh" hidden>OKX 조회</button><button type="button" class="footer-link" id="okx-pending-open" hidden>보류 거래 비교</button><button type="button" class="footer-link" id="okx-show-results" hidden>조회 거래 보기</button></div></div>
   </div>
 </header>
 
-<main>
+<section id="mobile-recovery" class="mobile-recovery" hidden aria-labelledby="mobile-recovery-title">
+ <strong id="mobile-recovery-title">최신 기록을 불러올 준비가 됐어요</strong>
+ <p id="mobile-recovery-message" role="status">기존 기기 기록을 보관한 뒤 서버의 최신 기록을 먼저 확인합니다.</p>
+ <div><button type="button" class="btn-primary" id="mobile-recovery-retry">최신 기록 불러오기</button><button type="button" class="btn" id="mobile-recovery-backup" hidden>복구 전 기록 저장</button></div>
+</section><main>
   <!-- ================= 기록 ================= -->
   <section class="view active" id="view-log">
     <div class="eyebrow">새 복기 작성</div>
@@ -354,14 +422,21 @@
           <input type="number" id="f-entry" step="any" placeholder="0">
         </div>
         <div class="field">
-          <label>청산가</label>
+          <label for="f-exit">청산가 <span class="hint">실제 체결가</span></label>
           <input type="number" id="f-exit" step="any" placeholder="0">
         </div>
 
         <div class="field">
-          <label>손절가 <span class="hint">R배수 계산용, 선택</span></label>
-          <input type="number" id="f-stop" step="any" placeholder="0">
+          <label for="f-quantity">진입 물량 <span class="hint">코인 수량 · 선택</span></label>
+          <input type="number" id="f-quantity" min="0" step="any" placeholder="예: 0.005" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="f-stop">손절 기준가 <span class="hint">진입 당시 계획 · R배수 계산용 · 선택</span></label>
+          <input type="number" id="f-stop" step="any" placeholder="모르면 비워두세요">
           <div class="field-error" id="stop-error"></div>
+          <label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px"><input type="checkbox" id="stop-auto-enabled" checked style="width:auto">직전 마감봉 꼬리 기준 자동 추천 (OKX)</label>
+          <div id="stop-auto-note" role="status" style="font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere">진입 당시 정한 손절 기준가 · 모르면 비워 두고 저장할 수 있어요.</div>
+          <button type="button" class="mini-btn" id="stop-auto-retry">기준가 다시 추천</button>
         </div>
         <div class="field deep-only">
           <label>레버리지 <span class="hint">선택, 기본 1</span></label>
@@ -490,40 +565,93 @@ SOL s 150.2 149.1"></textarea>
 
   <!-- ================= 거래 ================= -->
   <section class="view" id="view-list">
-    <div class="eyebrow">거래 기록</div>
+    <div class="eyebrow">거래 기록</div><div class="period-controls"></div>
     <div class="filters">
       <input type="text" id="flt-search" placeholder="종목 / 메모 검색">
       <select id="flt-dir"><option value="">방향 전체</option><option value="long">롱</option><option value="short">숏</option></select>
       <select id="flt-result"><option value="">결과 전체</option><option value="win">가격 기준 수익</option><option value="loss">가격 기준 손실</option></select>
       <select id="flt-emo"><option value="">감정 전체</option></select>
-      <span class="count-tag" id="count-tag"></span>
+      <select id="flt-review" aria-label="복기 작성 여부" onchange="periodSet('review',this.value)"><option value="all">복기 전체</option><option value="done">복기 작성함</option><option value="todo">복기 미작성</option></select><span class="count-tag" id="count-tag"></span>
     </div>
     <div id="trade-list"></div>
+    <nav id="list-pagination" hidden aria-label="거래 기록 페이지">
+      <button type="button" class="mini-btn" id="list-first">처음</button>
+      <button type="button" class="mini-btn" id="list-prev">이전</button>
+      <div id="list-page-numbers"></div>
+      <button type="button" class="mini-btn" id="list-next">다음</button>
+      <button type="button" class="mini-btn" id="list-last">마지막</button>
+      <span id="list-page-label" class="hint" aria-live="polite"></span>
+    </nav>
   </section>
 
   <!-- ================= 통계 ================= -->
   <section class="view" id="view-stats">
-    <div class="eyebrow">통계 & 규율 점검</div>
+    <div class="eyebrow">통계 & 규율 점검</div><div class="period-controls"></div>
     <div id="stats-body"></div>
   </section>
 </main>
 
 <footer class="app-foot">
-  <div class="foot-main">
-    <span>기록은 이 브라우저에 저장됩니다 · <span id="foot-count">0</span>건</span>
-    <span class="sync-state" id="sync-status">동기화 확인 중</span>
-    <span class="sync-size" id="sync-size">용량 계산 중</span>
-  </div>
+  <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
+  <span>Coinlog Review 0.9.1 · 모바일 동기화 수정 11/27</span>
+</footer>
+
+<dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
+  <div class="settings-heading"><div><h2 id="app-settings-title">설정</h2><p>연결 · 자동 작업 · 백업</p></div><button type="button" class="footer-link" id="app-settings-close" aria-label="설정 닫기">닫기 ✕</button></div>
+  <div class="settings-body">
+    <section class="card" id="desktop-update-panel" hidden><h3>프로그램 업데이트</h3><p class="hint" id="desktop-update-version"></p><label><input type="checkbox" id="desktop-update-auto" checked> 시작할 때 자동 업데이트</label><p id="desktop-update-message" role="status" aria-live="polite">새 버전을 확인합니다.</p><progress id="desktop-update-progress" max="100" value="0" hidden aria-label="업데이트 다운로드 진행률"></progress><div class="foot-actions"><button type="button" class="btn" id="desktop-update-check">업데이트 확인</button><button type="button" class="btn-primary" id="desktop-update-install" hidden>저장 후 업데이트</button></div><p class="hint">새 버전을 내려받아 설치 후 다시 실행합니다. 작성 중인 작업이 있으면 설치를 미룹니다.</p></section>
+    <section class="card" id="sync-backup-panel"><h3>동기화 · 백업</h3><p class="hint">휴대폰과 같은 서버·비밀키를 사용하세요. 바로 동기화하려면 화면 위쪽의 ‘동기화’를 누르세요.</p>
   <div class="foot-actions">
     <button class="footer-link" id="sync-setup">동기화 설정</button>
-    <button class="footer-link" id="sync-now">↻ 동기화</button>
     <button class="footer-link" id="sync-key-change">비밀키 변경</button>
     <button class="footer-link" id="export-btn">백업 내보내기</button>
     <button class="footer-link" id="import-btn">백업 가져오기</button>
     <button class="footer-link" id="import-undo" style="display:none">최근 가져오기 되돌리기</button>
     <input type="file" id="import-file" accept=".json" style="display:none">
   </div>
-</footer>
+    <div class="settings-storage"><span class="sync-size" id="sync-size">용량 계산 중</span><button class="footer-link" id="r2-enable">스크린샷 R2로 이전</button><span id="r2-progress" role="status" aria-live="polite"></span></div>
+    </section>
+<div class="card" id="desktop-background" hidden style="padding:18px;margin-bottom:20px">
+  <h3>동기화·OKX 자동 작업</h3>
+  <p class="hint">자동 동기화와 OKX 자동 조회는 멈춘 상태로 시작합니다. 기록은 기기에 저장됩니다. 휴대폰에 반영하려면 화면 위쪽의 ‘동기화’를 눌러 주세요.</p>
+  <label><input type="checkbox" id="sync-auto"> 자동 동기화 켜기</label>
+  <p class="hint">OKX 자동 조회는 OKX 자동 등록의 ‘자동 등록 켜기’에서 따로 켤 수 있습니다.</p>
+  <button type="button" class="btn" id="background-pause">동기화·OKX 자동 작업 멈추기</button>
+  <button type="button" class="btn" id="diagnostics-save">진단 기록 저장</button>
+  <p id="background-status" class="hint" role="status">자동 동기화와 OKX 자동 조회가 멈춰 있습니다.</p>
+</div>
+<div class="card" id="mobile-connection" style="padding:20px;margin-bottom:20px">
+<h3>휴대폰 연결</h3>
+<p><a href="https://coinlog-download.l01099646680.chatgpt.site/app/" target="_blank" rel="noopener">휴대폰 코인로그 열기</a></p>
+<p class="hint">PC의 최신 기록을 동기화한 뒤 연결 코드를 복사합니다. 이 코드에는 동기화 비밀키가 포함되므로 본인 휴대폰에만 전달하세요.</p>
+<button class="btn-primary" type="button" id="mobile-copy">휴대폰 연결 코드 복사</button>
+<textarea id="mobile-code-output" readonly hidden aria-label="휴대폰 연결 코드" style="width:100%;margin-top:12px" spellcheck="false"></textarea>
+<p id="mobile-pc-status" role="status"></p>
+</div>
+<div class="card" id="okx-panel" style="padding:20px;margin:0 0 20px">
+  <h3>OKX 자동 등록</h3>
+  <p>USDT 무기한 선물 · 완전히 종료되거나 강제청산된 포지션을 한 건씩 등록합니다.</p>
+  <p class="hint">분할 청산은 평균 청산가와 합산 손익으로 표시합니다. 자동 등록 물량은 최대 보유 수량입니다.</p>
+  <details id="okx-settings"><summary>API 연결 설정</summary>
+    <p>OKX에서 읽기(Read) 권한으로 만든 API 정보를 입력하세요. 한 번 저장하면 다음 실행부터 자동 연결됩니다. 이 Windows 계정으로 암호화하여 저장합니다.</p>
+    <div class="grid">
+      <div class="field"><label for="okx-key">API Key</label><input id="okx-key" type="password" autocomplete="off"></div>
+      <div class="field"><label for="okx-secret">Secret Key</label><input id="okx-secret" type="password" autocomplete="off"></div>
+      <div class="field"><label for="okx-passphrase">Passphrase</label><input id="okx-passphrase" type="password" autocomplete="off"></div>
+    </div>
+    <button type="button" class="btn-primary" id="okx-connect">저장하고 연결</button>
+    <button type="button" class="btn" id="okx-forget">저장된 연결 정보 삭제</button>
+    <p id="okx-saved" class="hint" role="status"></p>
+  </details>
+  <p><label><input type="checkbox" id="okx-auto"> 자동 등록 켜기</label></p>
+  <p class="hint">처음 사용하면 기존 백업을 먼저 가져오세요. 설치형에서는 ‘자동 등록 켜기’를 켠 동안만 60초마다 조회합니다. ‘지금 조회’는 자동 등록을 꺼도 한 번 조회하여 반영합니다. 이전 기록은 거래소 API의 제공 범위 내에서 조회합니다.</p>
+  <p id="okx-status" role="status">연결 대기 중</p>
+</div>
+
+
+    <details class="settings-help"><summary>설치 · 사용 안내</summary><p><a href="https://coinlog-download.l01099646680.chatgpt.site/#guide" target="_blank" rel="noopener">다운로드 · 처음 설정하기 · 업데이트 내역</a></p><div id="desktop-guide"></div><p>거래 탭의 매매 기록에서 ‘복기 작업실’을 열 수 있습니다. 작도는 클릭해서 세부 설정을 바꿀 수 있어요.</p></details>
+  </div>
+</dialog>
 
 <div class="toast" id="toast"></div>
 <div class="undo-toast" id="delete-undo" role="status" aria-live="polite">
@@ -556,6 +684,12 @@ const KEY='coinReviewLog_v1';
 const DRAFT_KEY='coinTradeDraft_v1';
 const TRADE_TOMB_KEY='coinTradeTombstones_v2';
 const SHOT_TOMB_KEY='coinShotTombstones_v2';
+const desktopSession=!!window.coinlogDesktop;
+const MOBILE_SYNC_REVISION='2026-11-27-r2';
+const mobileLegacySyncUrl=desktopSession?'':localStorage.getItem('coinSyncUrl')||'';
+let automaticSyncAllowed=!desktopSession;
+const activityEvents=[];
+function recordActivity(stage,duration){activityEvents.push({stage,elapsedMs:Math.round(performance.now()),...(Number.isFinite(duration)?{durationMs:Math.round(duration)}:{})});if(activityEvents.length>120)activityEvents.shift()}
 let trades=load();
 let tradeTombstones=loadObj(TRADE_TOMB_KEY);
 let shotTombstones=loadObj(SHOT_TOMB_KEY);
@@ -580,7 +714,69 @@ function saveSyncMeta(){
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+let activeInputDialog=null;
+let appFocusIntent=0;
+function restoreAppFocus(target,{native=false,reset=false}={}){
+  const intent=++appFocusIntent;
+  const eligible=()=>{
+    if(!target?.isConnected||target.disabled||target.closest('[hidden],[inert]'))return false;
+    const view=target.closest('.view');if(view&&!view.classList.contains('active'))return false;
+    const modal=[...document.querySelectorAll('dialog[open]')].at(-1);return !modal||modal.contains(target);
+  };
+  if(!eligible())return Promise.resolve(false);
+  target.focus({preventScroll:true});
+  if(!native||!window.coinlogDesktop?.focusEditor)return Promise.resolve(true);
+  return Promise.resolve().then(()=>window.coinlogDesktop.focusEditor(reset?{reset:true}:undefined)).then(()=>{
+    if(intent===appFocusIntent&&eligible()&&(document.activeElement===target||document.activeElement===document.body))target.focus({preventScroll:true});
+    return true;
+  },()=>false);
+}
+document.addEventListener('pointerdown',event=>{
+  appFocusIntent++;
+  if(!window.coinlogDesktop?.focusEditor||event.button>0)return;
+  const target=event.target?.closest?.('input,textarea');
+  if(target&&(target.tagName==='TEXTAREA'||['text','number','password','search','email','url','tel'].includes(target.type)))void restoreAppFocus(target,{native:true});
+},{capture:true,passive:true});
+function appConfirmDialog({title,description,submitLabel='확인'}){
+  return appInputDialog({title,description,fields:[],submitLabel}).then(value=>value!==null);
+}
+function appInputDialog({title,description='',fields=[],submitLabel='적용',clearLabel='',validate=()=>'',onSubmit}){
+  if(activeInputDialog)return Promise.resolve(null);
+  return new Promise(resolve=>{
+    const dialog=document.createElement('dialog'),form=document.createElement('form'),opener=document.activeElement;
+    dialog.className='app-input-dialog';dialog.setAttribute('aria-labelledby','app-input-title');form.noValidate=true;
+    const heading=document.createElement('h3');heading.id='app-input-title';heading.textContent=title;form.append(heading);
+    const hint=document.createElement('p');hint.textContent=description;form.append(hint);
+    const inputs=new Map();
+    for(const field of fields){
+      const label=document.createElement('label'),input=document.createElement('input');input.id='app-input-'+field.name;input.name=field.name;input.type=field.type||'text';input.value=field.value||'';input.placeholder=field.placeholder||'';input.autocomplete='off';input.spellcheck=false;label.htmlFor=input.id;label.textContent=field.label;inputs.set(field.name,input);form.append(label,input);
+    }
+    const error=document.createElement('div');error.className='dialog-error';error.setAttribute('role','alert');form.append(error);
+    const actions=document.createElement('div');actions.className='dialog-actions';
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='취소';cancel.dataset.action='cancel';
+    const submit=document.createElement('button');submit.type='submit';submit.textContent=submitLabel;
+    actions.append(cancel,submit);form.append(actions);dialog.append(form);document.body.append(dialog);activeInputDialog=dialog;
+    let finished=false;
+    function finish(value){if(finished)return;finished=true;for(const input of inputs.values())input.value='';if(dialog.open)dialog.close();dialog.remove();activeInputDialog=null;void restoreAppFocus(opener,{native:true});resolve(value)}
+    cancel.onclick=()=>finish(null);
+    if(clearLabel){const clear=document.createElement('button');clear.type='button';clear.dataset.action='clear';clear.textContent=clearLabel;clear.onclick=()=>finish({action:'clear'});actions.prepend(clear)}
+    dialog.addEventListener('cancel',event=>{event.preventDefault();finish(null)});
+    dialog.addEventListener('close',()=>finish(null));
+    form.onsubmit=event=>{
+      event.preventDefault();const values=Object.fromEntries([...inputs].map(([name,input])=>[name,input.value]));
+      const message=validate(values);if(message){error.textContent=message;return}
+      try{onSubmit?.(values);finish(values)}catch(cause){error.textContent='설정을 저장하지 못했어요. 저장 공간과 접근 권한을 확인하세요.'}
+    };
+    dialog.showModal();void restoreAppFocus(inputs.values().next().value||cancel,{native:true});
+  });
+}
 function fmt(n,d=2){return (n>=0?'+':'')+Number(n).toFixed(d)}
+const tradePriceFormat=new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const smallTradePriceFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:4});
+const tradeQuantityFormat=new Intl.NumberFormat('en-US',{maximumFractionDigits:8});
+const tinyTradeQuantityFormat=new Intl.NumberFormat('en-US',{maximumSignificantDigits:6});
+function fmtTradePrice(value){const n=Number(value);if(!Number.isFinite(n))return '—';return (Math.abs(n)>=1?tradePriceFormat:smallTradePriceFormat).format(n===0?0:n)}
+function fmtTradeQuantity(value){const n=Number(value);if(!Number.isFinite(n))return '—';return (n!==0&&Math.abs(n)<0.000001?tinyTradeQuantityFormat:tradeQuantityFormat).format(n===0?0:n)}
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- tabs ---------- */
@@ -634,10 +830,10 @@ function computePnl(){
 function stopRuleError(dir,entry,stop){
   if(stop===null||stop===undefined||stop==='')return '';
   const e=Number(entry),st=Number(stop);
-  if(!Number.isFinite(e)||e<=0)return '손절가를 입력하려면 진입가가 필요해요';
-  if(!Number.isFinite(st)||st<=0)return '손절가는 0보다 큰 숫자여야 해요';
-  if(dir==='long'&&st>=e)return '롱 손절가는 진입가보다 낮아야 해요';
-  if(dir==='short'&&st<=e)return '숏 손절가는 진입가보다 높아야 해요';
+  if(!Number.isFinite(e)||e<=0)return '손절 기준가를 입력하려면 진입가가 필요해요';
+  if(!Number.isFinite(st)||st<=0)return '손절 기준가는 0보다 큰 숫자여야 해요';
+  if(dir==='long'&&st>=e)return '롱 손절 기준가는 진입가보다 낮아야 해요';
+  if(dir==='short'&&st<=e)return '숏 손절 기준가는 진입가보다 높아야 해요';
   if(dir!=='long'&&dir!=='short')return '거래 방향을 확인해 주세요';
   return '';
 }
@@ -667,6 +863,7 @@ function refreshCalc(){
   if(p!==null)s.push('손익 <b>'+fmt(p)+'%</b>');
   if(r!==null)s.push('R <b>'+fmt(r)+'</b>');
   out.innerHTML=s.join(' · ');
+  refreshStopAutoNote();
 }
 ['f-entry','f-exit','f-stop','f-lev'].forEach(id=>document.getElementById(id).addEventListener('input',refreshCalc));
 document.getElementById('btn-calc').onclick=()=>{
@@ -678,6 +875,7 @@ document.getElementById('btn-calc').onclick=()=>{
 
 /* ---------- save ---------- */
 document.getElementById('btn-save').onclick=()=>{
+  if(!stopManual&&(stopAutoTimer||stopAutoBusy))cancelAutoStop();
   const symbol=document.getElementById('f-symbol').value.trim().toUpperCase();
   let pnl=parseFloat(document.getElementById('f-pnl').value);
   if(isNaN(pnl))pnl=computePnl();
@@ -685,17 +883,26 @@ document.getElementById('btn-save').onclick=()=>{
   const stopErr=currentStopError();
   if(stopErr){showStopError(stopErr);toast(stopErr);return}
   if(pnl===null||isNaN(pnl)){toast('손익률을 입력하거나 가격으로 계산하세요');return}
+  const quantityField=document.getElementById('f-quantity');
+  const quantity=quantityField.valueAsNumber;
+  if(quantityField.validity.badInput||(quantityField.value!==''&&!(Number.isFinite(quantity)&&quantity>0))){
+    toast('진입 물량은 0보다 큰 수로 입력하세요');quantityField.focus();return
+  }
   const dt=buildISO('f-date-d','f-date-t');
   const now=new Date().toISOString();
   const previous=editId?trades.find(x=>x.id===editId):null;
   const editing=!!previous;
   const t={
+    ...previous,
     id:editing?editId:uid(),
     symbol,
     dir:sel.dir,
+    quantity:Number.isFinite(quantity)?quantity:null,
     entry:parseFloat(document.getElementById('f-entry').value)||null,
     exit:parseFloat(document.getElementById('f-exit').value)||null,
     stop:parseFloat(document.getElementById('f-stop').value)||null,
+    stopAutoMeta:stopAutoMeta?{...stopAutoMeta}:null,
+    stopAutoEnabled:document.getElementById('stop-auto-enabled').checked,
     lev:parseFloat(document.getElementById('f-lev').value)||null,
     realized:document.getElementById('f-realized').value!==''?(parseFloat(document.getElementById('f-realized').value)||0):null,
     pnl:+pnl.toFixed(2),
@@ -730,14 +937,16 @@ function setMode(m){
 }
 document.querySelectorAll('.mode-toggle .seg').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function quickReset(){
-  ['f-entry','f-exit','f-stop','f-lev','f-pnl','f-realized','f-exitdate-d','f-exitdate-t'].forEach(id=>document.getElementById(id).value='');
+  resetAutoStop();
+  ['f-entry','f-exit','f-quantity','f-stop','f-lev','f-pnl','f-realized','f-exitdate-d','f-exitdate-t'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('calc-out').innerHTML='';
   setNow();
+  refreshStopAutoNote();
   const e=document.getElementById('f-entry');if(e)e.focus();
 }
 
 /* ---------- local form draft ---------- */
-const DRAFT_FIELDS=['f-symbol','f-entry','f-exit','f-stop','f-lev','f-pnl','f-realized','f-tf','f-date-d','f-date-t','f-exitdate-d','f-exitdate-t','f-thesis','f-lesson'];
+const DRAFT_FIELDS=['f-symbol','f-entry','f-exit','f-quantity','f-stop','f-lev','f-pnl','f-realized','f-tf','f-date-d','f-date-t','f-exitdate-d','f-exitdate-t','f-thesis','f-lesson'];
 let draftTimer=null,draftPaused=false;
 function draftClock(iso){
   const d=new Date(iso);if(isNaN(d))return '';
@@ -746,13 +955,13 @@ function draftClock(iso){
 function setDraftNote(text){const e=document.getElementById('draft-note');if(e)e.textContent=text||''}
 function draftData(){
   const fields={};DRAFT_FIELDS.forEach(id=>fields[id]=document.getElementById(id).value);
-  return {version:1,savedAt:new Date().toISOString(),editId:editId||null,mode:quickMode?'quick':'deep',fields,
+  return {version:1,stopAutoMeta,stopAutoEnabled:document.getElementById('stop-auto-enabled').checked,savedAt:new Date().toISOString(),editId:editId||null,mode:quickMode?'quick':'deep',fields,
     dir:sel.dir,plan:sel.plan,setup:[...sel.setup],emo:[...sel.emo],mistake:[...sel.mistake]};
 }
 function saveDraftNow(){
-  if(draftPaused)return;
+  if(draftPaused)return false;
   if(draftTimer){clearTimeout(draftTimer);draftTimer=null}
-  try{const d=draftData();localStorage.setItem(DRAFT_KEY,JSON.stringify(d));setDraftNote('임시저장됨 '+draftClock(d.savedAt))}catch(e){setDraftNote('임시저장 실패')}
+  try{const d=draftData();localStorage.setItem(DRAFT_KEY,JSON.stringify(d));setDraftNote('임시저장됨 '+draftClock(d.savedAt));return true}catch(e){setDraftNote('임시저장 실패');return false}
 }
 function scheduleDraftSave(){
   if(draftPaused)return;
@@ -784,6 +993,7 @@ function restoreDraft(){
     selectDraftChips('f-setup',sel.setup,d.setup);selectDraftChips('f-emo',sel.emo,d.emo);selectDraftChips('f-mistake',sel.mistake,d.mistake);
     editId=d.editId&&trades.some(t=>t.id===d.editId)?d.editId:null;
     document.getElementById('edit-note').style.display=editId?'block':'none';
+    restoreAutoStop(d.stopAutoMeta,d.stopAutoEnabled);
     refreshCalc();setDraftNote('복구됨 · '+draftClock(d.savedAt));
   }finally{draftPaused=false}
   toast(editId?'수정 중이던 기록을 복구했어요':'작성 중이던 내용을 복구했어요');return true;
@@ -820,8 +1030,9 @@ document.getElementById('bulk-add').onclick=()=>{
 };
 
 function resetForm(){
+  resetAutoStop();
   editId=null;
-  ['f-symbol','f-entry','f-exit','f-stop','f-lev','f-pnl','f-realized','f-thesis','f-lesson','f-exitdate-d','f-exitdate-t'].forEach(id=>document.getElementById(id).value='');
+  ['f-symbol','f-entry','f-exit','f-quantity','f-stop','f-lev','f-pnl','f-realized','f-thesis','f-lesson','f-exitdate-d','f-exitdate-t'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-tf').value='';
   sel.setup.clear();sel.emo.clear();sel.mistake.clear();sel.plan=null;sel.dir='long';
   document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
@@ -832,6 +1043,7 @@ function resetForm(){
   showStopError('');
   document.getElementById('edit-note').style.display='none';
   setNow();
+  refreshStopAutoNote();
 }
 function pad2(n){return String(n).padStart(2,'0')}
 function setNow(){
@@ -884,6 +1096,7 @@ function editTrade(id){
   const t=trades.find(x=>x.id===id);if(!t)return;
   editId=id;
   document.getElementById('f-symbol').value=t.symbol;
+  document.getElementById('f-quantity').value=t.quantity??'';
   document.getElementById('f-entry').value=t.entry??'';
   document.getElementById('f-exit').value=t.exit??'';
   document.getElementById('f-stop').value=t.stop??'';
@@ -909,10 +1122,12 @@ function editTrade(id){
   document.querySelectorAll('#f-plan .seg').forEach(x=>x.classList.remove('on-yes','on-no'));
   if(t.plan){document.querySelector('#f-plan .seg[data-v='+t.plan+']').classList.add(t.plan==='yes'?'on-yes':'on-no')}
   refreshCalc();
+  restoreAutoStop(t.stopAutoMeta,t.stopAutoEnabled);
   document.getElementById('edit-note').style.display='block';
   saveDraftNow();
   document.querySelector('.tab[data-view=log]').click();
   window.scrollTo({top:0,behavior:'smooth'});
+  void restoreAppFocus(document.getElementById('f-symbol'),{native:true});
 }
 let lastDeletedTrade=null,deleteUndoTimer=null;
 function hideDeleteUndo(){
@@ -950,7 +1165,7 @@ async function undoDeleteTrade(){
 }
 document.getElementById('delete-undo-btn').onclick=undoDeleteTrade;
 async function delTrade(id){
-  if(!confirm('이 기록을 삭제할까요?'))return;
+  if(!await appConfirmDialog({title:'거래 삭제',description:'이 기록을 삭제할까요? 삭제 후 잠시 동안 되돌리기를 사용할 수 있습니다.',submitLabel:'삭제'}))return;
   const index=trades.findIndex(x=>x.id===id);if(index<0)return;
   const trade=JSON.parse(JSON.stringify(trades[index])),shots=await getShots(id);
   tradeTombstones[id]=new Date().toISOString();
@@ -985,6 +1200,61 @@ function getR(t){
   const risk=Math.abs(e-st);
   return t.dir==='long'?(x-e)/risk:(e-x)/risk;
 }
+/* Period selection is a local display preference; never changes saved trades. */
+const koreaDayFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+const koreaDayCache=new Map();
+function koreaDay(value){
+ const key=typeof value==='string'?value:value instanceof Date?value.getTime():value;
+ if(koreaDayCache.has(key))return koreaDayCache.get(key);
+ const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';
+ const p=koreaDayFormatter.formatToParts(d);
+ const v=t=>p.find(x=>x.type===t).value,day=v('year')+'-'+v('month')+'-'+v('day');
+ if(koreaDayCache.size>=12000)koreaDayCache.clear();koreaDayCache.set(key,day);return day;
+}
+function addDays(day,n){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function monday(day){const d=new Date(day+'T00:00:00Z');return addDays(day,-((d.getUTCDay()+6)%7))}
+function loadPeriod(){
+ let p={};try{p=JSON.parse(localStorage.getItem('coinPeriodV1')||'{}')}catch(e){}
+ const today=koreaDay(new Date());return {mode:['all','year','month','week','custom'].includes(p.mode)?p.mode:'month',anchor:/^\d{4}-\d{2}-\d{2}$/.test(p.anchor||'')?p.anchor:today,from:p.from||today,to:p.to||today,review:['all','done','todo'].includes(p.review)?p.review:'all',group:['year','month','week'].includes(p.group)?p.group:'month'};
+}
+let periodState=loadPeriod();
+function periodBounds(p=periodState){
+ const a=p.anchor;if(p.mode==='all')return ['', ''];
+ if(p.mode==='custom')return [p.from,p.to];
+ if(p.mode==='year')return [a.slice(0,4)+'-01-01',a.slice(0,4)+'-12-31'];
+ if(p.mode==='week'){const m=monday(a);return [m,addDays(m,6)]}
+ const first=a.slice(0,7)+'-01',d=new Date(first+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);return [first,addDays(d.toISOString().slice(0,10),-1)];
+}
+function reviewed(t){return !!((t.thesis||'').trim()||(t.lesson||'').trim()||['yes','no'].includes(t.plan)||['setup','emo','mistake'].some(k=>Array.isArray(t[k])&&t[k].length))}
+function periodTrades(){if(periodState.mode==='all')return trades.slice();const [a,b]=periodBounds();return trades.filter(t=>{const d=koreaDay(t.date);return d&&(!a||d>=a)&&(!b||d<=b)})}
+function periodSave(){try{localStorage.setItem('coinPeriodV1',JSON.stringify(periodState))}catch(e){};renderPeriodControls();renderList();renderStats()}
+function periodSet(key,value){if(['anchor','from','to'].includes(key)&&(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value+'T00:00:00Z')))){renderPeriodControls();return}periodState[key]=value;if(key==='mode'&&value!=='custom')periodState.anchor=koreaDay(new Date());periodSave()}
+function periodMove(n){
+ const p=periodState,d=new Date(p.anchor.slice(0,7)+'-01T00:00:00Z');
+ if(p.mode==='week')p.anchor=addDays(p.anchor,n*7);
+ else if(p.mode==='year'){d.setUTCFullYear(d.getUTCFullYear()+n);p.anchor=d.toISOString().slice(0,10)}
+ else {d.setUTCMonth(d.getUTCMonth()+n);p.anchor=d.toISOString().slice(0,10)}periodSave();
+}
+function renderPeriodControls(){
+ const p=periodState,[a,b]=periodBounds();
+ document.querySelectorAll('.period-controls').forEach(el=>{
+ el.innerHTML='<div class="period-row"><label>조회 기간 <select aria-label="조회 기간" onchange="periodSet(\'mode\',this.value)">'+[['all','전체'],['year','연도별'],['month','월별'],['week','주별'],['custom','직접 지정']].map(([v,s])=>'<option value="'+v+'"'+(p.mode===v?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
+ (['year','month','week'].includes(p.mode)?'<button class="btn-ghost" onclick="periodMove(-1)" aria-label="이전 기간">‹ 이전</button><input aria-label="기준 날짜" type="'+(p.mode==='month'?'month':'date')+'" value="'+(p.mode==='month'?p.anchor.slice(0,7):p.anchor)+'" onchange="periodSet(\'anchor\',this.value'+(p.mode==='month'?"+'-01'":'')+')"><button class="btn-ghost" onclick="periodMove(1)">다음 ›</button><button class="btn-ghost" onclick="periodSet(\'anchor\',koreaDay(new Date()))">현재 기간</button>':'')+
+ (p.mode==='custom'?'<label>시작 <input type="date" value="'+esc(p.from)+'" onchange="periodSet(\'from\',this.value)"></label><label>종료 <input type="date" value="'+esc(p.to)+'" onchange="periodSet(\'to\',this.value)"></label>':'')+'</div><p class="hint">'+(a?esc(a+' ~ '+b):'전체 기간')+' · 진입일 기준 · 한국 시간 · 주간은 월요일~일요일'+(a&&b&&a>b?' · 시작일이 종료일보다 늦습니다':'')+'</p>';
+ });
+ const sel=document.getElementById('flt-review');if(sel)sel.value=p.review;
+}
+function periodGroupRows(rows,group){
+ const map=new Map();for(const t of rows){const day=koreaDay(t.date);if(!day)continue;const k=group==='year'?day.slice(0,4):group==='week'?monday(day):day.slice(0,7);
+ if(!map.has(k))map.set(k,{key:k,n:0,review:0,known:0,sum:0,wins:0,losses:0});const r=map.get(k);r.n++;r.review+=Number(reviewed(t));const v=realizedValue(t);if(v!==null){r.known++;r.sum+=v;if(v>0)r.wins++;if(v<0)r.losses++}}
+ return [...map.values()].sort((a,b)=>a.key.localeCompare(b.key));
+}
+function periodComparison(rows){
+ const group=periodState.group,rs=periodGroupRows(rows,group),max=Math.max(1,...rs.map(r=>Math.abs(r.sum)));
+ const label=r=>group==='week'?r.key+' 주':r.key;
+ return '<div class="bd period-comparison"><div class="period-row"><h3>기간별 실현손익</h3><select aria-label="비교 단위" onchange="periodSet(\'group\',this.value)">'+[['year','연도별'],['month','월별'],['week','주별']].map(([v,s])=>'<option value="'+v+'"'+(group===v?' selected':'')+'>'+s+'</option>').join('')+'</select></div><p class="hint">현재 조회 기간 안에서 비교합니다. 전체 역사는 조회 기간을 ‘전체’로 선택하세요. 손익·승률은 실현손익이 입력된 거래만 집계하며, 0원 거래는 승률 분모에서 제외합니다.</p><div class="period-bars">'+rs.map(r=>'<div class="period-bar-row"><span>'+label(r)+'</span><div class="period-bar-track"><i style="width:'+Math.abs(r.sum)/max*100+'%;background:var(--'+(r.sum>=0?'long':'red')+')"></i></div><strong>'+(r.known?fmt(r.sum,2):'—')+'</strong></div>').join('')+'</div><div class="period-table"><table><thead><tr><th>기간</th><th>거래</th><th>복기</th><th>손익 입력</th><th>실현 승률</th><th>손익 USDT</th><th>평균 USDT</th></tr></thead><tbody>'+[...rs].reverse().map(r=>'<tr><td>'+label(r)+'</td><td>'+r.n+'</td><td>'+r.review+'</td><td>'+r.known+'</td><td>'+(r.wins+r.losses?(100*r.wins/(r.wins+r.losses)).toFixed(1)+'%':'—')+'</td><td>'+(r.known?fmt(r.sum,2):'—')+'</td><td>'+(r.known?fmt(r.sum/r.known,2):'—')+'</td></tr>').join('')+'</tbody></table></div></div>';
+}
+
 function buildEmoFilter(){
   const set=new Set();trades.forEach(t=>t.emo.forEach(e=>set.add(e)));
   const sel=document.getElementById('flt-emo');const cur=sel.value;
@@ -992,7 +1262,28 @@ function buildEmoFilter(){
   [...set].forEach(e=>sel.add(new Option(e,e)));
   sel.value=cur;
 }
+function filteredTradeRows(){
+  const q=document.getElementById('flt-search').value.toLowerCase();
+  const fd=document.getElementById('flt-dir').value;
+  const fr=document.getElementById('flt-result').value;
+  const fe=document.getElementById('flt-emo').value;
+  let rows=periodTrades().filter(t=>{
+    if(periodState.review==='done'&&!reviewed(t))return false;
+    if(periodState.review==='todo'&&reviewed(t))return false;
+    if(fd&&t.dir!==fd)return false;
+    const result=priceChg(t);
+    if(fr==='win'&&result<=0)return false;
+    if(fr==='loss'&&result>=0)return false;
+    if(fe&&!t.emo.includes(fe))return false;
+    if(q&&!(t.symbol.toLowerCase().includes(q)||(t.thesis||'').toLowerCase().includes(q)||(t.lesson||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  return rows;
+}
+const LIST_PAGE_SIZE=50;
+let listPage=0,listFilterKey='';
 function renderList(){
+  if(!document.getElementById('view-list').classList.contains('active'))return;
   buildEmoFilter();
   const box=document.getElementById('trade-list');
   const openCharts=new Map();
@@ -1005,17 +1296,26 @@ function renderList(){
   const fd=document.getElementById('flt-dir').value;
   const fr=document.getElementById('flt-result').value;
   const fe=document.getElementById('flt-emo').value;
-  let rows=trades.filter(t=>{
-    if(fd&&t.dir!==fd)return false;
-    const result=priceChg(t);
-    if(fr==='win'&&result<=0)return false;
-    if(fr==='loss'&&result>=0)return false;
-    if(fe&&!t.emo.includes(fe))return false;
-    if(q&&!(t.symbol.toLowerCase().includes(q)||(t.thesis||'').toLowerCase().includes(q)||(t.lesson||'').toLowerCase().includes(q)))return false;
-    return true;
-  });
-  document.getElementById('count-tag').textContent=rows.length+' / '+trades.length+' 건';
+  const filterKey=JSON.stringify([q,fd,fr,fe,periodState]);
+  if(filterKey!==listFilterKey){listPage=0;listFilterKey=filterKey}
+  let rows=filteredTradeRows();
+  const matched=rows.length,pageCount=Math.max(1,Math.ceil(matched/LIST_PAGE_SIZE));
+  listPage=Math.min(listPage,pageCount-1);
+  document.getElementById('count-tag').textContent=matched+' / '+trades.length+' 건';
+  const pager=document.getElementById('list-pagination');pager.hidden=matched<=LIST_PAGE_SIZE;pager.style.display=pager.hidden?'none':'flex';
+  pager.dataset.pages=String(pageCount);
+  document.getElementById('list-page-label').textContent=(listPage+1)+' / '+pageCount+' · 한 페이지 '+LIST_PAGE_SIZE+'건';
+  document.getElementById('list-prev').disabled=listPage===0;
+  document.getElementById('list-next').disabled=listPage>=pageCount-1;
+  document.getElementById('list-first').disabled=listPage===0;
+  document.getElementById('list-last').disabled=listPage>=pageCount-1;
+  const groupStart=Math.floor(listPage/10)*10,groupEnd=Math.min(groupStart+10,pageCount),pageButtons=[];
+  if(groupStart>0)pageButtons.push('<button class="mini-btn" data-page="'+(groupStart-1)+'" title="이전 페이지 묶음" aria-label="이전 10페이지">…</button>');
+  for(let page=groupStart;page<groupEnd;page++)pageButtons.push('<button class="mini-btn" data-page="'+page+'" aria-label="'+(page+1)+'페이지"'+(page===listPage?' aria-current="page"':'')+'>'+(page+1)+'</button>');
+  if(groupEnd<pageCount)pageButtons.push('<button class="mini-btn" data-page="'+groupEnd+'" title="다음 페이지 묶음" aria-label="다음 10페이지">…</button>');
+  document.getElementById('list-page-numbers').innerHTML=pageButtons.join('');
   rows.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  rows=rows.slice(listPage*LIST_PAGE_SIZE,(listPage+1)*LIST_PAGE_SIZE);
   if(!rows.length){
     box.innerHTML='<div class="empty"><div class="big">'+(trades.length?'조건에 맞는 기록이 없어요':'아직 기록이 없습니다')+'</div><div class="sm">'+(trades.length?'필터를 바꿔보세요.':'\'기록\' 탭에서 첫 복기를 남겨보세요.')+'</div></div>';
     return;
@@ -1027,9 +1327,11 @@ function renderList(){
     const d=new Date(t.date);
     const dstr=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     const meta=[];
+    if(t.source==='okx')meta.push('OKX · '+esc(t.okxStatus||'종료'));
     if(t.tf)meta.push(t.tf);
     if(t.lev&&t.lev>1)meta.push(t.lev+'x');
-    if(t.entry&&t.exit)meta.push(t.entry+' → '+t.exit);
+    if(t.entry&&t.exit)meta.push(fmtTradePrice(t.entry)+' → '+fmtTradePrice(t.exit));
+    if(Number.isFinite(t.quantity)&&t.quantity>0)meta.push((t.quantityBasis?'최대 보유 ':'진입 물량 ')+fmtTradeQuantity(t.quantity)+'개');
     meta.push(dstr);
     const tags=[];
     t.setup.forEach(s=>tags.push('<span class="tg">'+esc(s)+'</span>'));
@@ -1051,7 +1353,8 @@ function renderList(){
       '<div class="trade-meta">'+meta.map(m=>'<span>'+esc(String(m))+'</span>').join('')+'</div>'+
       (tags.length?'<div class="trade-tags">'+tags.join('')+'</div>':'')+
       '<div class="trade-foot">'+
-      '<button class="link" onclick="toggleChart(\''+t.id+'\')">차트</button>'+
+      '<button class="link" onclick="openReview(\''+t.id+'\')">복기 작업실</button>'+
+      '<button class="link" onclick="toggleChart(\''+t.id+'\')">차트</button>'+ 
       (notes?'<button class="link" onclick="document.getElementById(\'n-'+t.id+'\').classList.toggle(\'show\')">근거·교훈 보기</button>':'')+
       '<button class="link" onclick="editTrade(\''+t.id+'\')">수정</button>'+
       '<button class="link del" onclick="delTrade(\''+t.id+'\')">삭제</button>'+
@@ -1065,17 +1368,25 @@ function renderList(){
     placeholder.replaceWith(panel);
     const t=trades.find(x=>x.id===id),stamp=(t&&(t.updatedAt||t.date))||'';
     if(panel.dataset.tradeStamp!==stamp){buildChartPanel(id,panel);panel.dataset.loaded='1'}
-    else renderShot(id);
+    else{renderShot(id);const wrap=document.getElementById('wrap-'+id);if(wrap)renderInlineChart(wrap)}
   }
   for(const id of openNotes){const note=document.getElementById('n-'+id);if(note)note.classList.add('show')}
 }
 ['flt-search','flt-dir','flt-result','flt-emo'].forEach(id=>document.getElementById(id).addEventListener('input',renderList));
+function goListPage(page){const total=Number(document.getElementById('list-pagination').dataset.pages)||1;if(!Number.isFinite(page))return;listPage=Math.max(0,Math.min(total-1,Math.floor(page)));renderList();document.getElementById('view-list').scrollIntoView?.({block:'start'})}
+document.getElementById('list-first').onclick=()=>goListPage(0);
+document.getElementById('list-prev').onclick=()=>goListPage(listPage-1);
+document.getElementById('list-next').onclick=()=>goListPage(listPage+1);
+document.getElementById('list-last').onclick=()=>goListPage(Number(document.getElementById('list-pagination').dataset.pages)-1);
+document.getElementById('list-page-numbers').onclick=event=>{const button=event.target.closest('button[data-page]');if(button)goListPage(Number(button.dataset.page))};
 
 /* ---------- stats ---------- */
 function renderStats(){
+  if(!document.getElementById('view-stats').classList.contains('active'))return;
+  const trades=periodTrades();
   const body=document.getElementById('stats-body');
   if(!trades.length){
-    body.innerHTML='<div class="empty"><div class="big">데이터가 쌓이면 여기 통계가 나옵니다</div><div class="sm">셋업별·감정별 승률, 규율 점수, 누적 손익 곡선을 보여줄게요.</div></div>';
+    body.innerHTML='<div class="empty"><div class="big">선택한 기간에 거래가 없습니다</div><div class="sm">기간을 바꾸거나 전체를 선택해 보세요.</div></div>';
     return;
   }
   const wins=trades.filter(t=>priceChg(t)>0),losses=trades.filter(t=>priceChg(t)<0);
@@ -1100,6 +1411,8 @@ function renderStats(){
     stat('평균 변화율',fmt(avg,2)+'<small>%</small>',avg>=0?'win':'loss')+
     '</div>';
 
+  html+=periodComparison(trades);
+  html+='<div class="review-summary">복기 작성 '+trades.filter(reviewed).length+'건 / '+trades.length+'건 · 근거·교훈 또는 셋업·감정·계획·실수 항목을 작성한 거래입니다. 규율은 계획 여부를 입력한 거래만 집계합니다.</div>';
   html+=majorAltTable();
 
   const realTrades=trades.filter(t=>realizedValue(t)!=null);
@@ -1152,6 +1465,7 @@ function renderStats(){
 let eqMode='price';
 function setEqMode(m){eqMode=m;renderStats()}
 function majorAltTable(){
+  const trades=periodTrades();
   const isMajor=s=>['BTC','ETH'].includes((s||'').toUpperCase());
   function row(label,arr){
     if(!arr.length)return '<tr><td>'+label+'</td><td class="r">0</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>';
@@ -1166,6 +1480,7 @@ function majorAltTable(){
     row('메이저 (BTC·ETH)',maj)+row('알트',alt)+'</tbody></table></div>';
 }
 function symbolTable(){
+  const trades=periodTrades();
   const map={};
   trades.forEach(t=>{(map[t.symbol]=map[t.symbol]||[]).push(t)});
   const rows=Object.entries(map).map(([k,arr])=>{
@@ -1180,6 +1495,7 @@ function stat(k,v,cls=''){return '<div class="stat"><div class="k">'+k+'</div><d
 function statHero(k,v){return '<div class="stat hero"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>'}
 
 function groupStats(field){
+  const trades=periodTrades().filter(reviewed);
   const map={};
   trades.forEach(t=>{(t[field].length?t[field]:['(없음)']).forEach(v=>{
     (map[v]=map[v]||[]).push(t);
@@ -1210,18 +1526,20 @@ function planCompare(y,n){
     line('계획 지킴',y)+line('계획 이탈',n)+'</tbody></table></div>';
 }
 function mistakeTable(){
+  const trades=periodTrades().filter(reviewed);
   const map={};
   trades.forEach(t=>t.mistake.forEach(m=>{(map[m]=map[m]||[]).push(t)}));
   const rows=Object.entries(map).map(([k,arr])=>{
     const w=arr.filter(t=>priceChg(t)>0).length,l=arr.filter(t=>priceChg(t)<0).length,dec=w+l;
     return {k,n:arr.length,wr:dec?(w/dec*100).toFixed(0)+'%':'—',avg:arr.reduce((a,t)=>a+priceChg(t),0)/arr.length};
   }).sort((a,b)=>b.n-a.n);
-  let body=rows.length?rows.map(r=>'<tr><td>'+esc(r.k)+'</td><td class="r">'+r.n+'</td><td class="r wr">'+r.wr+'</td><td class="r '+(r.avg>=0?'pos':'neg')+'">'+fmt(r.avg,1)+'%</td></tr>').join(''):'<tr><td colspan="4" style="color:var(--faint)">기록된 실수 태그 없음 — 좋은 신호</td></tr>';
+  let body=rows.length?rows.map(r=>'<tr><td>'+esc(r.k)+'</td><td class="r">'+r.n+'</td><td class="r wr">'+r.wr+'</td><td class="r '+(r.avg>=0?'pos':'neg')+'">'+fmt(r.avg,1)+'%</td></tr>').join(''):'<tr><td colspan="4" style="color:var(--faint)">이 기간에 기록된 실수 태그가 없습니다</td></tr>';
   return '<div class="bd"><div class="eyebrow" style="margin-bottom:14px">실수 빈도</div>'+
     '<table><thead><tr><th>실수</th><th class="r">횟수</th><th class="r">승률</th><th class="r">평균변화</th></tr></thead><tbody>'+body+'</tbody></table></div>';
 }
 
 function equityChart(mode){
+  const trades=periodTrades();
   const isR=mode==='r', isReal=mode==='real';
   const ch=[...trades].sort((a,b)=>new Date(a.date)-new Date(b.date));
   const unit=isR?'R':isReal?' USDT':'%';
@@ -1256,7 +1574,7 @@ function equityChart(mode){
     }
   }
   if(!lines.length){
-    const msg=isReal?'실현 손익(USDT)을 입력한 거래가 없어요. 거래 기록에 실현 손익을 넣으면 실제 계좌 곡선이 그려져요.':isR?'R 데이터가 있는 거래가 없어요. 손절가를 입력한 거래만 R이 계산돼요.':'데이터가 부족해요.';
+    const msg=isReal?'실현 손익(USDT)을 입력한 거래가 없어요. 거래 기록에 실현 손익을 넣으면 실제 계좌 곡선이 그려져요.':isR?'R 데이터가 있는 거래가 없어요. 진입 당시 손절 기준가를 입력한 거래만 R이 계산돼요.':'데이터가 부족해요.';
     return '<div class="chart-card"><div class="eq-head"><div class="eyebrow">누적 곡선</div>'+toggle+'</div>'+
       '<div class="chart-msg" style="padding:30px;text-align:center;color:var(--muted)">'+msg+'</div></div>';
   }
@@ -1312,9 +1630,17 @@ function equityChart(mode){
 }
 
 /* ---------- chart panel (candles + entry/stop/exit lines, screenshot fallback) ---------- */
-const INT_MS={'1m':60000,'5m':300000,'15m':900000,'1H':3600000,'4H':14400000,'1D':86400000,'1W':604800000};
-const TF_BINANCE={'1m':'1m','5m':'5m','15m':'15m','1H':'1h','4H':'4h','1D':'1d','1W':'1w'};
-const TF_BTNS=[['5m','5분'],['15m','15분'],['1H','1시간'],['4H','4시간']];
+// Monthly duration is nominal for zoom/spacing only; calendar shifts use the exchange's month boundary.
+const INT_MS={'1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1H':3600000,'4H':14400000,'1D':86400000,'1W':604800000,'1M':2592000000};
+const TF_BINANCE={'1m':'1m','5m':'5m','15m':'15m','30m':'30m','1H':'1h','4H':'4h','1D':'1d','1W':'1w','1M':'1M'};
+const TF_BTNS=[['1m','1분'],['5m','5분'],['15m','15분'],['30m','30분'],['1H','1시간'],['4H','4시간'],['1D','일봉'],['1W','주봉'],['1M','월봉']];
+function shiftChartTime(time,tf,count,src='okx'){
+  if(tf!=='1M')return time+count*INT_MS[tf];
+  const offset=src==='okx'?8*3600000:0,date=new Date(time+offset),day=date.getUTCDate();
+  date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+count);
+  const last=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate();
+  date.setUTCDate(Math.min(day,last));return date.getTime()-offset;
+}
 const chartTf={}; // current timeframe per trade panel
 let activeShotId=null; // which open panel receives a pasted screenshot
 
@@ -1341,32 +1667,60 @@ function idb(){
 async function idbGet(id){
   try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('shots','readonly').objectStore('shots').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}
 }
-async function idbSet(id,d){const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('shots','readwrite').objectStore('shots').put(d,id);q.onsuccess=()=>res(true);q.onerror=()=>rej(q.error)})}
+const pendingStorageWrites=new Set();
+function idbSet(id,d){const work=(async()=>{const db=await idb();return await new Promise((res,rej)=>{const tx=db.transaction('shots','readwrite');tx.objectStore('shots').put(d,id);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('사진 저장이 취소됐어요'))})})();pendingStorageWrites.add(work);work.then(()=>pendingStorageWrites.delete(work),()=>pendingStorageWrites.delete(work));return work}
 async function idbDel(id){try{const db=await idb();await new Promise(res=>{const q=db.transaction('shots','readwrite').objectStore('shots').delete(id);q.onsuccess=()=>res();q.onerror=()=>res()})}catch(e){}}
 
-async function getShots(id){
-  let v=await idbGet(id);
-  if(v==null){try{const ls=localStorage.getItem('shot_'+id);if(ls)v=ls}catch(e){}}
-  if(v==null)return [];
-  if(typeof v==='string'){
-    try{const parsed=JSON.parse(v);if(Array.isArray(parsed))v=parsed;else return [{id:'legacy',data:v,updatedAt:tradeTime(id)}]}
-    catch(e){return [{id:'legacy',data:v,updatedAt:tradeTime(id)}]}
-  }
-  if(Array.isArray(v))return v.filter(s=>s&&s.data).map(s=>({id:s.id||uid(),data:s.data,updatedAt:s.updatedAt||tradeTime(id)}));
-  return [];
+function storedShotRecords(value,stamp){
+  if(value==null)return [];
+  if(typeof value==='string'){try{const parsed=JSON.parse(value);if(Array.isArray(parsed))value=parsed;else return [{id:'legacy',data:value,updatedAt:stamp}]}catch(e){return [{id:'legacy',data:value,updatedAt:stamp}]}}
+  if(!Array.isArray(value))return [];
+  return value.map((shot,i)=>typeof shot==='string'?{id:'legacy-'+i,data:shot,updatedAt:stamp}:shot).filter(shot=>shot&&shot.data).map((shot,i)=>({id:shot.id||'legacy-'+i,data:shot.data,updatedAt:shot.updatedAt||stamp}));
+}
+function legacyShotValue(id){try{return localStorage.getItem('shot_'+id)}catch(e){return null}}
+async function readShotGroups(records){
+  const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('shots','readonly'),store=tx.objectStore('shots'),shots={};
+    for(const trade of records){const q=store.get(trade.id);q.onsuccess=()=>{const rows=storedShotRecords(q.result??legacyShotValue(trade.id),tradeStamp(trade));if(rows.length)shots[trade.id]=rows}}
+    tx.oncomplete=()=>resolve(shots);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('사진 읽기가 취소됐어요')); 
+  });
+}
+async function getShotRecords(id){
+  const trade=trades.find(t=>t.id===id)||{id};return (await readShotGroups([trade]))[id]||[];
 }
 function tradeTime(id){
   const t=trades.find(x=>x.id===id);
   return (t&&(t.updatedAt||t.date))||'1970-01-01T00:00:00.000Z';
 }
 function saveShots(id,arr){return idbSet(id,arr)}
-async function addShot(id,data){
-  const arr=await getShots(id),imgId=uid();
-  arr.push({id:imgId,data,updatedAt:new Date().toISOString()});
-  if(shotTombstones[id])delete shotTombstones[id][imgId];
-  await saveShots(id,arr);saveSyncMeta();
-  try{localStorage.removeItem('shot_'+id)}catch(e){}
-  scheduleAutoSync('shot-add');
+const shotWriteQueue=new Map();
+function addShot(id,data,options={}){
+  const pending=(shotWriteQueue.get(id)||Promise.resolve()).catch(()=>{}).then(async()=>{
+    if(!trades.some(trade=>trade.id===id))throw new Error('원래 매매 기록이 없어 사진을 추가하지 못했어요');
+    const arr=await getShotRecords(id),imgId=options.id||uid();
+    const existing=options.id&&arr.find(shot=>shot.id===imgId||shot.data===data);
+    if(existing)return {id:existing.id,added:false};
+    arr.push({id:imgId,data,updatedAt:new Date().toISOString()});
+    await saveShots(id,arr);
+    if(shotTombstones[id])delete shotTombstones[id][imgId];
+    saveSyncMeta();try{localStorage.removeItem('shot_'+id)}catch(e){}
+    scheduleAutoSync('shot-add');return {id:imgId,added:true};
+  });
+  shotWriteQueue.set(id,pending);
+  const cleanup=()=>{if(shotWriteQueue.get(id)===pending)shotWriteQueue.delete(id)};
+  pending.then(cleanup,cleanup);return pending;
+}
+async function addReviewShot(id,data){
+  if(typeof data!=='string'||!/^data:image\/(png|webp);base64,/.test(data))throw new Error('차트 이미지를 만들지 못했어요');
+  return addShot(id,data,{id:'review-'+await shaHex(data)});
+}
+async function showReviewScreenshot(id){
+  const panel=document.getElementById('c-'+id);if(!panel)return;
+  panel.classList.add('show');activeShotId=id;
+  if(!panel.dataset.loaded){buildChartPanel(id,panel,false);panel.dataset.loaded='1'}
+  await renderShot(id);
+  document.getElementById('shot-'+id)?.scrollIntoView?.({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
 }
 async function delShot(id){await idbDel(id);try{localStorage.removeItem('shot_'+id)}catch(e){}}
 function scaleCanvas(img,maxSide){
@@ -1382,19 +1736,71 @@ function encodeNewShot(img,original){
   return original&&original.length<data.length?original:data;
 }
 
+// Reflow cached preview candles locally; widening the page must not scale up the SVG text or height.
+const inlineChartData=new WeakMap();
+let inlineChartResizeTimer=null;
+let inlineChartFitTarget=null;
+function inlineChartSize(wrap){
+  const panel=wrap.closest('.trade-chart'),header=document.querySelector('.app-header'),tools=panel?.querySelector('.chart-tools'),timeframes=panel?.querySelector('.tf-row');
+  const viewport=Math.max(240,window.innerHeight||768),headerHeight=header?.getBoundingClientRect().height||90;
+  const toolsHeight=(tools?.getBoundingClientRect().height||32)+(timeframes?.getBoundingClientRect().height||30);
+  const available=Math.max(160,Math.floor(viewport-headerHeight-toolsHeight-96));
+  const fullscreen=!!document.fullscreenElement;
+  const height=fullscreen?available:Math.min(available,panel?.dataset.chartSize==='large'?760:Math.max(180,Math.min(460,Math.round(viewport*.48))));
+  const width=Math.max(240,Math.min(8192,Math.round((wrap.getBoundingClientRect().width||978)-18)));
+  return {width,height,fullscreen,scrollTop:headerHeight+12};
+}
+function renderInlineChart(wrap,force=false){
+  const sizeButton=wrap.closest('.trade-chart')?.querySelector('[data-inline-size]');if(sizeButton)sizeButton.hidden=!!document.fullscreenElement;
+  const data=inlineChartData.get(wrap);if(!data)return;
+  const size=inlineChartSize(wrap);wrap.closest('.trade-chart')?.style.setProperty('--inline-chart-scroll-top',size.scrollTop+'px');
+  if(!force&&data.width===size.width&&data.height===size.height&&data.fullscreen===size.fullscreen)return;
+  data.width=size.width;data.height=size.height;data.fullscreen=size.fullscreen;wrap.innerHTML=drawCandles(data.candles,data.trade,data.entryMs,data.exitMs,size);
+}
+function fitInlineChart(id){
+  const panel=document.getElementById('c-'+id),wrap=document.getElementById('wrap-'+id);if(!panel?.classList.contains('show')||!wrap)return;
+  const top=inlineChartSize(wrap).scrollTop,box=panel.getBoundingClientRect(),chart=wrap.getBoundingClientRect();
+  if(box.top<top||chart.bottom>window.innerHeight-12)panel.scrollIntoView?.({block:'start',behavior:'smooth'});
+}
+function toggleInlineChartSize(id){
+  if(document.fullscreenElement)return;
+  const panel=document.getElementById('c-'+id),wrap=document.getElementById('wrap-'+id);if(!panel||!wrap)return;
+  const large=panel.dataset.chartSize!=='large';panel.dataset.chartSize=large?'large':'normal';
+  const button=panel.querySelector('[data-inline-size]');if(button){button.textContent=large?'기본 크기':'크게 보기';button.setAttribute('aria-pressed',String(large))}
+  renderInlineChart(wrap);fitInlineChart(id);
+}
+function queueInlineChartReflow(fit=false){
+  if(fit){
+    inlineChartFitTarget=null;let largest=0;
+    document.querySelectorAll('#view-list.active .trade-chart.show .chart-wrap').forEach(wrap=>{
+      const box=wrap.getBoundingClientRect(),area=Math.max(0,Math.min(box.bottom,window.innerHeight)-Math.max(box.top,inlineChartSize(wrap).scrollTop));
+      if(area>largest){largest=area;inlineChartFitTarget=wrap.closest('.trade-chart').id.slice(2)}
+    });
+  }
+  clearTimeout(inlineChartResizeTimer);inlineChartResizeTimer=setTimeout(()=>{
+    const target=inlineChartFitTarget;inlineChartFitTarget=null;
+    if(document.hidden)return;document.querySelectorAll('#view-list.active .trade-chart.show .chart-wrap').forEach(wrap=>renderInlineChart(wrap));
+    if(target)fitInlineChart(target);
+  },100);
+}
+window.addEventListener('resize',()=>queueInlineChartReflow());
+document.addEventListener('fullscreenchange',()=>queueInlineChartReflow(true));
 function toggleChart(id){
   const el=document.getElementById('c-'+id);if(!el)return;
   if(el.classList.contains('show')){el.classList.remove('show');return}
   el.classList.add('show');
+  el.dataset.fitRequested='1';
   if(!el.dataset.loaded){buildChartPanel(id,el);el.dataset.loaded='1'}
+  else{const wrap=document.getElementById('wrap-'+id);if(wrap)renderInlineChart(wrap);delete el.dataset.fitRequested}
+  fitInlineChart(id);
 }
-function buildChartPanel(id,el){
+function buildChartPanel(id,el,loadChart=true){
   activeShotId=id;
   const t=trades.find(x=>x.id===id);
   el.dataset.tradeStamp=(t&&(t.updatedAt||t.date))||'';
   const src=localStorage.getItem('coinChartSrc')||'okx';
   const hasProxy=!!localStorage.getItem('coinProxy');
-  if(!chartTf[id])chartTf[id]=(t&&['5m','15m','1H','4H'].includes(t.tf))?t.tf:'1H';
+  if(!chartTf[id])chartTf[id]=(t&&Object.hasOwn(INT_MS,t.tf))?t.tf:'1H';
   const curTf=chartTf[id];
   const tfRow='<div class="tf-row">'+TF_BTNS.map(([v,l])=>'<button class="tf-btn'+(v===curTf?' on':'')+'" data-tf="'+v+'" onclick="setTf(\''+id+'\',\''+v+'\')">'+l+'</button>').join('')+'</div>';
   el.innerHTML=
@@ -1404,6 +1810,7 @@ function buildChartPanel(id,el){
         '<option value="binance"'+(src==='binance'?' selected':'')+'>Binance</option>'+
       '</select></span>'+
       '<button class="mini-btn" onclick="reloadChart(\''+id+'\')">다시 시도</button>'+
+      '<button class="mini-btn" data-inline-size'+(document.fullscreenElement?' hidden':'')+' aria-pressed="'+(el.dataset.chartSize==='large')+'" onclick="toggleInlineChartSize(\''+id+'\')">'+(el.dataset.chartSize==='large'?'기본 크기':'크게 보기')+'</button>'+
       '<button class="mini-btn" onclick="setProxy(\''+id+'\')">'+(hasProxy?'프록시 ✓':'프록시')+'</button>'+
       '<button class="mini-btn" onclick="pickShot(\''+id+'\')">스크린샷 첨부</button>'+
       '<input type="file" id="file-'+id+'" accept="image/*" style="display:none" onchange="onShotPick(event,\''+id+'\')">'+
@@ -1411,7 +1818,8 @@ function buildChartPanel(id,el){
     tfRow+
     '<div class="chart-wrap" id="wrap-'+id+'"><div class="chart-msg">차트 불러오는 중…</div></div>'+
     '<div class="shot" id="shot-'+id+'"></div>';
-  loadCandles(id);
+  if(loadChart)loadCandles(id);
+  else document.getElementById('wrap-'+id).innerHTML='<div class="chart-msg">저장한 복기 화면은 아래 스크린샷에서 확인하세요. <button class="mini-btn" onclick="reloadChart(\''+id+'\')">거래 차트 보기</button></div>';
   renderShot(id);
 }
 function setTf(id,tf){
@@ -1420,10 +1828,10 @@ function setTf(id,tf){
   if(el)el.querySelectorAll('.tf-btn').forEach(b=>b.classList.toggle('on',b.dataset.tf===tf));
   reloadChart(id);
 }
-function setProxy(id){
+async function setProxy(id){
   const cur=localStorage.getItem('coinProxy')||'';
-  const v=prompt('CORS 프록시 URL (Cloudflare Worker 등). 비우면 직접 호출.\n{url} 자리표시자 지원 — 예: https://your.workers.dev/?url={url}',cur);
-  if(v===null)return;
+  const values=await appInputDialog({title:'차트 프록시 설정',description:'비워 두면 거래소에 직접 연결합니다.\n{url} 자리표시자를 사용할 수 있어요.',fields:[{name:'proxy',label:'프록시 주소',value:cur,placeholder:'https://your.workers.dev/?url={url}'}]});
+  if(values===null)return;const v=values.proxy;
   if(v.trim())localStorage.setItem('coinProxy',v.trim());else localStorage.removeItem('coinProxy');
   const el=document.getElementById('c-'+id);
   if(el){buildChartPanel(id,el);el.dataset.loaded='1'}
@@ -1447,7 +1855,7 @@ async function loadCandles(id){
     let candles;
     if(src==='okx'){
       const inst=t.symbol+'-USDT-SWAP';
-      const after=anchorEnd+25*iv;
+      const after=shiftChartTime(anchorEnd,tf,25,src);
       const okxFetch=async path=>{
         const url='https://www.okx.com/api/v5/market/'+path+'?instId='+inst+'&bar='+tf+'&after='+after+'&limit=100';
         const r=await fetch(wrapUrl(url));if(!r.ok)throw new Error('HTTP '+r.status);
@@ -1459,7 +1867,7 @@ async function loadCandles(id){
       if(!candles.length)candles=await okxFetch('candles');
     }else{
       const bi=TF_BINANCE[tf]||'1h';
-      const start=anchorStart-25*iv, end=anchorEnd+25*iv;
+      const start=shiftChartTime(anchorStart,tf,-25,src), end=shiftChartTime(anchorEnd,tf,25,src);
       const lim=Math.min(1000,Math.max(60,Math.ceil((end-start)/iv)+5));
       const url='https://api.binance.com/api/v3/klines?symbol='+t.symbol+'USDT&interval='+bi+'&startTime='+start+'&endTime='+end+'&limit='+lim;
       const r=await fetch(wrapUrl(url));if(!r.ok)throw new Error('HTTP '+r.status);
@@ -1467,7 +1875,8 @@ async function loadCandles(id){
       candles=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
     }
     if(!candles||!candles.length)throw new Error('데이터 없음');
-    wrap.innerHTML=drawCandles(candles,t,entryMs,exitMs);
+    inlineChartData.set(wrap,{candles,trade:t,entryMs,exitMs});renderInlineChart(wrap,true);
+    const panel=wrap.closest('.trade-chart');if(panel?.dataset.fitRequested){fitInlineChart(id);delete panel.dataset.fitRequested}
   }catch(e){
     wrap.innerHTML='<div class="chart-msg">캔들을 못 불러왔어요 ('+esc(e.message)+').<br>'+
       esc(t.symbol)+' 선물이 해당 거래소에 있는지 확인하거나, 위에서 데이터 소스를 바꿔보세요.<br>'+
@@ -1489,9 +1898,9 @@ function computeRSI(cl,period){
   }
   return out;
 }
-function drawCandles(candles,t,entryMs,exitMs){
-  const W=960,padL=8,padR=78,padT=16;
-  const CH=280,cPadB=12,GAP=8,RH=150,rTop=CH+GAP,H=CH+GAP+RH;
+function drawCandles(candles,t,entryMs,exitMs,size={}){
+  const W=Math.max(240,Number(size.width)||960),H=Math.max(160,Number(size.height)||438),padL=8,padR=112,padT=16;
+  const cPadB=12,GAP=8,RH=size.fullscreen?Math.max(64,Math.min(180,Math.round(H*.22))):Math.max(64,Math.round(H*.26)),CH=H-GAP-RH,rTop=CH+GAP;
   const n=candles.length;
   let lo=Infinity,hi=-Infinity;
   candles.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h)});
@@ -1530,13 +1939,13 @@ function drawCandles(candles,t,entryMs,exitMs){
   let rsiSvg='<line x1="'+padL+'" y1="'+rTop.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+rTop.toFixed(1)+'" stroke="'+C.line+'" stroke-width="1"/>';
   [70,30].forEach(lv=>{
     rsiSvg+='<line x1="'+padL+'" y1="'+rY(lv).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+rY(lv).toFixed(1)+'" stroke="'+C.line2+'" stroke-width="1" stroke-dasharray="3 3"/>';
-    rsiSvg+='<text x="'+(W-padR+5)+'" y="'+(rY(lv)+3.5).toFixed(1)+'" font-size="9.5" font-family="monospace" fill="'+C.faint+'">'+lv+'</text>';
+    rsiSvg+='<text x="'+(W-padR+5)+'" y="'+(rY(lv)+3.5).toFixed(1)+'" font-size="11" font-family="monospace" fill="'+C.faint+'">'+lv+'</text>';
   });
   let rPath='',started=false;
   for(let i=0;i<n;i++){if(rsi[i]==null)continue;rPath+=(started?'L':'M')+X(i).toFixed(1)+' '+rY(rsi[i]).toFixed(1)+' ';started=true}
   if(rPath)rsiSvg+='<path d="'+rPath.trim()+'" fill="none" stroke="'+rsiCol+'" stroke-width="1.4"/>';
   let lastRsi=null;for(let i=n-1;i>=0;i--){if(rsi[i]!=null){lastRsi=rsi[i];break}}
-  rsiSvg+='<text x="'+padL+'" y="'+(rTop+13).toFixed(1)+'" font-size="10" font-family="monospace" fill="'+C.faint+'">RSI 14'+(lastRsi!=null?' · '+lastRsi.toFixed(1):'')+'</text>';
+  rsiSvg+='<text x="'+padL+'" y="'+(rTop+13).toFixed(1)+'" font-size="11" font-family="monospace" fill="'+C.faint+'">RSI 14'+(lastRsi!=null?' · '+lastRsi.toFixed(1):'')+'</text>';
   const exitColor=priceChg(t)>=0?C.jade:C.red;
   const priceItems=[{p:t.entry,color:C.gold,label:'진입'},{p:t.stop,color:C.red,label:'손절'},{p:t.exit,color:exitColor,label:'청산'}]
     .filter(o=>o.p).map(o=>{const g=plineY(o.p);return {p:o.p,color:o.color,label:o.label,y:g.y,suffix:g.suffix}});
@@ -1552,10 +1961,10 @@ function drawCandles(candles,t,entryMs,exitMs){
     const v=lo+(hi-lo)*g/axisSteps, yy=padT+(1-g/axisSteps)*(CH-padT-cPadB);
     axisGrid+='<line x1="'+padL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+yy.toFixed(1)+'" stroke="'+C.line+'" stroke-width="1" opacity="0.5"/>';
     const clash=labeled.some(o=>Math.abs(o.ly-yy)<14);
-    if(!clash)axisGrid+='<text x="'+(W-padR+5)+'" y="'+(yy+3.2).toFixed(1)+'" font-size="9.5" font-family="monospace" fill="'+C.faint+'">'+fmtPrice(v)+'</text>';
+    if(!clash)axisGrid+='<text x="'+(W-padR+5)+'" y="'+(yy+3.2).toFixed(1)+'" font-size="11" font-family="monospace" fill="'+C.faint+'">'+fmtPrice(v)+'</text>';
   }
   let lines=axisGrid+priceItems.map(o=>'<line x1="'+padL+'" y1="'+o.y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+o.y.toFixed(1)+'" stroke="'+o.color+'" stroke-width="1.3" stroke-dasharray="5 5" opacity="'+(o.suffix?'0.45':'0.65')+'"/>').join('');
-  lines+=labeled.map(o=>'<text x="'+(W-padR+5)+'" y="'+(o.ly+3.5).toFixed(1)+'" font-size="10.5" font-family="monospace" fill="'+o.color+'">'+o.label+' '+fmtPrice(o.p)+o.suffix+'</text>').join('');
+  lines+=labeled.map(o=>'<text x="'+(W-padR+5)+'" y="'+(o.ly+3.5).toFixed(1)+'" font-size="12" font-family="monospace" fill="'+o.color+'">'+o.label+' '+fmtPrice(o.p)+o.suffix+'</text>').join('');
   const clampY=p=>Math.max(padT+2,Math.min(CH-cPadB-2,Y(p)));
   const idxAt=ms=>{
     if(ms<=candles[0].t)return 0;
@@ -1572,7 +1981,7 @@ function drawCandles(candles,t,entryMs,exitMs){
   if(t.stop)pts+=dot(eX,clampY(t.stop),C.red);
   if(t.entry)pts+=dot(eX,clampY(t.entry),C.gold);
   if(exitMs&&t.exit)pts+=dot(xX,clampY(t.exit),exitColor);
-  const svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+vol+body+lines+markers+pts+rsiSvg+'</svg>';
+  const svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="height:'+H+'px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="매매 차트와 RSI">'+vol+body+lines+markers+pts+rsiSvg+'</svg>';
   const legend='<div class="chart-legend">'+
     '<span style="color:'+C.gold+'">○ 진입</span>'+
     (t.stop?'<span style="color:'+C.red+'">○ 손절</span>':'')+
@@ -1598,28 +2007,37 @@ function bindPaste(){
   });
 }
 async function renderShot(id){
-  const shots=await getShots(id);
   const box=document.getElementById('shot-'+id);if(!box)return;
-  let html='';
+  let shots;try{shots=await getShotRecords(id)}catch(e){box.textContent='사진 불러오기 실패 · '+e.message;return}
+  if(!box.isConnected)return;
+  const token={};box.shotRenderToken=token;box.replaceChildren();const remote=[];
+  const image=data=>{const img=document.createElement('img');img.src=data;img.alt='거래 차트 스크린샷';img.loading='lazy';img.decoding='async';img.onclick=()=>lightbox(img.src);return img};
   if(shots.length){
-    html+='<div class="shot-grid">'+shots.map(s=>'<div class="shot-item"><img src="'+s.data+'" alt="거래 차트 스크린샷" onclick="lightbox(this.src)"><button class="shot-del" onclick="removeShot(\''+id+'\',\''+s.id+'\')" title="삭제" aria-label="스크린샷 삭제">×</button></div>').join('')+'</div>';
+    const grid=document.createElement('div');grid.className='shot-grid';box.append(grid);
+    for(const shot of shots){
+      const item=document.createElement('div');item.className='shot-item';grid.append(item);
+      if(r2Ref(shot.data)){const placeholder=document.createElement('button');placeholder.className='mini-btn shot-loading';placeholder.textContent='사진 불러오는 중…';item.append(placeholder);remote.push({shot,item,placeholder})}
+      else item.append(image(shot.data));
+      const remove=document.createElement('button');remove.className='shot-del';remove.textContent='×';remove.title='삭제';remove.setAttribute('aria-label','스크린샷 삭제');remove.onclick=()=>removeShot(id,shot.id);item.append(remove);
+    }
   }
-  html+='<div class="dropzone" id="dz-'+id+'" onclick="pickShot(\''+id+'\')">'+(shots.length?'＋ 스크린샷 더 추가':'스크린샷 추가')+' — 끌어다 놓기 · 클릭 · 캡처 후 Ctrl+V (RSI 포함 차트 패널 추천)</div>';
-  box.innerHTML=html;
-  const dz=document.getElementById('dz-'+id);
-  if(dz){
-    dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
-    dz.ondragleave=()=>dz.classList.remove('drag');
-    dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])handleShotFile(e.dataTransfer.files[0],id)};
-  }
+  const dz=document.createElement('div');dz.className='dropzone';dz.id='dz-'+id;dz.textContent=(shots.length?'＋ 스크린샷 더 추가':'스크린샷 추가')+' — 끌어다 놓기 · 클릭 · 캡처 후 Ctrl+V (RSI 포함 차트 패널 추천)';dz.onclick=()=>pickShot(id);box.append(dz);
+  dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};dz.ondragleave=()=>dz.classList.remove('drag');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])handleShotFile(e.dataTransfer.files[0],id)};
+  const current=entry=>box.shotRenderToken===token&&entry.item.isConnected;
+  const load=async entry=>{if(!current(entry))return;entry.placeholder.disabled=true;try{const shot=await hydrateShot(entry.shot);if(current(entry))entry.placeholder.replaceWith(image(shot.data))}catch(error){if(current(entry)){entry.placeholder.disabled=false;entry.placeholder.textContent='사진 다시 불러오기';entry.placeholder.title=error.message;entry.placeholder.onclick=()=>load(entry)}}};
+  // New local captures appear immediately; encrypted older photos load one at a time.
+  void(async()=>{for(const entry of remote){if(!current(entry))break;await load(entry)}})();
 }
 function onShotPick(e,id){if(e.target.files[0])handleShotFile(e.target.files[0],id);e.target.value=''}
+let imageUploadsInProgress=0;
 function handleShotFile(file,id){
   if(!file.type.startsWith('image/')){toast('이미지 파일만 가능해요');return}
-  const reader=new FileReader();
+  imageUploadsInProgress++;let finished=false;const done=()=>{if(!finished){finished=true;imageUploadsInProgress--}};
+  const reader=new FileReader();reader.onerror=()=>{done();toast('이미지 파일을 읽지 못했어요')};reader.onabort=done;
   reader.onload=()=>{
-    const img=new Image();
+    const img=new Image();img.onerror=()=>{done();toast('이미지를 열지 못했어요')};
     img.onload=async()=>{
+      try{
       const hi=encodeNewShot(img,reader.result);
       try{await addShot(id,hi);renderShot(id);toast('스크린샷 추가됨 · 자동 압축')}
       catch(e){
@@ -1630,14 +2048,15 @@ function handleShotFile(file,id){
         }
         catch(e2){toast('저장 공간 부족 — 오래된 스크린샷을 지워보세요')}
       }
+      }catch(error){toast('이미지를 처리하지 못했어요')}finally{done()}
     };
     img.src=reader.result;
   };
-  reader.readAsDataURL(file);
+  try{reader.readAsDataURL(file)}catch(error){done();toast('이미지 파일을 읽지 못했어요')}
 }
 async function removeShot(id,imgId){
-  if(!confirm('이 스크린샷을 삭제할까요?'))return;
-  let arr=await getShots(id);
+  if(!await appConfirmDialog({title:'스크린샷 삭제',description:'이 스크린샷을 삭제할까요?',submitLabel:'삭제'}))return;
+  let arr=await getShotRecords(id);
   arr=arr.filter(s=>s.id!==imgId);
   if(!shotTombstones[id])shotTombstones[id]={};
   shotTombstones[id][imgId]=new Date().toISOString();
@@ -1815,7 +2234,8 @@ document.getElementById('import-undo').onclick=async()=>{
   if(syncRunning||importRunning){toast('현재 작업이 끝난 뒤 다시 눌러주세요');return}
   const snapshot=await idbGet(PRE_IMPORT_SNAPSHOT);
   if(!snapshot){updateImportUndoUI();toast('되돌릴 가져오기 기록이 없어요');return}
-  if(!confirm('가져오기 직전 상태로 되돌릴까요?\n현재 상태도 자동 동기화되므로 신중하게 확인하세요.'))return;
+  if(!await appConfirmDialog({title:'가져오기 되돌리기',description:'가져오기 직전 상태로 되돌릴까요? 현재 상태도 자동 동기화되므로 신중하게 확인하세요.',submitLabel:'되돌리기'}))return;
+  if(syncRunning||importRunning){toast('현재 작업이 끝난 뒤 다시 눌러주세요');return}
   importRunning=true;
   try{
     const current=await collectLocalState(),restored=makeOverwriteState(current,snapshot);
@@ -1833,7 +2253,7 @@ const SYNC_BLOCK_BYTES=22*1024*1024;
 
 function syncSizeText(bytes){
   if(!Number.isFinite(bytes)||bytes<=0)return '용량 계산 중';
-  return '동기화 '+(bytes/1024/1024).toFixed(bytes<1024*1024?2:1)+'MB / 22MB';
+  return (localStorage.getItem(r2ModeKey())==='1'?'기록 동기화 ':'동기화 ')+(bytes/1024/1024).toFixed(bytes<1024*1024?2:1)+'MB / 22MB';
 }
 function updateSyncSize(bytes){
   if(Number.isFinite(bytes)&&bytes>0)localStorage.setItem('coinLastSyncBytes',String(Math.round(bytes)));
@@ -1841,12 +2261,12 @@ function updateSyncSize(bytes){
   const el=document.getElementById('sync-size');if(!el)return;
   el.textContent=syncSizeText(bytes);
   el.className='sync-size'+(bytes>=SYNC_BLOCK_BYTES?' danger':bytes>=SYNC_WARN_BYTES?' warn':'');
-  el.title=bytes>=SYNC_BLOCK_BYTES?'동기화 한도를 넘었습니다. 스크린샷을 줄여야 합니다.':bytes>=SYNC_WARN_BYTES?'동기화 한도에 가까워지고 있습니다.':'암호화되어 서버로 전송되는 전체 데이터 크기';
+  el.title=bytes>=SYNC_BLOCK_BYTES?'기록 동기화 용량 한도입니다. R2에 저장한 사진 용량은 포함하지 않습니다.':bytes>=SYNC_WARN_BYTES?'동기화 한도에 가까워지고 있습니다.':'암호화되어 서버로 전송되는 전체 데이터 크기';
 }
 function checkedSyncBody(body){
   const bytes=new TextEncoder().encode(JSON.stringify(body)).length;
   updateSyncSize(bytes);
-  if(bytes>=SYNC_BLOCK_BYTES)throw new Error('동기화 용량이 22MB를 넘었어요. 일부 스크린샷을 삭제하거나 줄여주세요');
+  if(bytes>=SYNC_BLOCK_BYTES)throw new Error('기록 동기화 용량이 22MB를 넘었어요. 사진 R2 이전 여부를 확인하세요');
   if(bytes>=SYNC_WARN_BYTES&&!localStorage.getItem('coinSyncSizeWarned')){
     localStorage.setItem('coinSyncSizeWarned','1');toast('동기화 용량이 한도에 가까워요 · 스크린샷을 정리해 주세요');
   }else if(bytes<SYNC_WARN_BYTES)localStorage.removeItem('coinSyncSizeWarned');
@@ -1882,6 +2302,7 @@ function updateSyncStatus(){
   if(!syncReady()){setSyncStatus('idle','동기화 미설정');return}
   if(navigator.onLine===false){setSyncStatus('offline','오프라인 · 연결되면 자동 재시도');return}
   if(syncRunning){setSyncStatus('syncing','동기화 중…');return}
+  if(!automaticSyncAllowed){setSyncStatus('idle','자동 동기화 일시 정지 · 수동 실행');return}
   const error=localStorage.getItem('coinLastSyncError')||'';
   if(error){setSyncStatus('error',syncErrorLabel(error),error);return}
   const last=localStorage.getItem('coinLastSyncAt')||'';
@@ -1890,29 +2311,39 @@ function updateSyncStatus(){
 }
 function updateSyncUI(){
   const b=document.getElementById('sync-setup');
-  if(b)b.textContent=syncReady()?'자동 동기화 ✓':'동기화 설정';
+  if(b)b.textContent=syncReady()?(automaticSyncAllowed?'자동 동기화 ✓':'동기화 설정 ✓'):'동기화 설정';
   updateSyncStatus();
 }
 try{localStorage.removeItem('coinSyncKey')}catch(e){}
 
-document.getElementById('sync-setup').onclick=()=>{
+document.getElementById('sync-setup').onclick=async()=>{
+  if(syncRunning||importRunning){toast('현재 동기화나 가져오기가 끝난 뒤 설정을 변경하세요');return}
   const c=syncCfg();
-  const url=prompt('동기화 서버 주소 (Cloudflare Worker)\n예: https://coinlog-sync.내계정.workers.dev\n\n비우면 이 기기의 동기화를 끕니다.',c.url);
-  if(url===null)return;
-  if(!url.trim()){
+  const values=await appInputDialog({title:'동기화 설정',description:'휴대폰과 기존 코인로그에서 쓰던 서버 주소와 비밀키를 입력하세요.\n설정을 저장한 뒤 화면 위쪽의 ‘동기화’를 눌러 연결을 확인할 수 있어요.',submitLabel:'설정 저장',clearLabel:c.url?'이 기기의 동기화 끄기':'',fields:[
+    {name:'url',label:'동기화 서버 주소',type:'url',value:c.url,placeholder:'https://coinlog-sync.your-account.workers.dev'},
+    {name:'key',label:'동기화 비밀키',type:'password',placeholder:c.key?'비워 두면 기존 비밀키 유지':'기존 기기와 같은 비밀키 · 12자 이상'}
+  ],validate:values=>{
+    if(syncRunning||importRunning)return '현재 작업이 끝난 뒤 설정을 저장하세요.';
+    if(!values.url.trim())return '동기화 서버 주소를 입력하세요.';
+    try{const url=new URL(values.url.trim());if(url.username||url.password||!['https:','http:'].includes(url.protocol))throw new Error()}catch(error){return 'http:// 또는 https://로 시작하는 서버 주소를 확인하세요.'}
+    if((values.key.trim()||c.key).length<12)return '비밀키는 12자 이상 입력하세요. 기존 기기와 같아야 해요.';
+    if(!window.crypto?.subtle)return '이 환경은 암호화 저장을 지원하지 않아요.';
+    return '';
+  },onSubmit:values=>{
+    const previousUrl=localStorage.getItem('coinSyncUrl'),previousKey=localStorage.getItem('coinSyncKey_v2');
+    try{localStorage.setItem('coinSyncUrl',values.url.trim().replace(/\/+$/,''));localStorage.setItem('coinSyncKey_v2',values.key.trim()||c.key)}
+    catch(error){try{if(previousUrl===null)localStorage.removeItem('coinSyncUrl');else localStorage.setItem('coinSyncUrl',previousUrl);if(previousKey===null)localStorage.removeItem('coinSyncKey_v2');else localStorage.setItem('coinSyncKey_v2',previousKey)}catch(rollbackError){}throw error}
+  }});
+  if(values===null)return;
+  if(values.action==='clear'){
+    clearTimeout(autoSyncTimer);autoSyncTimer=null;
     localStorage.removeItem('coinSyncUrl');localStorage.removeItem('coinSyncKey_v2');sessionStorage.removeItem('coinSyncKey_v2');
     localStorage.removeItem('coinLastSyncError');
     updateSyncUI();toast('이 기기의 동기화를 껐어요');return;
   }
-  const key=prompt('비밀키 (12자 이상, 16자 이상 권장)\n\nPC와 폰에 한 글자도 다르지 않게 입력하세요.\n완전 자동 동기화를 위해 이 기기에 기억됩니다.\n\n이미 입력한 키를 유지하려면 비워 두세요.','');
-  if(key===null)return;
-  const nextKey=key.trim()||c.key;
-  if(nextKey.length<12){toast('비밀키는 12자 이상이어야 해요');return}
-  if(!window.crypto||!crypto.subtle){toast('이 브라우저는 암호화를 지원하지 않아요');return}
-  localStorage.setItem('coinSyncUrl',url.trim().replace(/\/+$/,''));
-  localStorage.setItem('coinSyncKey_v2',nextKey);sessionStorage.removeItem('coinSyncKey_v2');
+  sessionStorage.removeItem('coinSyncKey_v2');
   localStorage.removeItem('coinLastSyncError');
-  updateSyncUI();scheduleAutoSync('setup',200);toast('자동 동기화 설정 완료');
+  updateSyncUI();scheduleAutoSync('setup',200);toast(automaticSyncAllowed?'동기화 설정 저장 완료':'설정 저장 완료 · 화면 위쪽 동기화를 눌러 연결을 확인하세요');
 };
 
 function timeMs(v){const n=Date.parse(v||'');return Number.isFinite(n)?n:0}
@@ -1944,11 +2375,22 @@ function cleanDate(value,fallback='1970-01-01T00:00:00.000Z'){
 }
 function hasTradeContent(t){
   if(!t||typeof t!=='object')return false;
-  const hasNumber=['entry','exit','stop','lev','realized','r'].some(k=>cleanNumber(t[k])!==null);
+  const hasNumber=['entry','exit','quantity','stop','lev','realized','r'].some(k=>cleanNumber(t[k])!==null);
   const pnl=cleanNumber(t.pnl);
   const hasText=['tf','thesis','lesson'].some(k=>typeof t[k]==='string'&&t[k].trim());
   const hasTag=['setup','emo','mistake'].some(k=>Array.isArray(t[k])&&t[k].length);
   return hasNumber||(pnl!==null&&pnl!==0)||hasText||hasTag||t.plan==='yes'||t.plan==='no'||Boolean(t.exitDate);
+}
+function normalizeReviewStudio(raw){
+  if(!raw||typeof raw!=='object')return undefined;
+  const point=p=>p&&Number.isFinite(p.t)&&Number.isFinite(p.p);
+  // Advanced tools retain these base types; tool/c/levels/points/style fields are preserved below.
+  const types=['line','horizontal','arrow','rect','text'];
+  const drawings=(Array.isArray(raw.drawings)?raw.drawings:[]).filter(d=>d&&types.includes(d.type)&&point(d.a)&&(!['line','arrow','rect'].includes(d.type)||point(d.b))).map(d=>({...d,text:typeof d.text==='string'?d.text.slice(0,300):'',color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#f5c76b'}));
+  let view=raw.view;
+  if(!view||!Number.isFinite(view.start)||!Number.isFinite(view.end)||view.end<=view.start)view=null;
+  else if(view.auto===false&&(!Number.isFinite(view.lo)||!Number.isFinite(view.hi)||view.hi<=view.lo))view={...view,auto:true};
+  return {...raw,drawings,view,note:typeof raw.note==='string'?raw.note:'',updatedAt:cleanDate(raw.updatedAt,'1970-01-01T00:00:00.000Z')};
 }
 function normalizeState(raw){
   const s=raw&&typeof raw==='object'?raw:{};
@@ -1959,13 +2401,14 @@ function normalizeState(raw){
     return Object.assign({},t,{
       symbol:typeof t.symbol==='string'?t.symbol.trim().toUpperCase():'',
       dir:t.dir==='short'?'short':'long',
+      quantity:cleanNumber(t.quantity)>0?Number(t.quantity):null,
       entry:cleanNumber(t.entry),exit:cleanNumber(t.exit),stop:cleanNumber(t.stop),lev:cleanNumber(t.lev),
       pnl:cleanNumber(t.pnl)??0,realized:cleanNumber(t.realized),r:cleanNumber(t.r),
       tf:typeof t.tf==='string'?t.tf:'',date,exitDate:t.exitDate?cleanDate(t.exitDate,null):null,
       setup:cleanTextList(t.setup),emo:cleanTextList(t.emo),mistake:cleanTextList(t.mistake),
       plan:t.plan==='yes'||t.plan==='no'?t.plan:null,
       thesis:typeof t.thesis==='string'?t.thesis:'',lesson:typeof t.lesson==='string'?t.lesson:'',
-      createdAt,updatedAt
+      createdAt,updatedAt,reviewStudio:normalizeReviewStudio(t.reviewStudio)
     });
   }).filter(hasTradeContent);
   const byTrade={};
@@ -1983,11 +2426,7 @@ function normalizeState(raw){
     tradeTombstones:normalizeTombs(s.tradeTombstones),shotTombstones:normalizeShotTombs(s.shotTombstones)};
 }
 async function collectLocalState(){
-  const shots={};
-  for(const t of trades){
-    const arr=await getShots(t.id);
-    if(arr.length)shots[t.id]=arr;
-  }
+  const shots=await readShotGroups(trades.slice());
   return normalizeState({trades,shots,tradeTombstones,shotTombstones});
 }
 function mergeStates(localRaw,remoteRaw){
@@ -1997,7 +2436,13 @@ function mergeStates(localRaw,remoteRaw){
   const tradeMap=new Map();
   for(const t of a.trades)tradeMap.set(t.id,t);
   // Equal timestamps happen during the one-time v1 migration; prefer the already-synced server copy.
-  for(const t of b.trades){const old=tradeMap.get(t.id);if(!old||timeMs(tradeStamp(t))>=timeMs(tradeStamp(old)))tradeMap.set(t.id,t)}
+  for(const t of b.trades){
+    const old=tradeMap.get(t.id);
+    let chosen=!old||timeMs(tradeStamp(t))>=timeMs(tradeStamp(old))?t:old;
+    const localReview=old&&old.reviewStudio,remoteReview=t.reviewStudio;
+    const review=!localReview?remoteReview:!remoteReview?localReview:timeMs(remoteReview.updatedAt)>=timeMs(localReview.updatedAt)?remoteReview:localReview;
+    tradeMap.set(t.id,review?{...chosen,reviewStudio:review}:chosen);
+  }
   const mergedTrades=[];
   for(const t of tradeMap.values()){
     const deletedAt=tradeDeletes[t.id];
@@ -2027,17 +2472,51 @@ function mergeStates(localRaw,remoteRaw){
   return {app:'coinlog',version:2,mergedAt:new Date().toISOString(),trades:mergedTrades,shots,
     tradeTombstones:tradeDeletes,shotTombstones:shotDeletes};
 }
-async function persistState(raw){
-  const s=normalizeState(raw),oldIds=new Set(trades.map(t=>t.id));
-  for(const t of s.trades){
-    const arr=s.shots[t.id]||[];
-    if(arr.length)await saveShots(t.id,arr);else await idbDel(t.id);
-    try{localStorage.removeItem('shot_'+t.id)}catch(e){}
-    oldIds.delete(t.id);
+function sameShotRecords(a,b){
+  if(a.length!==b.length)return false;
+  const other=new Map(b.map(shot=>[shot.id,shot]));
+  return a.every(shot=>{const peer=other.get(shot.id);return peer&&shot.data===peer.data&&shot.updatedAt===peer.updatedAt});
+}
+function sameShotGroups(a,b){const ids=new Set([...Object.keys(a),...Object.keys(b)]);return [...ids].every(id=>sameShotRecords(a[id]||[],b[id]||[]))}
+async function persistShotGroups(state,preserveLocalChanges){
+  const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('shots','readwrite'),store=tx.objectStore('shots'),live=new Map(state.trades.map(t=>[t.id,t]));
+    const ids=new Set([...trades.map(t=>t.id),...live.keys()]),legacyCleanup=new Set();
+    for(const id of ids){
+      const q=store.get(id);q.onsuccess=()=>{
+        const legacy=legacyShotValue(id),trade=live.get(id),current=storedShotRecords(q.result??legacy,trade?tradeStamp(trade):tradeTime(id));
+        if(!trade){if(q.result!=null)store.delete(id);if(legacy!==null)legacyCleanup.add(id);return}
+        const incoming=state.shots[id]||[];let next=incoming;
+        if(preserveLocalChanges&&(current.length||incoming.length)){
+          next=mergeStates({trades:[trade],shots:{[id]:current},shotTombstones},
+            {trades:[trade],shots:{[id]:incoming},shotTombstones:state.shotTombstones}).shots[id]||[];
+          if(!sameShotRecords(next,incoming))syncQueued=true;
+        }
+        if(next.length){if(q.result==null||!sameShotRecords(next,current))store.put(next,id);state.shots[id]=next}
+        else {if(q.result!=null)store.delete(id);delete state.shots[id]}
+        if(legacy!==null)legacyCleanup.add(id);
+      };
+    }
+    tx.oncomplete=()=>{for(const id of legacyCleanup){try{localStorage.removeItem('shot_'+id)}catch(e){}}resolve()};
+    tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('사진 저장이 취소됐어요'));
+  });
+}
+async function persistState(raw,preserveLocalChanges=false){
+  let s=normalizeState(raw);
+  const localRecords=()=>({trades,tradeTombstones,shotTombstones});
+  if(preserveLocalChanges)s=mergeStates(s,localRecords());
+  await persistShotGroups(s,preserveLocalChanges);
+  // IndexedDB operations yield. Merge again immediately before committing records.
+  if(preserveLocalChanges){
+    const latest=mergeStates(s,localRecords());
+    if(JSON.stringify(latest.trades)!==JSON.stringify(s.trades)||
+       JSON.stringify(latest.tradeTombstones)!==JSON.stringify(s.tradeTombstones))syncQueued=true;
+    s=latest;
   }
-  for(const id of oldIds){await idbDel(id);try{localStorage.removeItem('shot_'+id)}catch(e){}}
   trades=s.trades;tradeTombstones=s.tradeTombstones;shotTombstones=s.shotTombstones;
-  save();saveSyncMeta();updateFootCount();renderList();
+  save();saveSyncMeta();updateFootCount();renderList();renderStats();
+  return s;
 }
 
 function bytesToB64(bytes){
@@ -2064,7 +2543,8 @@ async function encryptState(state,passphrase){
     kdf:{name:'PBKDF2',hash:'SHA-256',iterations:SYNC_ITERATIONS,salt:bytesToB64(salt)},
     cipher:{name:'AES-GCM',iv:bytesToB64(iv)},ciphertext:bytesToB64(new Uint8Array(cipher))};
 }
-async function decryptState(envelope,passphrase){
+async function decryptState(envelope,passphrase){return normalizeState(await decryptPayload(envelope,passphrase))}
+async function decryptPayload(envelope,passphrase){
   try{
     if(!envelope||envelope.format!=='coinlog-encrypted'||envelope.version!==2)throw new Error('암호화 형식이 아닙니다');
     const iterations=Number(envelope.kdf&&envelope.kdf.iterations);
@@ -2072,47 +2552,113 @@ async function decryptState(envelope,passphrase){
     const salt=b64ToBytes(envelope.kdf.salt),iv=b64ToBytes(envelope.cipher.iv);
     const key=await encryptionKey(passphrase,salt,iterations,'decrypt');
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(SYNC_AAD)},key,b64ToBytes(envelope.ciphertext));
-    return normalizeState(JSON.parse(new TextDecoder().decode(plain)));
+    return JSON.parse(new TextDecoder().decode(plain));
   }catch(e){throw new Error('비밀키가 다르거나 서버 데이터가 손상됐어요')}
 }
 async function workerRequest(c,method,body,path='/data'){
+  ensureSyncActive(c);
   const token=await syncAuthToken(c.key);
-  const options={method,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'}};
+  const options={method,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},signal:requestSignal(c)};
   if(body!==undefined)options.body=JSON.stringify(body);
   let r;
   try{r=await fetch(c.url+path,options)}catch(e){throw new Error('동기화 서버에 연결할 수 없어요')}
   let d={};try{d=await r.json()}catch(e){}
   if(r.status===401)throw new Error('비밀키가 서버에 등록된 키와 달라요');
-  if(!r.ok||!d.ok){const err=new Error(d.error||('서버 오류 '+r.status));err.status=r.status;throw err}
+  if(!r.ok||!d.ok){const err=new Error(String(d.error||'').includes('Update this COINLOG')?'앱을 최신 버전으로 다시 연 뒤 동기화해 주세요. 서버 기록은 변경하지 않았어요.':d.error||('서버 오류 '+r.status));err.status=r.status;throw err}
   return d;
 }
+function mobileRecoveryMarker(c){return 'coinMobileR2Ready:'+c.url}
+function mobileBackupKey(c){return '__coinlog_mobile_before_r2__'+c.url}
+function mobileRecoveryNeeded(c){return !desktopSession&&!!mobileLegacySyncUrl&&c.url===mobileLegacySyncUrl&&localStorage.getItem(mobileRecoveryMarker(c))!==MOBILE_SYNC_REVISION}
+function showMobileRecovery(message){const panel=document.getElementById('mobile-recovery');panel.hidden=false;document.getElementById('mobile-recovery-message').textContent=message}
+async function restoreMobileRecords(c){
+  const button=document.getElementById('mobile-recovery-retry');button.disabled=true;
+  try{
+    ensureSyncActive(c);const before=await collectLocalState();
+    const backupKey=mobileBackupKey(c);
+    if(!await idbGet(backupKey))await idbSet(backupKey,{savedAt:new Date().toISOString(),state:before});
+    document.getElementById('mobile-recovery-backup').hidden=false;
+    showMobileRecovery('기기 기록을 보관했어요. 서버의 최신 기록을 읽어오는 중입니다…');
+    const reply=await workerRequest(c,'GET');ensureSyncActive(c);
+    if(reply.empty||!reply.data)throw new Error('이 서버에서 최신 기록을 찾지 못했어요. 기존 기기의 서버 주소와 비밀키를 확인해 주세요.');
+    const payload=await decryptPayload(reply.data,c.key);
+    if(!payload||payload.app!=='coinlog'||!Array.isArray(payload.trades))throw new Error('서버 기록 형식을 확인할 수 없어요.');
+    const remote=normalizeState(payload);
+    if(!remote.trades.length&&before.trades.length)throw new Error('서버의 기록이 비어 있어 자동 업로드를 멈췄어요.');
+    const current=syncCfg();if(current.url!==c.url||current.key!==c.key)throw new Error('동기화 연결이 바뀌었어요. 다시 불러와 주세요.');
+    ensureSyncActive(c);const merged=mergeStates(await collectLocalState(),remote);
+    const result=await persistState(merged,true);ensureSyncActive(c);
+    if(reply.storageMode==='r2-shots-v1')localStorage.setItem(r2ModeKey(c),'1');
+    localStorage.setItem('coinLastSyncAt',new Date().toISOString());
+    localStorage.setItem(mobileRecoveryMarker(c),MOBILE_SYNC_REVISION);
+    syncQueued=false;updateR2UI();
+    document.getElementById('mobile-recovery-title').textContent='최신 기록을 불러왔어요';
+    showMobileRecovery('서버 '+remote.trades.length+'건을 확인해 현재 기기에는 '+result.trades.length+'건이 있어요. 서버 기록은 변경하지 않았고, 복구 전 기기 기록도 보관했습니다.');
+    button.hidden=true;return result;
+  }finally{button.disabled=false}
+}
+async function exportMobileRecovery(){
+  const button=document.getElementById('mobile-recovery-backup');button.disabled=true;
+  try{
+    const c=syncCfg(),snapshot=await idbGet(mobileBackupKey(c));if(!snapshot?.state)throw new Error('보관된 복구 전 기록이 없어요.');
+    const payload=JSON.parse(JSON.stringify(snapshot.state));
+    for(const shots of Object.values(payload.shots))for(let i=0;i<shots.length;i++)shots[i]=await hydrateShot(shots[i],c);
+    payload.exportedAt=new Date().toISOString();downloadBackupPayload(payload,'coinlog-before-mobile-recovery');
+    toast('복구 전 기록을 파일로 저장했어요');
+  }catch(error){toast('복구 전 기록 저장 실패: '+error.message)}finally{button.disabled=false}
+}
+
 async function runSync(c){
+  if(mobileRecoveryNeeded(c))return restoreMobileRecords(c);
+  recordActivity('sync:collect');
   let local=await collectLocalState();
   for(let attempt=0;attempt<2;attempt++){
+    ensureSyncActive(c);recordActivity('sync:download');
     const remoteReply=await workerRequest(c,'GET');
+    recordActivity('sync:decrypt');
     const remote=(remoteReply.empty||!remoteReply.data)?normalizeState({}):await decryptState(remoteReply.data,c.key);
-    const merged=mergeStates(local,remote);
+    ensureSyncActive(c);recordActivity('sync:merge');
+    let merged=mergeStates(local,remote);
+    const usesR2=remoteReply.storageMode==='r2-shots-v1'||localStorage.getItem(r2ModeKey(c))==='1'||Object.values(merged.shots).flat().some(s=>r2Ref(s.data));
+    if(usesR2){
+      const caps=await workerRequest(c,'GET',undefined,'/capabilities');
+      if(!caps.screenshots)throw new Error('R2 저장소 연결을 확인하세요');
+      merged=await prepareR2State(merged,c);
+    }
+    ensureSyncActive(c);recordActivity('sync:encrypt');
     const encrypted=await encryptState(merged,c.key);
     try{
-      const upload=checkedSyncBody({data:encrypted,baseRevision:remoteReply.revision||null});
+      ensureSyncActive(c);recordActivity('sync:upload');
+      const upload=checkedSyncBody({data:encrypted,baseRevision:remoteReply.revision||null,...(usesR2?{storageMode:"r2-shots-v1"}:{})});
       await workerRequest(c,'POST',upload);
-      await persistState(merged);
-      local=merged;
+      if(usesR2)localStorage.setItem(r2ModeKey(c),'1');
+      updateR2UI();const progress=document.getElementById('r2-progress');if(progress)progress.textContent=usesR2?'사진 R2 · 기록 동기화 완료':'';
+      const current=await collectLocalState();
+      const updated=mergeStates(current,merged);
+      if(JSON.stringify(updated.trades)!==JSON.stringify(merged.trades)||
+         JSON.stringify(updated.tradeTombstones)!==JSON.stringify(merged.tradeTombstones)||
+         !sameShotGroups(updated.shots,merged.shots)||JSON.stringify(updated.shotTombstones)!==JSON.stringify(merged.shotTombstones))syncQueued=true;
+      ensureSyncActive(c);recordActivity('sync:persist');
+      local=await persistState(updated,true);
       localStorage.setItem('coinLastSyncAt',new Date().toISOString());
-      return merged;
+      return local;
     }catch(e){if(e.status===409&&attempt===0){local=merged;continue}throw e}
   }
   throw new Error('다른 기기와 동시에 변경됐어요. 다시 눌러주세요');
 }
 
-let syncRunning=false,syncQueued=false,autoSyncTimer=null;
+let syncRunning=false,syncQueued=false,autoSyncTimer=null,syncController=null,syncManual=false;
+function ensureSyncActive(c){if(c.signal?.aborted)throw new Error('자동 동기화를 멈췄어요')}
+function requestSignal(c){return c.signal?AbortSignal.any([c.signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000)}
 function scheduleAutoSync(reason,delay=900){
+  if(!automaticSyncAllowed){updateSyncStatus();return}
   if(importRunning){syncQueued=true;return}
   if(!syncReady()||navigator.onLine===false){updateSyncStatus();return}
   if(autoSyncTimer)clearTimeout(autoSyncTimer);
-  autoSyncTimer=setTimeout(()=>{autoSyncTimer=null;performSync(false)},delay);
+  autoSyncTimer=setTimeout(()=>{autoSyncTimer=null;performSync(false)},desktopSession?Math.max(5000,delay):delay);
 }
 async function performSync(manual){
+  if(!manual&&!automaticSyncAllowed)return;
   if(manual&&autoSyncTimer){clearTimeout(autoSyncTimer);autoSyncTimer=null}
   if(!syncReady()){
     if(manual)toast('먼저 동기화 설정에서 서버 주소와 비밀키를 입력하세요');
@@ -2122,20 +2668,24 @@ async function performSync(manual){
   if(navigator.onLine===false){if(manual)toast('인터넷 연결을 확인하세요');updateSyncStatus();return}
   if(syncRunning){syncQueued=true;return}
   syncRunning=true;
-  const b=document.getElementById('sync-now'),c=syncCfg();
+  syncController=new AbortController();syncManual=!!manual;recordActivity(manual?'sync:manual-start':'sync:auto-start');
+  const b=document.getElementById('sync-now'),c={...syncCfg(),signal:syncController.signal};
   b.disabled=true;b.textContent=manual?'동기화 중…':'자동 동기화 중…';
   updateSyncStatus();
   if(manual)toast('기록을 안전하게 합치는 중…');
   try{
     const merged=await runSync(c);
+    recordActivity('sync:done');
     localStorage.removeItem('coinLastSyncError');
     if(manual)toast('동기화 완료 · '+merged.trades.length+'건');
   }catch(e){
+    recordActivity(c.signal.aborted?'sync:paused':'sync:error');
     localStorage.setItem('coinLastSyncError',e.message||'알 수 없는 동기화 오류');
+    if(mobileRecoveryNeeded(c))showMobileRecovery('기록을 불러오지 못했어요. '+e.message+' 기존 기록과 복구 전 사본은 유지됩니다.');
     toast((manual?'동기화':'자동 동기화')+' 실패: '+e.message);
   }
   finally{
-    syncRunning=false;b.disabled=false;b.textContent='↻ 동기화';
+    syncRunning=false;syncController=null;b.disabled=false;b.textContent='↻ 동기화';
     updateSyncStatus();
     if(syncQueued){syncQueued=false;scheduleAutoSync('queued',250)}
   }
@@ -2152,19 +2702,21 @@ window.addEventListener('focus',syncWhenReturning);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncWhenReturning()});
 
 document.getElementById('sync-key-change').onclick=async()=>{
+  if(syncRunning||importRunning){toast('현재 작업이 끝난 뒤 비밀키를 변경하세요');return}
   if(!syncReady()){toast('먼저 현재 비밀키로 동기화 설정을 해주세요');return}
   const c=syncCfg();
-  const next=prompt('새 비밀키 (12자 이상, 16자 이상 권장)\n\n현재 기록을 새 키로 다시 암호화합니다.','');
-  if(next===null)return;
-  const nextKey=next.trim();
-  if(nextKey.length<12){toast('새 비밀키는 12자 이상이어야 해요');return}
-  if(nextKey===c.key){toast('현재 비밀키와 다른 키를 입력하세요');return}
-  const again=prompt('확인을 위해 새 비밀키를 한 번 더 입력하세요.','');
-  if(again===null)return;
-  if(again.trim()!==nextKey){toast('두 비밀키가 서로 달라요');return}
+  const values=await appInputDialog({title:'동기화 비밀키 변경',description:'현재 기록을 새 비밀키로 다시 암호화합니다.\n변경 후 다른 기기에도 같은 새 비밀키를 입력해야 해요.',submitLabel:'비밀키 변경',fields:[{name:'key',label:'새 비밀키',type:'password',placeholder:'12자 이상'},{name:'again',label:'새 비밀키 확인',type:'password'}],validate:values=>{
+    if(syncRunning||importRunning)return '현재 작업이 끝난 뒤 비밀키를 변경하세요.';
+    if(values.key.trim().length<12)return '새 비밀키는 12자 이상이어야 해요.';
+    if(values.key.trim()===c.key)return '현재 비밀키와 다른 키를 입력하세요.';
+    if(values.again.trim()!==values.key.trim())return '두 비밀키가 서로 달라요.';
+    return '';
+  }});
+  if(values===null)return;const nextKey=values.key.trim();
   const b=document.getElementById('sync-key-change');b.disabled=true;b.textContent='변경 중…';
   try{
     const remoteReply=await workerRequest(c,'GET');
+    if(remoteReply.storageMode==='r2-shots-v1')throw new Error('R2 사진을 사용하는 동안 비밀키 변경은 아직 지원하지 않아요. 기존 키를 유지하세요');
     if(remoteReply.empty||!remoteReply.data)throw new Error('먼저 현재 비밀키로 동기화를 한 번 완료하세요');
     const remote=await decryptState(remoteReply.data,c.key);
     const merged=mergeStates(await collectLocalState(),remote);
@@ -2180,7 +2732,206 @@ document.getElementById('sync-key-change').onclick=async()=>{
   finally{b.disabled=false;b.textContent='비밀키 변경';updateSyncStatus()}
 };
 
+/* R2 screenshots: encrypted, private, lazy downloads with local cache. */
+function r2Ref(data){return typeof data==='string'&&/^r2:[a-f0-9]{64}$/.test(data)}
+function r2ModeKey(c=syncCfg()){return 'coinR2Mode:'+c.url}
+async function shaHex(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,'0')).join('')}
+function r2CacheKey(c,ref){return '__r2_cache__'+c.url+':'+ref}
+async function shotRequest(c,method,digest,body){
+  ensureSyncActive(c);
+  const token=await syncAuthToken(c.key);
+  let r;try{r=await fetch(c.url+'/shots/'+digest,{method,signal:requestSignal(c),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body!==undefined?{body}: {})})}catch(e){throw new Error('사진 저장소에 연결할 수 없어요. 인터넷 연결을 확인하세요')}
+  if(method==='HEAD'&&r.status===404)return false;
+  if(r.status===401)throw new Error('사진을 불러올 비밀키가 서버와 달라요');
+  if(!r.ok)throw new Error(r.status===413?'사진 한 장의 암호화 용량이 10MB를 넘었어요':'사진 저장소 오류 '+r.status);
+  if(method==='HEAD')return true;
+  return method==='GET'?r.text():r.json();
+}
+const shotLoads=new Map();
+async function hydrateShot(shot,c=syncCfg()){
+  if(!r2Ref(shot.data))return shot;
+  const cacheKey=r2CacheKey(c,shot.data),cached=await idbGet(cacheKey);
+  if(cached&&typeof cached==='string'&&cached.startsWith('data:image/'))return {...shot,data:cached};
+  if(!syncReady())throw new Error('사진을 불러오려면 동기화 설정을 연결하세요');
+  if(!shotLoads.has(cacheKey))shotLoads.set(cacheKey,(async()=>{
+    const raw=await shotRequest(c,'GET',shot.data.slice(3));
+    if(await shaHex(raw)!==shot.data.slice(3))throw new Error('사진 파일 검증에 실패했어요');
+    const image=await decryptPayload(JSON.parse(raw),c.key);
+    if(image.kind!=='coinlog-shot-v1'||typeof image.data!=='string'||!/^data:image\/(png|jpeg|webp|gif);base64,/.test(image.data))throw new Error('사진 형식이 올바르지 않아요');
+    try{await idbSet(cacheKey,image.data)}catch(e){} // A full local cache must not prevent reading remote images.
+    return image.data;
+  })().finally(()=>shotLoads.delete(cacheKey)));
+  return {...shot,data:await shotLoads.get(cacheKey)};
+}
+async function getShots(id){
+  const result=[];for(const shot of await getShotRecords(id))result.push(await hydrateShot(shot));return result;
+}
+async function prepareR2State(state,c){
+  const result=normalizeState(state),items=Object.values(result.shots).flat();let done=0;
+  const token=await syncAuthToken(c.key),scope=await shaHex(c.url+'\0'+token);
+  const verified=new Set();
+  for(const shot of items){
+    const original=shot.data;
+    if(r2Ref(original)){
+      if(!verified.has(original)&&!await shotRequest(c,'HEAD',original.slice(3)))throw new Error('저장소에서 사진을 찾지 못했어요. 기록은 변경하지 않았어요');
+      verified.add(original);
+    }else{
+      if(typeof original!=='string'||!/^data:image\/(png|jpeg|webp|gif);base64,/.test(original))throw new Error('지원하지 않는 스크린샷 형식이에요');
+      const fingerprint=await shaHex(original),mapKey='__r2_upload__'+scope+':'+fingerprint;
+      let ref=await idbGet(mapKey),exists=false;
+      if(r2Ref(ref))exists=verified.has(ref)||await shotRequest(c,'HEAD',ref.slice(3));
+      if(!exists){
+        const envelope=await encryptState({kind:'coinlog-shot-v1',data:original},c.key),body=JSON.stringify(envelope);
+        if(new TextEncoder().encode(body).length>10*1024*1024)throw new Error('사진 한 장의 암호화 용량이 10MB를 넘었어요. 해당 사진 크기를 줄인 뒤 다시 시도하세요');
+        ref='r2:'+await shaHex(body);
+        await shotRequest(c,'PUT',ref.slice(3),body);
+        if(!await shotRequest(c,'HEAD',ref.slice(3)))throw new Error('사진 업로드 확인에 실패했어요');
+        await idbSet(mapKey,ref);
+      }
+      await idbSet(r2CacheKey(c,ref),original);
+      shot.data=ref;verified.add(ref);
+    }
+    done++;const el=document.getElementById('r2-progress');if(el)el.textContent='사진 저장 확인 '+done+' / '+items.length;
+  }
+  return result;
+}
+function updateR2UI(){
+  const active=localStorage.getItem(r2ModeKey())==='1';
+  const b=document.getElementById('r2-enable');if(b)b.textContent=active?'사진 R2 저장 사용 중':'스크린샷 R2로 이전';
+}
+document.getElementById('r2-enable').onclick=async()=>{
+  if(syncRunning||importRunning){toast('현재 동기화가 끝난 뒤 다시 눌러주세요');return}
+  if(!syncReady()){toast('먼저 기존 서버 주소와 비밀키로 동기화를 연결하세요');return}
+  const b=document.getElementById('r2-enable');b.disabled=true;
+  try{
+    const c=syncCfg(),caps=await workerRequest(c,'GET',undefined,'/capabilities');
+    if(!caps.screenshots||caps.screenshotProtocol!=='encrypted-envelope-sha256-v1')throw new Error('서버의 R2 연결과 최신 Worker 코드를 확인하세요');
+    localStorage.setItem(r2ModeKey(c),'1');
+    await performSync(true);
+    if(localStorage.getItem('coinLastSyncError'))throw new Error(localStorage.getItem('coinLastSyncError'));
+    toast('사진 R2 저장 완료 · 앞으로 새 사진도 따로 저장돼요');
+  }catch(e){toast('R2 이전 확인 필요: '+e.message)}
+  finally{b.disabled=false;updateR2UI()}
+};
+
+/* Previous completed OKX candle; form suggestions only, never exchange orders. */
+const STOP_INTERVALS={ '1m':60000,'5m':300000,'15m':900000,'1H':3600000,'4H':14400000,'1D':86400000,'1W':604800000 };
+let stopAutoMeta=null,stopManual=false,stopAutoTimer=null,stopAutoRequest=0,stopAutoAbort=null,stopAutoBusy=false;
+const stopTickCache=new Map();
+function refreshStopAutoNote(){
+ const note=document.getElementById('stop-auto-note');if(!note)return;
+ const message=note.dataset.message??'진입 당시 정한 손절 기준가 · 모르면 비워 두고 저장할 수 있어요.';
+ const entry=Number(document.getElementById('f-entry').value),exit=Number(document.getElementById('f-exit').value);
+ note.replaceChildren();
+ if(entry>0&&exit>0&&Number.isFinite(entry)&&Number.isFinite(exit)&&['long','short'].includes(sel.dir)){
+  const change=priceChg({entry,exit,dir:sel.dir}),summary=document.createElement('strong');
+  summary.textContent='가격 기준 '+(change<0?'손실 ':change>0?'수익 ':'본전 ')+fmt(change)+'%';
+  summary.style.color=change<0?'var(--red)':change>0?'var(--jade)':'var(--muted)';
+  note.append(summary,document.createTextNode(' · '));
+ }
+ note.append(document.createTextNode(message));
+}
+function stopAutoNote(text){document.getElementById('stop-auto-note').dataset.message=text;refreshStopAutoNote();}
+function cancelAutoStop(){stopAutoRequest++;if(stopAutoTimer)clearTimeout(stopAutoTimer);stopAutoTimer=null;stopAutoAbort?.abort();stopAutoAbort=null;stopAutoBusy=false;}
+function resetAutoStop(){cancelAutoStop();stopAutoMeta=null;stopManual=false;document.getElementById('stop-auto-enabled').checked=true;stopAutoNote('진입 당시 정한 손절 기준가 · 모르면 비워 두고 저장할 수 있어요.');}
+function stopContext(){
+ const symbol=document.getElementById('f-symbol').value.trim().toUpperCase(),tf=document.getElementById('f-tf').value,entry=Number(document.getElementById('f-entry').value);
+ const day=document.getElementById('f-date-d').value,time=document.getElementById('f-date-t').value;
+ const date=day&&parseTime(time)?buildISO('f-date-d','f-date-t'):null;
+ return {symbol,tf,entry,date,dir:sel.dir,editId:editId||null};
+}
+function stopContextKey(c){const {editId,...fields}=c;return JSON.stringify(fields);}
+function restoreAutoStop(meta,enabled=true){
+ cancelAutoStop();document.getElementById('stop-auto-enabled').checked=enabled!==false;
+ const value=document.getElementById('f-stop').value;
+ stopAutoMeta=meta&&meta.kind==='previous-wick-v1'&&Number(meta.value)===Number(value)&&meta.contextKey===stopContextKey(stopContext())?meta:null;
+ stopManual=!!value&&!stopAutoMeta;
+ stopAutoNote(stopManual?'직접 입력한 손절 기준가 유지':stopAutoMeta?stopAutoMeta.label:'손절 기준가 선택 입력 · 시간봉을 선택하면 직전 마감봉 기준으로 추천해요.');
+}
+function decimalParts(value){
+ const m=/^(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(String(value));if(!m)throw new Error('호가 또는 가격 형식을 확인하세요');
+ const digits=m[1]+(m[2]||''),places=(m[2]||'').length-Number(m[3]||0);
+ if(Math.abs(places)>30)throw new Error('가격 자릿수가 지원 범위를 벗어났어요');
+ return {n:BigInt(digits)*(places<0?10n**BigInt(-places):1n),places:Math.max(0,places)};
+}
+function outsideWick(price,tick,dir){
+ const p=decimalParts(price),t=decimalParts(tick),places=Math.max(p.places,t.places),P=p.n*10n**BigInt(places-p.places),T=t.n*10n**BigInt(places-t.places);
+ if(P<=0n||T<=0n)throw new Error('호가 또는 가격이 올바르지 않아요');
+ const N=dir==='long'?((P-1n)/T)*T:(P/T+1n)*T;
+ if(N<=0n)throw new Error('꼬리 아래의 유효한 손절가가 없어요');
+ const raw=N.toString().padStart(places+1,'0');return places?(raw.slice(0,-places)+'.'+raw.slice(-places)).replace(/0+$/,'').replace(/\.$/,''):raw;
+}
+function previousStopCandle(rows,entryMs,tf){
+ const interval=STOP_INTERVALS[tf];if(!interval||!Number.isFinite(entryMs))throw new Error('타임프레임과 진입 시간을 확인하세요');
+ const candles=rows.filter(k=>Array.isArray(k)&&k[8]==='1'&&Number.isFinite(Number(k[0]))&&Number(k[0])+interval<=entryMs).sort((a,b)=>Number(b[0])-Number(a[0]));
+ const candle=candles[0];
+ if(!candle||entryMs-(Number(candle[0])+interval)>=interval)throw new Error('진입 직전 마감봉 데이터가 없어요');
+ if(!(Number(candle[2])>0&&Number(candle[3])>0&&Number(candle[2])>=Number(candle[3])))throw new Error('봉 가격이 올바르지 않아요');
+ return candle;
+}
+async function stopMarketJSON(path,signal){
+ const url='https://www.okx.com'+path,proxy=localStorage.getItem('coinProxy')||'';
+ const target=proxy?(proxy.includes('{url}')?proxy.replace('{url}',encodeURIComponent(url)):proxy+url):url;
+ const r=await fetch(target,{signal});if(!r.ok)throw new Error('OKX 조회 오류 '+r.status);
+ const d=await r.json();if(d.code!=='0'||!Array.isArray(d.data))throw new Error(d.msg||'OKX 데이터 조회 실패');return d.data;
+}
+function scheduleAutoStop(){
+ cancelAutoStop();
+ const field=document.getElementById('f-stop');
+ if(stopManual){stopAutoNote('직접 입력한 손절 기준가 유지');return;}
+ if(stopAutoMeta){field.value='';stopAutoMeta=null;refreshCalc();}
+ if(!document.getElementById('stop-auto-enabled').checked){stopAutoNote('자동 추천 꺼짐 · 손절 기준가 없이도 저장할 수 있어요.');return;}
+ const c=stopContext();
+ if(!c.tf){stopAutoNote('시간봉을 선택하면 손절 기준가를 추천해요. 비워 두고 저장해도 돼요.');return;}
+ if(!/^[A-Z0-9]{1,30}$/.test(c.symbol)||!(c.entry>0)||!c.date){stopAutoNote('종목·진입가·진입 시간 입력 후 기준가를 추천해요.');return;}
+ const version=stopAutoRequest;stopAutoNote('기준가 추천 대기… · 기다리지 않고 저장해도 돼요.');
+ stopAutoTimer=setTimeout(()=>{stopAutoTimer=null;calculateAutoStop(c,version);},450);
+}
+async function calculateAutoStop(c,version){
+ if(version!==stopAutoRequest)return;
+ const controller=new AbortController();stopAutoAbort=controller;stopAutoBusy=true;
+ const timeout=setTimeout(()=>controller.abort(),15000),key=stopContextKey(c),inst=c.symbol+'-USDT-SWAP';
+ const current=()=>version===stopAutoRequest&&!stopManual&&document.getElementById('stop-auto-enabled').checked&&key===stopContextKey(stopContext());
+ stopAutoNote('OKX 직전 마감봉 조회 중… · 기다리지 않고 저장해도 돼요.');
+ try{
+   const entryMs=Date.parse(c.date);if(entryMs>Date.now()+60000)throw new Error('미래 진입 시각의 봉은 조회할 수 없어요');
+   const cached=stopTickCache.get(inst);
+   const [rows,instruments]=await Promise.all([
+     stopMarketJSON('/api/v5/market/history-candles?instId='+encodeURIComponent(inst)+'&bar='+encodeURIComponent(c.tf)+'&after='+(entryMs+1)+'&limit=5',controller.signal),
+     cached&&Date.now()-cached.at<3600000?Promise.resolve([{tickSz:cached.tick}]):stopMarketJSON('/api/v5/public/instruments?instType=SWAP&instId='+encodeURIComponent(inst),controller.signal)
+   ]);
+   const tick=instruments[0]?.tickSz;if(!tick||!(Number(tick)>0))throw new Error('호가단위를 확인할 수 없어요');
+   stopTickCache.set(inst,{tick,at:Date.now()});
+   const candle=previousStopCandle(rows,entryMs,c.tf),value=outsideWick(c.dir==='long'?candle[3]:candle[2],tick,c.dir);
+   const error=stopRuleError(c.dir,c.entry,value);
+   if(error){if(current())stopAutoNote('직전 봉의 추천값이 진입가보다 '+(c.dir==='short'?'높지 않아 숏':'낮지 않아 롱')+' 기준가 추천을 생략했어요. 당시 기준가는 선택 입력이에요.');return;}
+   if(!current())return;
+   const candleTime=new Date(Number(candle[0])).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false});
+   const label='추천 '+value+' · '+c.tf+'봉 '+candleTime+' 시작 · '+(c.dir==='long'?'저가 아래':'고가 위')+' 첫 호가 (현재 호가단위 '+tick+')';
+   document.getElementById('f-stop').value=value;
+   stopAutoMeta={kind:'previous-wick-v1',value,source:'OKX',instrument:inst,timeframe:c.tf,candleStart:Number(candle[0]),candleEnd:Number(candle[0])+STOP_INTERVALS[c.tf],wick:c.dir==='long'?candle[3]:candle[2],tickSize:tick,contextKey:key,label};
+   stopAutoNote(label);refreshCalc();scheduleDraftSave();
+ }catch(e){if(current())stopAutoNote((e.name==='AbortError'?'기준가 추천 조회 시간이 초과됐어요.':'기준가를 추천하지 못했어요 · '+e.message)+' · 손절 기준가는 비워 두고 저장할 수 있어요.');}
+ finally{clearTimeout(timeout);if(version===stopAutoRequest){stopAutoBusy=false;stopAutoAbort=null;}}
+}
+document.getElementById('f-stop').addEventListener('input',()=>{
+ cancelAutoStop();stopAutoMeta=null;const f=document.getElementById('f-stop');stopManual=f.value!==''||f.validity.badInput;
+ if(stopManual)stopAutoNote('직접 입력한 손절 기준가 유지');else scheduleAutoStop();
+});
+for(const id of ['f-symbol','f-entry','f-tf','f-date-d','f-date-t'])for(const event of ['input','change'])document.getElementById(id).addEventListener(event,scheduleAutoStop);
+document.getElementById('f-dir').addEventListener('click',scheduleAutoStop);
+document.getElementById('stop-auto-enabled').addEventListener('change',()=>{scheduleAutoStop();scheduleDraftSave();});
+document.getElementById('stop-auto-retry').onclick=()=>{scheduleAutoStop();};
+
 /* ---------- init ---------- */
+if(!desktopSession){
+ document.getElementById('mobile-connection').hidden=true;document.getElementById('okx-auto').closest('.card').hidden=true;
+ document.getElementById('mobile-recovery-retry').onclick=()=>performSync(true);
+ document.getElementById('mobile-recovery-backup').onclick=exportMobileRecovery;
+ if(mobileRecoveryNeeded(syncCfg()))showMobileRecovery('기존 기기 기록을 보관한 뒤 서버의 최신 기록을 먼저 확인합니다. 이 단계에서는 서버에 기록을 올리지 않습니다.');
+ idbGet(mobileBackupKey(syncCfg())).then(saved=>{document.getElementById('mobile-recovery-backup').hidden=!saved}).catch(()=>{});
+}
+updateR2UI();
 bindPaste();
 setMode('deep');
 updateFootCount();
@@ -2190,8 +2941,292 @@ updateImportUndoUI();
 resetForm();
 restoreDraft();
 scheduleAutoSync('app-open',500);
+/* OKX local bridge */
+const okxToken='__LOCAL_TOKEN__';
+let okxPolling=false,okxConfigBusy=false,okxConfigVersion=0,okxAppliedSync=null,okxStatusEpoch=0,okxManualRunning=false,okxNewestRecordId=null;
+let okxSummary={added:new Set(),updated:new Set(),possibleDuplicates:0},okxRunKey='';
+const okxAuto=document.getElementById('okx-auto');
+okxAuto.checked=!desktopSession&&localStorage.getItem('coinOkxAuto')==='1';
+okxAuto.onchange=async()=>{
+  const enabled=okxAuto.checked;okxConfigBusy=true;okxConfigVersion++;okxAuto.disabled=true;okxAppliedSync=null;
+  try{if(desktopSession){const reply=await okxRequest('setAutomatic',{enabled}),data=await reply.json();if(!reply.ok)throw new Error(data.error)}localStorage.setItem('coinOkxAuto',enabled?'1':'0');recordActivity(enabled?'okx:auto-enabled':'okx:auto-paused')}
+  catch(error){okxAuto.checked=!enabled;document.getElementById('okx-status').textContent=error.message}
+  finally{okxAuto.disabled=false;okxConfigBusy=false;pollOkx({initial:true});updateBackgroundStatus()}
+};
+/* OKX pending resolution: choices are written atomically before rendering. */
+let okxPendingRecords=[],okxResolutionUndo=null;
+function okxManualMatches(t,r){return !t.source&&!t.okxId&&t.symbol.replace(/USDT$/,'')===r.symbol&&t.dir===r.dir&&Number(t.entry)>0&&Number(t.exit)>0&&Number(r.entry)>0&&Number(r.exit)>0&&Math.abs(Number(t.entry)-r.entry)/r.entry<=0.0001&&Math.abs(Number(t.exit)-r.exit)/r.exit<=0.0001&&Math.abs(Date.parse(t.date)-Date.parse(r.date))<=120000}
+function okxResolvedTrade(t,r){return {...t,...r,id:t.id,okxId:r.id,stop:t.stop,r:t.r,tf:t.tf,setup:t.setup,emo:t.emo,mistake:t.mistake,plan:t.plan,thesis:t.thesis,lesson:t.lesson,reviewStudio:t.reviewStudio,createdAt:t.createdAt,updatedAt:new Date().toISOString()}}
+function pendingOkxRows(){return okxPendingRecords.filter(r=>!tradeTombstones[r.id]&&!trades.some(t=>t.id===r.id||t.okxId===r.id)).map(record=>({record,candidates:trades.filter(t=>okxManualMatches(t,record))}))}
+function updateOkxPendingUI(){const rows=pendingOkxRows(),button=document.getElementById('okx-pending-open');button.hidden=!rows.length&&!okxResolutionUndo;button.textContent=rows.length?'보류 거래 '+rows.length+'건 비교':'최근 보류 처리';const modal=document.getElementById('okx-pending-dialog');if(modal.open)renderOkxPending()}
+function pendingValue(t,k){const v=t?.[k];if(v===null||v===undefined||v==='')return '—';if(k==='date'||k==='exitDate'){const d=new Date(v);return isNaN(d)?'—':d.toLocaleString('ko-KR')}if(k==='dir')return v==='short'?'숏':'롱';return typeof v==='number'?v.toLocaleString('ko-KR',{maximumFractionDigits:12}):String(v)}
+function renderOkxPending(){
+ const modal=document.getElementById('okx-pending-dialog'),rows=pendingOkxRows(),wanted=modal.dataset.recordId;const row=rows.find(x=>x.record.id===wanted)||rows[0];
+ modal.querySelector('[data-pending-count]').textContent=rows.length+'건 보류 · 같은 거래인지 직접 확인한 뒤 한 건씩 처리하세요.';
+ const pick=modal.querySelector('[data-pending-record]');pick.replaceChildren();for(const x of rows){const o=document.createElement('option');o.value=x.record.id;o.textContent=x.record.symbol+' · '+pendingValue(x.record,'dir')+' · '+pendingValue(x.record,'date');pick.append(o)}
+ const undo=modal.querySelector('[data-pending-undo]');undo.disabled=!okxResolutionUndo;
+ const body=modal.querySelector('[data-pending-body]');body.replaceChildren();if(!row){body.textContent='현재 보류된 거래가 없습니다. 최신 목록은 OKX 조회 후 표시됩니다.';modal.querySelector('[data-pending-link]').disabled=true;modal.querySelector('[data-pending-add]').disabled=true;return}
+ modal.dataset.recordId=row.record.id;pick.value=row.record.id;
+ const label=document.createElement('label');label.textContent='비교할 기존 거래 ';const target=document.createElement('select');target.dataset.pendingTarget='';const blank=document.createElement('option');blank.value='';blank.textContent='기존 거래 선택';target.append(blank);
+ for(const t of row.candidates){const o=document.createElement('option');o.value=t.id;o.textContent=pendingValue(t,'date')+' · 진입 '+pendingValue(t,'entry')+' · 청산 '+pendingValue(t,'exit');target.append(o)}
+ const chosen=row.candidates.find(t=>t.id===modal.dataset.targetId)||(row.candidates.length===1?row.candidates[0]:null);target.value=chosen?.id||'';modal.dataset.targetId=target.value;label.append(target);body.append(label);
+ const table=document.createElement('table');const head=document.createElement('tr');for(const s of ['항목','기존 거래','OKX 조회 거래']){const th=document.createElement('th');th.textContent=s;head.append(th)}table.append(head);
+ for(const [key,title] of [['symbol','종목'],['dir','방향'],['date','진입 시각'],['exitDate','청산 시각'],['entry','진입가'],['exit','청산가'],['quantity','물량'],['realized','실현손익'],['pnl','손익률 (%)']]){const tr=document.createElement('tr');for(const value of [title,pendingValue(chosen,key),pendingValue(row.record,key)]){const td=document.createElement('td');td.textContent=value;tr.append(td)}if(chosen&&pendingValue(chosen,key)!==pendingValue(row.record,key))tr.className='pending-different';table.append(tr)}body.append(table);
+ const help=document.createElement('p');help.textContent=chosen?'같은 거래로 연결: 가격·물량·손익·시각은 OKX 값으로 갱신하고, 기존 거래 ID·손절·태그·메모·작도·스크린샷은 유지합니다.':'기존 거래를 선택하면 차이를 비교할 수 있습니다. 일치 후보가 없다면 별도 거래로 추가하거나 나중에 처리하세요.';body.append(help);
+ const note=document.createElement('p');note.textContent='별도 거래로 추가: 기존 거래는 유지하고 OKX 거래를 새로 추가합니다. 같은 거래라면 손익 통계에 중복 반영될 수 있습니다. 연결 취소는 이 실행 중 마지막 연결에만 가능합니다. 별도 추가한 거래는 거래 목록에서 삭제할 수 있습니다.';body.append(note);
+ if(chosen){const review=document.createElement('p');review.textContent='기존 메모: '+(chosen.thesis||chosen.lesson||chosen.reviewStudio?.note||'없음')+' · 작도 '+(chosen.reviewStudio?.drawings?.length||0)+'개';body.append(review)}
+ modal.querySelector('[data-pending-link]').disabled=!chosen;modal.querySelector('[data-pending-add]').disabled=false;
+}
+function resolveOkxPending(mode){
+ const modal=document.getElementById('okx-pending-dialog'),row=pendingOkxRows().find(x=>x.record.id===modal.dataset.recordId);if(!row){updateOkxPendingUI();return}
+ if(importRunning||editId||document.getElementById('review-studio')){modal.querySelector('[data-pending-message]').textContent='진행 중인 기록 편집·가져오기·복기를 먼저 마쳐 주세요.';return}
+ let previous=null,next=trades.slice(),applied;
+ if(mode==='link'){previous=row.candidates.find(t=>t.id===modal.dataset.targetId);if(!previous){renderOkxPending();return}applied=okxResolvedTrade(previous,row.record);next=next.map(t=>t.id===previous.id?applied:t)}else{applied={...row.record,updatedAt:new Date().toISOString()};next.push(applied)}
+ try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){modal.querySelector('[data-pending-message]').textContent='저장하지 못했습니다. 기존 기록은 변경되지 않았어요.';return}
+ trades=next;okxResolutionUndo=previous?{before:JSON.parse(JSON.stringify(previous)),after:JSON.parse(JSON.stringify(applied)),record:JSON.parse(JSON.stringify(row.record))}:null;
+ modal.querySelector('[data-pending-message]').textContent=mode==='link'?'기존 거래와 연결했습니다.':'별도 거래로 추가했습니다.';
+ updateFootCount();renderList();renderStats();scheduleAutoSync('okx-resolve');updateOkxPendingUI();
+}
+function undoOkxResolution(){if(!okxResolutionUndo)return;const modal=document.getElementById('okx-pending-dialog'),u=okxResolutionUndo,current=trades.find(t=>t.id===u.after.id);if(importRunning||editId||document.getElementById('review-studio')||JSON.stringify(current)!==JSON.stringify(u.after)){modal.querySelector('[data-pending-message]').textContent='처리 후 거래가 변경됐거나 편집 중이라 되돌리지 않았어요.';return}
+ const next=trades.map(t=>t.id===u.after.id?{...u.before,updatedAt:new Date().toISOString()}:t);
+ try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){modal.querySelector('[data-pending-message]').textContent='취소 저장에 실패했습니다. 기존 기록은 변경되지 않았어요.';return}
+ trades=next;if(!okxPendingRecords.some(r=>r.id===u.record.id))okxPendingRecords.push(u.record);okxResolutionUndo=null;updateFootCount();renderList();renderStats();scheduleAutoSync('okx-resolution-undo');updateOkxPendingUI();modal.querySelector('[data-pending-message]').textContent='연결을 취소했습니다. 보류 목록에서 다시 비교할 수 있어요.';
+}
+function initOkxPending(){const modal=document.createElement('dialog');modal.id='okx-pending-dialog';modal.innerHTML='<header><h2>보류 거래 비교</h2><button type="button" data-pending-close>닫기</button></header><p data-pending-count></p><select data-pending-record aria-label="보류 거래 선택"></select><div data-pending-body></div><p data-pending-message role="status"></p><footer><button type="button" data-pending-undo>마지막 연결 취소</button><button type="button" data-pending-link>같은 거래로 연결</button><button type="button" data-pending-add>별도 거래로 추가</button></footer>';document.body.append(modal);
+ document.getElementById('okx-pending-open').onclick=()=>{renderOkxPending();modal.showModal()};modal.querySelector('[data-pending-close]').onclick=()=>modal.close();modal.querySelector('[data-pending-record]').onchange=e=>{modal.dataset.recordId=e.target.value;modal.dataset.targetId='';renderOkxPending()};modal.onchange=e=>{if(e.target.matches('[data-pending-target]')){modal.dataset.targetId=e.target.value;renderOkxPending()}};modal.querySelector('[data-pending-link]').onclick=()=>resolveOkxPending('link');modal.querySelector('[data-pending-add]').onclick=()=>resolveOkxPending('add');modal.querySelector('[data-pending-undo]').onclick=undoOkxResolution;
+}
+initOkxPending();
+
+function mergeOkxTrades(incoming){
+  const pending=[];
+  let added=0,updated=0,possibleDuplicates=0;const addedIds=[],updatedIds=[];
+  const next=trades.slice(),now=new Date().toISOString();
+  const indices=new Map(),manualGroups=new Map();
+  const addManual=(trade,index)=>{if(trade.source)return;const key=trade.symbol.replace(/USDT$/,'')+'|'+trade.dir;const group=manualGroups.get(key)||new Set();group.add(index);manualGroups.set(key,group)};
+  next.forEach((trade,index)=>{for(const id of [trade.id,trade.okxId])if(id&&!indices.has(id))indices.set(id,index);addManual(trade,index)});
+  for(const record of incoming){
+    const index=indices.has(record.id)?indices.get(record.id):-1;
+    if(index<0&&tradeTombstones[record.id])continue;
+    if(index>=0){
+      const previous=next[index];
+      if(previous.okxHash===record.okxHash||Date.parse(record.exitDate)<Date.parse(previous.exitDate))continue;
+      next[index]={...previous,...record,id:previous.id,stop:previous.stop,r:previous.r,tf:previous.tf,
+        setup:previous.setup,emo:previous.emo,mistake:previous.mistake,plan:previous.plan,
+        thesis:previous.thesis,lesson:previous.lesson,reviewStudio:previous.reviewStudio,createdAt:previous.createdAt,updatedAt:now};
+      addManual(next[index],index);updated++;updatedIds.push(previous.id);continue;
+    }
+    const candidates=manualGroups.get(record.symbol+'|'+record.dir)||[];
+    const possible=Array.from(candidates).some(index=>{const t=next[index];return !t.source&&t.symbol.replace(/USDT$/,'')===record.symbol&&t.dir===record.dir&&
+      Number(t.entry)>0&&Number(t.exit)>0&&
+      Math.abs(Number(t.entry)-record.entry)/record.entry<=0.0001&&
+      Math.abs(Number(t.exit)-record.exit)/record.exit<=0.0001&&
+      Math.abs(Date.parse(t.date)-Date.parse(record.date))<=120000});
+    if(possible){possibleDuplicates++;pending.push(record);continue}
+    const created={...record,updatedAt:now},indexToAdd=next.length;indices.set(record.id,indexToAdd);next.push(created);addManual(created,indexToAdd);added++;addedIds.push(created.id);
+  }
+  if(added||updated){
+    // Persist before replacing the displayed list, so storage errors remain visible.
+    localStorage.setItem(KEY,JSON.stringify(next));
+    trades=next;updateFootCount();renderList();renderStats();scheduleAutoSync('okx-import');
+  }
+  okxPendingRecords=pending;updateOkxPendingUI();
+  return {added,updated,possibleDuplicates,addedIds,updatedIds};
+}
+async function okxRequest(action,body){
+ if(!window.coinlogDesktop)return new Response(JSON.stringify(action==='status'?{connected:false,available:false}:{error:'OKX 자동 불러오기는 Windows 앱에서 설정하세요.'}),{status:action==='status'?200:400,headers:{'Content-Type':'application/json'}});
+ if(window.coinlogDesktop?.okx){const reply=await window.coinlogDesktop.okx(action,body);return {ok:reply.ok,json:async()=>reply.ok?reply.data:{error:reply.error}}}
+ return fetch('/okx/'+action,{method:body||action==='forget'?'POST':'GET',headers:{'Content-Type':'application/json','X-Coinlog-Token':okxToken},cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});
+}
+function setOkxHeader(text,error=false){
+ const el=document.getElementById('okx-quick-status');el.textContent=text;el.title=text;el.hidden=!desktopSession;el.classList.toggle('error',error);
+}
+function applyOkxStatus(data,{forceApply=false,requestVersion=okxConfigVersion}={}){
+ if(requestVersion!==okxConfigVersion)return;
+ const status=document.getElementById('okx-status'),button=document.getElementById('okx-refresh');
+ document.getElementById('okx-saved').textContent=data.saved?'자동 연결 정보가 이 PC에 저장되어 있습니다.':'API 정보를 한 번 저장하면 다음 실행부터 자동 연결됩니다.';
+ const busy=okxManualRunning||!!data.running;button.disabled=busy;button.textContent=busy?'OKX 조회 중…':'OKX 조회';button.setAttribute('aria-busy',String(busy));
+ if(!data.connected){const text=data.error||'API 연결 설정을 완료하세요.';status.textContent=text;setOkxHeader('OKX · '+text,true);return {error:text,data};}
+ const progress=data.progress||{},runKey=requestVersion+'|'+(progress.startedAt||data.lastSync||'');
+ if(!okxManualRunning&&runKey!==okxRunKey){okxSummary={added:new Set(),updated:new Set(),possibleDuplicates:0};okxRunKey=runKey;}
+ let result={added:0,updated:0,possibleDuplicates:0};const stamp=data.revision||data.lastSync,syncTag=stamp?requestVersion+'|'+stamp:null;
+ if((okxAuto.checked||forceApply)&&!importRunning&&!data.unchanged&&(!syncTag||okxAppliedSync!==syncTag)){
+  recordActivity('okx:apply');result=mergeOkxTrades(data.trades||[]);okxAppliedSync=syncTag;
+  for(const id of result.addedIds)okxSummary.added.add(id);for(const id of result.updatedIds)if(!okxSummary.added.has(id))okxSummary.updated.add(id);okxSummary.possibleDuplicates=result.possibleDuplicates;
+  if(data.trades?.length){const newest=data.trades.reduce((a,b)=>Date.parse(b.exitDate)>Date.parse(a.exitDate)?b:a);okxNewestRecordId=trades.find(t=>t.id===newest.id||t.okxId===newest.id)?.id||null;}
+ }
+ const added=okxSummary.added.size,updated=okxSummary.updated.size,affected=new Set([...okxSummary.added,...okxSummary.updated]),visible=new Set(filteredTradeRows().map(t=>t.id)),hidden=[...affected].filter(id=>!visible.has(id)).length;
+ const phases={account:'계정 확인',instruments:'종목 정보 확인',history:'종료 내역 확인',retry:'연결 재시도'},phase=phases[progress.phase]||'조회 준비';
+ const summary=added+'건 추가 · '+updated+'건 갱신'+(okxSummary.possibleDuplicates?' · 수기 기록 겹침 '+okxSummary.possibleDuplicates+'건 보류':'')+(hidden?' · 현재 필터 밖 '+hidden+'건':'');
+ const date=value=>new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
+ const latest=data.latestClose||data.trades?.reduce((v,t)=>!v||t.exitDate>v?t.exitDate:v,null);
+ status.textContent=(data.error?'조회 오류 · '+data.error+(data.partial?' · 먼저 받은 최신 내역은 반영됐어요.':'')+' / ':'')+
+  (data.running?'진행 중 · '+phase+' · '+(progress.pages||0)+'쪽 · '+(progress.scanned||0)+'건 확인':data.lastSync?'최근 완료 '+date(data.lastSync):data.lastDataAt?'최근 내역 반영 '+date(data.lastDataAt):'조회 대기')+
+  ' · '+summary+' · 조회된 종료 포지션 '+(data.tradeCount??data.trades?.length??0)+'건'+(latest?' · 최신 종료 '+date(latest):'')+
+  (okxAuto.checked?' · 자동 등록 켜짐':' · 자동 등록 꺼짐')+(data.skipped?' · 미종료·지원 범위 밖·변환 불가 '+data.skipped+'건 제외':'')+(progress.warning?' · '+progress.warning:'');
+ setOkxHeader(data.error?'OKX 조회 오류 · '+data.error:data.running?'OKX '+phase+' · '+(progress.pages||0)+'쪽 · '+(progress.scanned||0)+'건':okxManualRunning?'OKX 조회 준비 중…':'OKX '+summary,!!data.error);
+ document.getElementById('okx-show-results').hidden=!okxNewestRecordId;
+ if(!okxManualRunning&&(result.added||result.updated))toast('OKX '+result.added+'건 추가 · '+result.updated+'건 갱신');
+ return {result,data,hidden,summary};
+}
+async function pollOkx({forceApply=false,initial=false,data:providedData}={}){
+ if(okxConfigBusy||(document.hidden&&!forceApply)||(desktopSession&&!okxAuto.checked&&!forceApply&&!initial))return;
+ if(okxPolling&&!providedData)return;
+ const requestVersion=okxConfigVersion,epoch=providedData?++okxStatusEpoch:okxStatusEpoch,ownsPoll=!providedData;
+ if(ownsPoll)okxPolling=true;
+ try{
+  let data=providedData;if(!data){const response=await okxRequest('status',desktopSession?{includeTrades:okxAuto.checked||forceApply,since:okxAppliedSync?.split('|')[1]}:undefined);if(!response.ok)throw new Error('연결 프로그램을 확인하고 다시 조회하세요.');data=await response.json();}
+  if(requestVersion!==okxConfigVersion||epoch!==okxStatusEpoch)return;
+  return applyOkxStatus(data,{forceApply,requestVersion});
+ }catch(error){document.getElementById('okx-status').textContent='OKX 반영 실패 · '+error.message;setOkxHeader('OKX 반영 실패 · '+error.message,true);return {error:error.message};}
+ finally{if(ownsPoll)okxPolling=false;}
+}
+async function refreshOkxManually(){
+ if(okxManualRunning)return;if(okxConfigBusy){setOkxHeader('API 연결 설정을 마친 뒤 조회하세요.',true);return;}
+ const button=document.getElementById('okx-refresh'),manualVersion=okxConfigVersion;okxManualRunning=true;okxStatusEpoch++;okxSummary={added:new Set(),updated:new Set(),possibleDuplicates:0};
+ button.disabled=true;button.textContent='OKX 조회 중…';button.setAttribute('aria-busy','true');setOkxHeader('OKX 최신 종료 내역 조회 중…');document.getElementById('okx-status').textContent='OKX 최신 종료 내역 조회 중…';recordActivity('okx:manual-start');
+ const timer=setInterval(()=>{if(okxManualRunning)pollOkx({forceApply:true})},500);
+ try{
+  const response=await okxRequest('refresh'),data=await response.json();if(manualVersion!==okxConfigVersion)return;if(!response.ok)throw new Error(data.error||'OKX 조회 실패');
+  clearInterval(timer);okxManualRunning=false;okxRunKey=okxConfigVersion+'|'+(data.progress?.startedAt||data.lastSync||'');
+  const outcome=await pollOkx({forceApply:true,data});if(outcome?.error)throw new Error(outcome.error);recordActivity(data.error?'okx:error':'okx:done');
+  if(data.error)toast('OKX 조회 오류 · '+data.error);else toast('OKX '+(outcome?.summary||'조회 완료'));
+ }catch(error){recordActivity('okx:error');document.getElementById('okx-status').textContent='OKX 조회 실패 · '+error.message;setOkxHeader('OKX 조회 실패 · '+error.message,true);}
+ finally{clearInterval(timer);okxManualRunning=false;button.disabled=false;button.textContent='OKX 조회';button.setAttribute('aria-busy','false');}
+}
+function showOkxResults(){
+ periodState.mode='all';periodState.review='all';for(const id of ['flt-search','flt-dir','flt-result','flt-emo'])document.getElementById(id).value='';periodSave();
+ document.querySelector('.tab[data-view=list]').click();const rows=filteredTradeRows().sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)),index=rows.findIndex(t=>t.id===okxNewestRecordId);listPage=Math.max(0,Math.floor(index/LIST_PAGE_SIZE));renderList();
+ document.getElementById('c-'+okxNewestRecordId)?.closest('.trade')?.scrollIntoView({block:'start',behavior:'smooth'});
+}
+document.getElementById('okx-show-results').onclick=showOkxResults;
+document.getElementById('okx-connect').onclick=async()=>{
+  const button=document.getElementById('okx-connect'),status=document.getElementById('okx-status');
+  okxConfigBusy=true;okxConfigVersion++;
+  button.disabled=true;document.getElementById('okx-forget').disabled=true;status.textContent='OKX 확인 및 암호화 저장 중…';
+  try{
+    const response=await okxRequest('connect',{key:document.getElementById('okx-key').value,secret:document.getElementById('okx-secret').value,passphrase:document.getElementById('okx-passphrase').value});
+    const data=await response.json();if(!response.ok)throw new Error(data.error);
+    okxPendingRecords=[];okxResolutionUndo=null;updateOkxPendingUI();
+    ['okx-key','okx-secret','okx-passphrase'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('okx-settings').open=false;
+    status.textContent='저장 완료 · 다음 실행부터 자동 연결됩니다.';
+    document.getElementById('okx-saved').textContent='자동 연결 정보가 이 PC에 저장되어 있습니다.';
+  }catch(error){status.textContent=error.message}
+  finally{okxConfigBusy=false;button.disabled=false;document.getElementById('okx-forget').disabled=false;pollOkx({initial:true})}
+};
+document.getElementById('okx-forget').onclick=async()=>{
+  if(!await appConfirmDialog({title:'API 연결 해제',description:'저장된 API 연결 정보를 삭제하고 자동 연결을 해제할까요?',submitLabel:'연결 해제'}))return;
+  if(okxConfigBusy){toast('현재 연결 작업이 끝난 뒤 다시 눌러주세요');return}
+  okxConfigBusy=true;okxConfigVersion++;
+  const button=document.getElementById('okx-forget');
+  button.disabled=true;document.getElementById('okx-connect').disabled=true;
+  try{
+    const response=await okxRequest('forget');
+    const data=await response.json();if(!response.ok)throw new Error(data.error);
+    okxPendingRecords=[];okxResolutionUndo=null;updateOkxPendingUI();
+    ['okx-key','okx-secret','okx-passphrase'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('okx-saved').textContent='저장된 연결 정보를 삭제했습니다.';
+    document.getElementById('okx-status').textContent='자동 연결 해제됨 · API 정보를 입력해 다시 연결할 수 있습니다.';
+  }catch(error){document.getElementById('okx-status').textContent=error.message}
+  finally{okxConfigBusy=false;button.disabled=false;document.getElementById('okx-connect').disabled=false;pollOkx({initial:true})}
+};
+setInterval(()=>{if(okxAuto.checked)pollOkx()},15000);
+pollOkx({initial:true});
+
+document.getElementById('mobile-copy').onclick=async()=>{
+  const status=document.getElementById('mobile-pc-status'),button=document.getElementById('mobile-copy');
+  const output=document.getElementById('mobile-code-output');
+  button.disabled=true;
+  try{
+    if(!syncReady())throw new Error('설정 → 동기화 설정에서 기존 서버 주소와 비밀키를 먼저 입력하세요.');
+    if(syncRunning||importRunning)throw new Error('진행 중인 동기화가 끝나면 다시 눌러주세요.');
+    const config=syncCfg();if(new URL(config.url).protocol!=='https:')throw new Error('HTTPS 동기화 서버 주소가 필요해요.');
+    status.textContent='최신 기록을 동기화하는 중…';
+    await performSync(true);
+    const error=localStorage.getItem('coinLastSyncError');if(error)throw new Error(error);
+    const code='COINLOG2-'+bytesToB64(new TextEncoder().encode(JSON.stringify(config)));
+    output.value=code;output.hidden=false;
+    try{await navigator.clipboard.writeText(code);status.textContent='복사됐어요. 휴대폰 코인로그의 PC 연결에 붙여넣으세요.'}
+    catch(error){output.select();status.textContent='아래 코드를 선택해 복사한 뒤 휴대폰에 붙여넣으세요.'}
+  }catch(error){status.textContent=error.message}
+  finally{button.disabled=false}
+};
+
 </script>
-<dialog id="pwa-help" aria-labelledby="pwa-help-title" aria-describedby="pwa-help-text">
+<script>renderPeriodControls();renderList();renderStats();</script>
+<script src="review-geometry.js"></script>
+<script src="review-fib.js"></script>
+<script src="review.js"></script>
+<script>
+// Keep configuration out of the working area. Opening this drawer never starts background work.
+(()=>{
+  const dialog=document.getElementById('app-settings'),opener=document.getElementById('app-settings-open'),toastEl=document.getElementById('toast');
+  let previousFocus=null,previousOverflow='',toastParent=null;
+  const close=()=>{if(dialog.open)dialog.close()};
+  opener.onclick=()=>{
+    if(dialog.open)return;
+    previousFocus=document.activeElement;previousOverflow=document.body.style.overflow;
+    try{dialog.showModal()}catch(error){toast('설정창을 열지 못했어요. 프로그램을 다시 실행해 주세요.');return}
+    document.body.style.overflow='hidden';opener.setAttribute('aria-expanded','true');
+    toastParent=toastEl.parentElement;dialog.append(toastEl);document.getElementById('app-settings-close').focus();
+  };
+  document.getElementById('app-settings-close').onclick=close;
+  dialog.addEventListener('cancel',event=>{event.preventDefault();close()});
+  dialog.addEventListener('close',()=>{
+    document.body.style.overflow=previousOverflow;opener.setAttribute('aria-expanded','false');
+    if(toastParent)toastParent.append(toastEl);toastParent=null;
+    if(previousFocus?.isConnected)previousFocus.focus();
+  });
+  dialog.addEventListener('click',event=>{
+    if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
+  });
+  // The file chooser and import preview must remain visible after leaving the drawer.
+  dialog.addEventListener('click',event=>{if(['import-btn','export-btn','import-undo'].includes(event.target.closest('button')?.id))close()},true);
+  const fullscreen=document.getElementById('app-fullscreen');
+  fullscreen.hidden=typeof document.documentElement.requestFullscreen!=='function'||document.fullscreenEnabled===false;
+  fullscreen.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(error){toast('전체 화면을 열지 못했어요. 창 최대화를 이용해 주세요.')}};
+  document.addEventListener('fullscreenchange',()=>{fullscreen.textContent=document.fullscreenElement?'전체 화면 해제':'전체 화면';fullscreen.setAttribute('aria-pressed',String(!!document.fullscreenElement))});
+})();
+if(window.coinlogDesktop){
+  document.getElementById('desktop-background').hidden=false;
+  document.getElementById('sync-auto').onchange=event=>{
+    if(event.target.checked&&!syncReady()){event.target.checked=false;toast('설정에서 동기화 서버를 먼저 연결하세요');return}
+    automaticSyncAllowed=event.target.checked;
+    if(automaticSyncAllowed){recordActivity('sync:auto-enabled');scheduleAutoSync('user-enabled')}
+    else{clearTimeout(autoSyncTimer);autoSyncTimer=null;if(syncRunning&&!syncManual)syncController?.abort();recordActivity('sync:auto-paused')}
+    updateSyncUI();updateBackgroundStatus();
+  };
+  document.getElementById('background-pause').onclick=async()=>{
+    automaticSyncAllowed=false;document.getElementById('sync-auto').checked=false;clearTimeout(autoSyncTimer);autoSyncTimer=null;
+    if(syncRunning&&!syncManual)syncController?.abort();
+    okxAuto.checked=false;localStorage.setItem('coinOkxAuto','0');okxConfigVersion++;
+    try{const response=await okxRequest('setAutomatic',{enabled:false});if(!response.ok)throw new Error('OKX 자동 조회를 멈추지 못했어요');recordActivity('background:paused');document.getElementById('okx-status').textContent='자동 조회가 멈춰 있습니다. 지금 조회로 한 번 불러올 수 있어요.'}
+    catch(error){toast(error.message)}
+    updateSyncUI();updateBackgroundStatus();
+  };
+  document.getElementById('diagnostics-save').onclick=async()=>{
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.9.1',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    catch(error){toast('진단 기록을 저장하지 못했어요')}
+  };
+  if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}
+  recordActivity('app:manual-start');updateBackgroundStatus();
+  document.getElementById('okx-settings').hidden=false;
+  const refresh=document.getElementById('okx-refresh');refresh.hidden=false;refresh.onclick=refreshOkxManually;
+  const auto=document.getElementById('okx-auto');if(auto)auto.disabled=false;
+  const banner=document.createElement('p');banner.className='desktop-guide-note';
+  banner.textContent='Coinlog Review 0.9.1 · 처음 설치했다면 기존 코인로그에서 백업 내보내기 → 설정의 백업 가져오기. 거래 탭의 「복기 작업실」에서 시작하세요.';
+  document.getElementById('desktop-guide').append(banner);
+}
+function updateBackgroundStatus(){
+  const panel=document.getElementById('desktop-background'),status=document.getElementById('background-status');if(!panel||!desktopSession)return;
+  const running=automaticSyncAllowed||document.getElementById('okx-auto').checked;
+  panel.querySelector('h3').textContent=running?'자동 작업 설정':'자동 작업 일시 정지';
+  status.textContent='자동 동기화 '+(automaticSyncAllowed?'켜짐':'꺼짐')+' · OKX 자동 조회 '+(document.getElementById('okx-auto').checked?'켜짐':'꺼짐');
+  const compact=document.getElementById('background-compact');compact.hidden=false;compact.textContent='자동 동기화 '+(automaticSyncAllowed?'켜짐':'꺼짐')+' · OKX 자동 등록 '+(document.getElementById('okx-auto').checked?'켜짐':'꺼짐');
+}
+</script>
+<aside id="desktop-update-notice" role="status" aria-live="polite" hidden><span id="desktop-update-notice-text"></span><button type="button" class="footer-link" id="desktop-update-later">나중에</button></aside><script src="desktop-update.js"></script><dialog id="pwa-help" aria-labelledby="pwa-help-title" aria-describedby="pwa-help-text">
   <h2 id="pwa-help-title">코인로그 앱 설치</h2>
   <p id="pwa-help-text"></p>
   <div class="pwa-help-actions">
