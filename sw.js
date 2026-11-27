@@ -2,10 +2,11 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "pwa-shell:" + scope + ":";
-const cacheName = cachePrefix + "2026-11-27-r2-v2";
+const cacheName = cachePrefix + "2026-11-27-connect-v3";
 const entry = new URL("./coinlog.html", scope).href;
 const shell = new Set([entry, ...[
   "pwa-install.js",
+  "mobile-link.js",
   "review.js",
   "review.css",
   "review-geometry.js",
@@ -58,4 +59,3 @@ self.addEventListener("fetch", event => {
     return response;
   })());
 });
-

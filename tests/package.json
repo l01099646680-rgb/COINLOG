@@ -2,7 +2,7 @@
   "name": "coinlog-mobile-sync-tests",
   "private": true,
   "scripts": {
-    "test": "node mobile-r2-recovery-test.cjs && node service-worker-test.cjs"
+    "test": "node mobile-r2-recovery-test.cjs && node service-worker-test.cjs && node mobile-connection-test.cjs"
   },
   "devDependencies": {
     "jsdom": "31.0.1",

@@ -15,6 +15,7 @@
 
 <link rel="stylesheet" href="./pwa-install.css">
 <script defer src="./pwa-install.js"></script>
+<script defer src="./mobile-link.js"></script>
 <meta name="theme-color" content="#13151b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2568,8 +2569,9 @@ async function workerRequest(c,method,body,path='/data'){
   return d;
 }
 function mobileRecoveryMarker(c){return 'coinMobileR2Ready:'+c.url}
+function mobileConnectionPendingKey(c){return 'coinMobileConnectionPending:'+c.url}
 function mobileBackupKey(c){return '__coinlog_mobile_before_r2__'+c.url}
-function mobileRecoveryNeeded(c){return !desktopSession&&!!mobileLegacySyncUrl&&c.url===mobileLegacySyncUrl&&localStorage.getItem(mobileRecoveryMarker(c))!==MOBILE_SYNC_REVISION}
+function mobileRecoveryNeeded(c){return !desktopSession&&(localStorage.getItem(mobileConnectionPendingKey(c))==='1'||(!!mobileLegacySyncUrl&&c.url===mobileLegacySyncUrl&&localStorage.getItem(mobileRecoveryMarker(c))!==MOBILE_SYNC_REVISION))}
 function showMobileRecovery(message){const panel=document.getElementById('mobile-recovery');panel.hidden=false;document.getElementById('mobile-recovery-message').textContent=message}
 async function restoreMobileRecords(c){
   const button=document.getElementById('mobile-recovery-retry');button.disabled=true;
@@ -2591,6 +2593,7 @@ async function restoreMobileRecords(c){
     if(reply.storageMode==='r2-shots-v1')localStorage.setItem(r2ModeKey(c),'1');
     localStorage.setItem('coinLastSyncAt',new Date().toISOString());
     localStorage.setItem(mobileRecoveryMarker(c),MOBILE_SYNC_REVISION);
+    localStorage.removeItem(mobileConnectionPendingKey(c));
     syncQueued=false;updateR2UI();
     document.getElementById('mobile-recovery-title').textContent='최신 기록을 불러왔어요';
     showMobileRecovery('서버 '+remote.trades.length+'건을 확인해 현재 기기에는 '+result.trades.length+'건이 있어요. 서버 기록은 변경하지 않았고, 복구 전 기기 기록도 보관했습니다.');
