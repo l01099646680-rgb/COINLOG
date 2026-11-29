@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "pwa-shell:" + scope + ":";
-const cacheName = cachePrefix + "2026-11-27-connect-v3";
+const cacheName = cachePrefix + "2026-11-30-mobile-studio-v1";
 const entry = new URL("./coinlog.html", scope).href;
 const shell = new Set([entry, ...[
   "pwa-install.js",
