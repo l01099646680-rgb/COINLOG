@@ -154,6 +154,12 @@
   .filters select,.filters input{padding:8px 11px;font-size:13px}
   .filters input[type=text]{flex:1;min-width:160px}
   .count-tag{color:var(--muted);font-size:12.5px;font-family:var(--mono);margin-left:auto}
+  .list-filter-status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:16px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:9px;font-size:14px;color:var(--ink)}
+  .list-filter-status[hidden]{display:none}
+  .list-filter-status p{flex:1;min-width:160px;overflow-wrap:anywhere}
+  .list-reset{min-height:44px;padding:10px 14px;border:1px solid var(--gold);border-radius:7px;background:var(--gold);color:#1a1300;font:700 14px var(--sans);cursor:pointer}
+  .list-reset:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .empty .list-reset{margin-top:18px}
   #list-pagination{gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;margin:20px 0}
   #list-page-numbers{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
   #list-page-numbers button{min-width:34px;padding:7px 9px}
@@ -331,6 +337,7 @@
     .breakdowns{grid-template-columns:1fr}
     main{padding:22px 16px 0}
     header{padding:18px 16px 0}
+    .app-header{position:relative;top:auto}
     .card{padding:16px}
     .actions{flex-wrap:wrap}
     .draft-note{width:100%;margin-left:0}
@@ -574,6 +581,10 @@ SOL s 150.2 149.1"></textarea>
       <select id="flt-emo"><option value="">감정 전체</option></select>
       <select id="flt-review" aria-label="복기 작성 여부" onchange="periodSet('review',this.value)"><option value="all">복기 전체</option><option value="done">복기 작성함</option><option value="todo">복기 미작성</option></select><span class="count-tag" id="count-tag"></span>
     </div>
+    <div class="list-filter-status" id="list-filter-status" hidden>
+      <p id="list-filter-label" role="status" aria-live="polite"></p>
+      <button type="button" class="list-reset" onclick="resetTradeFilters()">전체 기록 보기</button>
+    </div>
     <div id="trade-list"></div>
     <nav id="list-pagination" hidden aria-label="거래 기록 페이지">
       <button type="button" class="mini-btn" id="list-first">처음</button>
@@ -594,7 +605,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.9.1 · 모바일 동기화 수정 11/27</span>
+  <span>Coinlog Review 0.9.1 · 거래 조회 개선 12/01</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -1216,7 +1227,7 @@ function addDays(day,n){const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTC
 function monday(day){const d=new Date(day+'T00:00:00Z');return addDays(day,-((d.getUTCDay()+6)%7))}
 function loadPeriod(){
  let p={};try{p=JSON.parse(localStorage.getItem('coinPeriodV1')||'{}')}catch(e){}
- const today=koreaDay(new Date());return {mode:['all','year','month','week','custom'].includes(p.mode)?p.mode:'month',anchor:/^\d{4}-\d{2}-\d{2}$/.test(p.anchor||'')?p.anchor:today,from:p.from||today,to:p.to||today,review:['all','done','todo'].includes(p.review)?p.review:'all',group:['year','month','week'].includes(p.group)?p.group:'month'};
+ const today=koreaDay(new Date());return {mode:['all','year','month','week','custom'].includes(p.mode)?p.mode:'all',anchor:/^\d{4}-\d{2}-\d{2}$/.test(p.anchor||'')?p.anchor:today,from:p.from||today,to:p.to||today,review:['all','done','todo'].includes(p.review)?p.review:'all',group:['year','month','week'].includes(p.group)?p.group:'month'};
 }
 let periodState=loadPeriod();
 function periodBounds(p=periodState){
@@ -1263,8 +1274,29 @@ function buildEmoFilter(){
   [...set].forEach(e=>sel.add(new Option(e,e)));
   sel.value=cur;
 }
+function tradeFilterLabels(){
+  const labels=[];
+  if(periodState.mode!=='all'){
+    const [from,to]=periodBounds();
+    labels.push('조회 기간 '+from+' ~ '+to);
+  }
+  for(const id of ['flt-dir','flt-result','flt-emo']){
+    const el=document.getElementById(id);
+    if(el.value)labels.push(el.selectedOptions[0].textContent);
+  }
+  if(periodState.review!=='all')labels.push(periodState.review==='done'?'복기 작성함':'복기 미작성');
+  const query=document.getElementById('flt-search').value.trim();
+  if(query)labels.push('검색: '+query);
+  return labels;
+}
+function resetTradeFilters(){
+  // Only reset display preferences. Trade data and sync settings stay untouched.
+  periodState.mode='all';periodState.review='all';listPage=0;
+  for(const id of ['flt-search','flt-dir','flt-result','flt-emo'])document.getElementById(id).value='';
+  periodSave();
+}
 function filteredTradeRows(){
-  const q=document.getElementById('flt-search').value.toLowerCase();
+  const q=document.getElementById('flt-search').value.trim().toLowerCase();
   const fd=document.getElementById('flt-dir').value;
   const fr=document.getElementById('flt-result').value;
   const fe=document.getElementById('flt-emo').value;
@@ -1293,7 +1325,7 @@ function renderList(){
     if(id)openCharts.set(id,panel);
   });
   const openNotes=new Set([...box.querySelectorAll('.trade-notes.show')].map(note=>note.id.slice(2)));
-  const q=document.getElementById('flt-search').value.toLowerCase();
+  const q=document.getElementById('flt-search').value.trim().toLowerCase();
   const fd=document.getElementById('flt-dir').value;
   const fr=document.getElementById('flt-result').value;
   const fe=document.getElementById('flt-emo').value;
@@ -1303,6 +1335,9 @@ function renderList(){
   const matched=rows.length,pageCount=Math.max(1,Math.ceil(matched/LIST_PAGE_SIZE));
   listPage=Math.min(listPage,pageCount-1);
   document.getElementById('count-tag').textContent=matched+' / '+trades.length+' 건';
+  const activeFilters=tradeFilterLabels();
+  document.getElementById('list-filter-status').hidden=activeFilters.length===0;
+  document.getElementById('list-filter-label').textContent=activeFilters.join(' · ');
   const pager=document.getElementById('list-pagination');pager.hidden=matched<=LIST_PAGE_SIZE;pager.style.display=pager.hidden?'none':'flex';
   pager.dataset.pages=String(pageCount);
   document.getElementById('list-page-label').textContent=(listPage+1)+' / '+pageCount+' · 한 페이지 '+LIST_PAGE_SIZE+'건';
@@ -1318,7 +1353,7 @@ function renderList(){
   rows.sort((a,b)=>new Date(b.date)-new Date(a.date));
   rows=rows.slice(listPage*LIST_PAGE_SIZE,(listPage+1)*LIST_PAGE_SIZE);
   if(!rows.length){
-    box.innerHTML='<div class="empty"><div class="big">'+(trades.length?'조건에 맞는 기록이 없어요':'아직 기록이 없습니다')+'</div><div class="sm">'+(trades.length?'필터를 바꿔보세요.':'\'기록\' 탭에서 첫 복기를 남겨보세요.')+'</div></div>';
+    box.innerHTML='<div class="empty"><div class="big">'+(trades.length?'현재 조회 조건에 맞는 거래가 없어요':'아직 기록이 없습니다')+'</div><div class="sm">'+(trades.length?'기기에 '+trades.length.toLocaleString('ko-KR')+'건이 저장되어 있어요.<br>전체 기록 보기로 기간과 필터를 해제할 수 있어요.':'\'기록\' 탭에서 첫 복기를 남겨보세요.')+'</div>'+(trades.length?'<button type="button" class="list-reset" onclick="resetTradeFilters()">전체 기록 보기</button>':'')+'</div>';
     return;
   }
   box.innerHTML=rows.map(t=>{
@@ -3239,3 +3274,4 @@ function updateBackgroundStatus(){
 </dialog>
 </body>
 </html>
+
