@@ -27,8 +27,8 @@ function drawingStyle(raw,tool){
  if(['solid','dashed','dotted'].includes(raw.dash))style.dash=raw.dash;
  for(const [key,max] of [['opacity',1],['fill',.4]])if(finite(raw[key])&&raw[key]>=0&&raw[key]<=max)style[key]=raw[key];
  if(FONT_SIZES.includes(raw.fontSize))style.fontSize=raw.fontSize;
- if(['shortLine','circle'].includes(tool)&&finite(raw.markerSize)&&raw.markerSize>=6&&raw.markerSize<=160)style.markerSize=raw.markerSize;
- if(['circle','paintRect'].includes(tool))for(const key of ['markerWidth','markerHeight'])if(finite(raw[key])&&raw[key]>=6&&raw[key]<=(tool==='circle'?160:4096))style[key]=raw[key];
+ if(['shortLine','circle'].includes(tool)&&finite(raw.markerSize)&&raw.markerSize>=6&&raw.markerSize<=(tool==='circle'?4096:160))style.markerSize=raw.markerSize;
+ if(['circle','paintRect'].includes(tool))for(const key of ['markerWidth','markerHeight'])if(finite(raw[key])&&raw[key]>=6&&raw[key]<=4096)style[key]=raw[key];
  for(const key of BOOL_STYLE_KEYS)if(typeof raw[key]==='boolean')style[key]=raw[key];
  if(['all','timeframe','frames'].includes(raw.scope))style.scope=raw.scope;
  if(Array.isArray(raw.timeframes))style.timeframes=[...new Set(raw.timeframes.filter(tf=>Object.hasOwn(frames,tf)))];
@@ -96,7 +96,7 @@ constructor(trade){
  const menu=(key,initial,label)=>{const tool=this.groupTools[key]||initial;return `<div class="rv-tool-split"><button type="button" data-group-tool="${key}" data-tool="${tool}" title="${G.names[tool]} · 바로 그리기" aria-label="${G.names[tool]}">${icon(tool)}</button><button type="button" class="rv-menu-trigger" data-menu="${key}" title="${label} · 종류 선택" aria-label="${label} 종류 선택" aria-expanded="false">›</button></div>`};
  const tool=(key,shortcut='',labeled=false)=>{const button=`<button type="button" data-tool="${key}" title="${G.names[key]}${shortcut}" aria-label="${G.names[key]}">${icon(key)}${labeled?'<span>'+G.names[key]+'</span>':''}</button>`;return DRAW_TOOLS.includes(key)?`<div class="rv-tool-single">${button}<button type="button" class="rv-single-star" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-pressed="false" title="즐겨찾기에 추가">☆</button></div>`:button};
  const menuTool=key=>`<div class="rv-menu-row" role="none"><button type="button" role="menuitem" data-tool="${key}">${icon(key)}<span>${G.names[key]}</span></button><button type="button" class="rv-tool-star" role="menuitemcheckbox" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-checked="false" title="즐겨찾기에 추가">☆</button></div>`;
- this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.9.3</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
+ this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.9.4</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
  <nav class="rv-mobile-bar" aria-label="모바일 차트 조작"><select data-mobile-tf aria-label="모바일 시간봉">${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><button data-act="out" aria-label="차트 축소">−</button><button data-act="in" aria-label="차트 확대">＋</button><button data-act="home">내 위치</button><button data-act="mobile-tools" aria-expanded="false" aria-controls="rv-drawing-tools">작도</button><button data-act="mobile-settings" aria-expanded="false" aria-controls="rv-settings-sheet">설정</button></nav>
  <section class="rv-settings-strip" id="rv-settings-sheet" aria-label="차트와 작도 설정"><header class="rv-mobile-sheet-head"><strong>차트 · 작도 설정</strong><button data-act="mobile-settings" aria-label="차트 설정 닫기">닫기</button></header><h3 class="rv-mobile-heading">차트 · 지표</h3>
  <div class="rv-controls"><select aria-label="데이터 거래소" data-source><option value="okx">OKX 선물</option><option value="binance">Binance 현물</option></select><div class="rv-timeframes">${TF_BTNS.map(([tf,label])=>`<button data-frame="${tf}">${label}</button>`).join('')}</div><select aria-label="시간봉" data-tf>${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><span class="rv-divider"></span><button data-act="home">내 매매 위치</button><button data-act="mark-entry" title="진입한 캔들에 실제 진입가를 짧은 가로선으로 표시">진입가 표시</button><button data-act="set-stop">손절 설정</button><button data-act="auto">가격 자동</button><button data-act="out" title="축소">−</button><button data-act="in" title="확대">＋</button><button data-act="older">이전 캔들</button><button data-act="newer">이후 캔들</button><button data-act="ma">MA</button><button data-act="vol">거래량</button><button data-act="rsi">RSI</button><span class="rv-spacer"></span><button data-act="undo" title="Ctrl+Z">↶ 취소</button><button data-act="redo" title="Ctrl+Shift+Z">↷ 다시</button><button data-act="snapshot" title="현재 차트를 이 거래의 스크린샷에 추가">스크린샷 저장</button><button data-act="export">이미지 다운로드</button></div>
@@ -135,7 +135,7 @@ constructor(trade){
  <label class="rv-prop-check rv-object-lock"><input type="checkbox" data-prop="locked">작도 잠금</label></div><p class="rv-prop-message" data-prop-message aria-live="polite"></p>
  <footer><small data-prop-live>변경 즉시 반영 · 자동 저장</small><select data-prop-template aria-label="모양 템플릿" hidden><option value="">템플릿</option><option value="save">이 모양 저장</option><option value="load">저장한 모양 적용</option></select><button type="button" data-act="properties-close" data-prop-dismiss>닫기</button><button type="submit" data-prop-confirm hidden>확인</button></footer>
  </form></dialog></div>
- <aside class="rv-note"><button class="rv-note-close" data-act="notes" aria-label="복기 메모 닫기">닫기</button><h3>이 매매의 복기</h3><div data-summary></div><label>관찰 · 판단 · 다음 과제</label><textarea placeholder="어떤 흐름을 보고 진입했나?\n놓친 신호는?\n다음 매매에서 바꿀 행동은?"></textarea><div class="rv-help"><b>작도 사용법</b><p>‘스크린샷 저장’은 현재 차트를 이 거래의 첨부 목록에 추가합니다. ‘스크린샷 저장 후 닫기’는 이미지를 저장하고 닫습니다. ‘닫기’는 작도·메모만 자동 저장하고 스크린샷을 추가하지 않습니다. 같은 화면은 중복 추가하지 않습니다.</p><p>가격 차트와 RSI 영역 모두 같은 도구로 작도할 수 있어요. RSI의 선은 RSI 값 기준으로 저장됩니다.</p><p>짧은 가로선·원 표시: 한 번 클릭 · 원은 누른 채 드래그해 크기 지정<br>‘진입가 표시’로 진입 캔들에 실제 진입가를 표시할 수 있어요. 원 위·아래 손잡이는 높이만, 좌·우 손잡이는 너비만 바꿉니다. 모서리는 두 방향을 함께 조절합니다. 설정에서도 너비·높이를 따로 입력할 수 있어요.</p><p>왼쪽 작도 도구 또는 위쪽 표시 도구 선택 → 차트에 점 찍기<br>평행 채널·피보 확장: 3개 점<br>다른 선·도형·피보 되돌림: 2개 점<br>브러시: 누른 채 드래그<br>텍스트: 클릭 또는 상자를 그린 뒤 바로 입력 · 가운데 정렬<br>텍스트 모서리·테두리: 크기 조절 · 글자에 맞추기: 여백 줄이기</p><p>자석 M: 끔 → 약 → 강<br>Ctrl/⌘ 누른 동안 자석 임시 전환<br>V: 선택 · Esc: 진행 중 작도 취소<br>Delete: 선택 삭제<br>Ctrl+Z / Ctrl+Shift+Z: 취소 / 다시</p><p>작도를 한 번 클릭하면 빠른 편집 도구가 뜹니다. 더블클릭하면 모양·글자·좌표·보이는 주기를 설정할 수 있어요. 상단의 사각형 표시는 한 모서리에서 반대 모서리까지 드래그해 그립니다. 기준점을 드래그해 수정하고 선을 잡아 통째로 옮길 수 있어요.</p><p>선·채널·피보·도형은 모든 시간봉에 표시됩니다. 화살표·텍스트는 그린 시간봉에 남습니다. 세부 설정에서 각 작도의 표시 범위를 바꿀 수 있어요.</p></div></aside></div>
+ <aside class="rv-note"><button class="rv-note-close" data-act="notes" aria-label="복기 메모 닫기">닫기</button><h3>이 매매의 복기</h3><div data-summary></div><label>관찰 · 판단 · 다음 과제</label><textarea placeholder="어떤 흐름을 보고 진입했나?\n놓친 신호는?\n다음 매매에서 바꿀 행동은?"></textarea><div class="rv-help"><b>작도 사용법</b><p>‘스크린샷 저장’은 현재 차트를 이 거래의 첨부 목록에 추가합니다. ‘스크린샷 저장 후 닫기’는 이미지를 저장하고 닫습니다. ‘닫기’는 작도·메모만 자동 저장하고 스크린샷을 추가하지 않습니다. 같은 화면은 중복 추가하지 않습니다.</p><p>가격 차트와 RSI 영역 모두 같은 도구로 작도할 수 있어요. RSI의 선은 RSI 값 기준으로 저장됩니다.</p><p>짧은 가로선: 한 번 클릭 · 원 표시·사각형 표시: 한 모서리에서 반대 모서리까지 드래그 · 자석 무관<br>‘진입가 표시’로 진입 캔들에 실제 진입가를 표시할 수 있어요. 원 위·아래 손잡이는 높이만, 좌·우 손잡이는 너비만 바꿉니다. 모서리는 두 방향을 함께 조절합니다. 설정에서도 너비·높이를 따로 입력할 수 있어요.</p><p>왼쪽 작도 도구 또는 위쪽 표시 도구 선택 → 차트에 점 찍기<br>평행 채널·피보 확장: 3개 점<br>다른 선·도형·피보 되돌림: 2개 점<br>브러시: 누른 채 드래그<br>텍스트: 클릭 또는 상자를 그린 뒤 바로 입력 · 가운데 정렬<br>텍스트 모서리·테두리: 크기 조절 · 글자에 맞추기: 여백 줄이기</p><p>자석 M: 끔 → 약 → 강<br>Ctrl/⌘ 누른 동안 자석 임시 전환<br>V: 선택 · Esc: 진행 중 작도 취소<br>Delete: 선택 삭제<br>Ctrl+Z / Ctrl+Shift+Z: 취소 / 다시</p><p>작도를 한 번 클릭하면 빠른 편집 도구가 뜹니다. 더블클릭하면 모양·글자·좌표·보이는 주기를 설정할 수 있어요. 상단의 원 표시·사각형 표시는 자석과 무관하게 드래그해 그립니다. 클릭만 하면 생성되지 않습니다. 기준점을 드래그해 수정하고 선을 잡아 통째로 옮길 수 있어요.</p><p>선·채널·피보·도형은 모든 시간봉에 표시됩니다. 화살표·텍스트는 그린 시간봉에 남습니다. 세부 설정에서 각 작도의 표시 범위를 바꿀 수 있어요.</p></div></aside></div>
  <div class="rv-tool-menu" role="menu" hidden>${Object.entries({...groups,favorites:DRAW_TOOLS}).map(([key,items])=>`<div data-menu-group="${key}" hidden>${key==='favorites'?'<p class="rv-menu-heading">도구 즐겨찾기</p>':''}${items.map(menuTool).join('')}${key==='icons'?'<div class="rv-emoji-grid">'+Array.from('😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😍😘😎🤓🥳🤔😐🙄😢😭😤😡🤯😱😴💪👍👎👏🙏✌🤝👀💡🔥⭐❤🎯🚀💎💰📈📉🐂🐻🐶🐱🦊🐯🦁🐸🐵🐼🐨🐷👽👻🤖🎃🌞🌙☀⚡☁❄☂☕🍎🍔⚽🏀🎾🏆🏅🎮🎲🎸🎵✈🚗🏠⚑◆●★✓✕').map(x=>'<button type="button" data-emoji="'+x+'" aria-label="'+x+'">'+x+'</button>').join('')+'</div>':''}</div>`).join('')}</div>
  <div class="rv-color-palette" data-color-palette role="dialog" aria-label="색상 선택" hidden><div class="rv-palette-head"><span>색상</span><button type="button" data-act="color-close" aria-label="색상표 닫기">✕</button></div><div class="rv-palette-grid">${PALETTE.map(color=>`<button type="button" data-swatch="${color}" title="${color}" aria-label="${color}" style="background:${color}"></button>`).join('')}</div><div class="rv-palette-custom"><input data-palette-hex aria-label="색상 코드" maxlength="7" spellcheck="false"><button type="button" data-act="color-close">닫기</button><label title="사용자 색상">＋<input type="color" data-custom-color aria-label="사용자 색상 직접 선택"></label></div><label class="rv-palette-opacity">불투명도 <span data-palette-percent>100%</span><input type="range" min="0" max="100" value="100" data-palette-opacity></label><p data-palette-message role="status"></p></div>
  <dialog class="rv-stop-dialog" aria-labelledby="rv-stop-title"><form novalidate>
@@ -439,7 +439,7 @@ startPropertiesDrag(e){
 movePropertiesDrag(e){if(!this.panelDrag)return;const drag=this.panelDrag;drag.next={x:e.clientX,y:e.clientY};if(!drag.raf)drag.raf=requestAnimationFrame(()=>{drag.raf=null;if(this.panelDrag!==drag)return;this.placeProperties(drag.next.x-drag.x,drag.next.y-drag.y)});e.preventDefault()}
 endPropertiesDrag(){const drag=this.panelDrag;if(!drag)return;cancelAnimationFrame(drag.raf);if(drag.next){this.placeProperties(drag.next.x-drag.x,drag.next.y-drag.y)}this.panelDrag=null;this.q('.rv-properties').classList.remove('dragging');this.savePropertiesPosition()}
 setTool(tool){
- if(!G.names[tool]||!this.finishInlineText(true,{focus:false}))return;if(tool==='text')this.setNotesVisible(false);this.liveEdit=null;this.hideColorPalette();this.tool=tool;this.pending=[];this.pendingPane=null;this.brushDraft=null;this.textDraft=null;this.markerDraft=null;this.snapTarget=null;this.previewPoint=null;this.quickTarget=null;this.lastDrawingTap=null;if(tool!=='select'){this.selected=-1;this.propertiesVisible=false}
+ if(!G.names[tool]||!this.finishInlineText(true,{focus:false}))return;if(tool==='text')this.setNotesVisible(false);this.liveEdit=null;this.hideColorPalette();this.drag=null;this.tool=tool;this.pending=[];this.pendingPane=null;this.brushDraft=null;this.textDraft=null;this.markerDraft=null;this.snapTarget=null;this.previewPoint=null;this.quickTarget=null;this.lastDrawingTap=null;if(tool!=='select'){this.selected=-1;this.propertiesVisible=false}
  if(DRAW_TOOLS.includes(tool)){const style=this.styleForTool(tool);for(const key of COMMON_STYLE_KEYS)this[key]=style[key]}
  for(const [key,items] of Object.entries(this.groups))if(items.includes(tool)){this.groupTools[key]=tool;const button=this.q('[data-group-tool='+key+']');button.dataset.tool=tool;button.innerHTML=icon(tool);button.title=G.names[tool]+' · 바로 그리기';button.setAttribute('aria-label',G.names[tool]);try{localStorage.setItem('coinReviewGroupTools',JSON.stringify(this.groupTools))}catch(error){}}
  if(tool==='image')this.chooseDrawingImage();if(this.mobileLayout&&this.settingsOpen)this.setMobileSettings(false);this.hideMenu();this.el.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));this.canvas.style.cursor=tool==='brush'?'crosshair':tool==='eraser'?'cell':'crosshair';this.refreshOptions();this.request();
@@ -472,7 +472,7 @@ refreshOptions({preserveProperties=false}={}){
  for(const [act,on] of [['magnet',this.magnet!=='off'],['keep',this.keepDrawing],['hide',this.hideDrawings],['lock-all',this.lockAll]]){const button=this.q('[data-act='+act+']');button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on))}
  this.q('[data-magnet-mode]').textContent={off:'끔',weak:'약',strong:'강'}[this.magnet];
  this.el.querySelectorAll('[data-frame]').forEach(button=>button.classList.toggle('active',button.dataset.frame===this.tf));
- const count=G.required(this.tool);if(['path','polyline'].includes(this.tool)){this.q('[data-hint]').textContent='클릭으로 점 추가 · Enter로 완료 · Esc 취소';return}this.q('[data-hint]').textContent=this.tool==='select'?'클릭 빠른 편집 · 더블클릭 상세 설정':this.tool==='paintRect'?'사각형 표시 · 한 모서리에서 반대 모서리까지 드래그':['brush','text'].includes(this.tool)?(this.tool==='text'?'텍스트 상자 · ':'')+'누른 채 드래그 · Esc 취소':this.tool==='eraser'?'지울 작도를 클릭 · 잠긴 작도는 보호됩니다':G.names[this.tool]+' · '+(this.pending.length+1)+' / '+count+'번째 점'+(['longPosition','shortPosition'].includes(this.tool)?' · 진입 → 손절 → 목표':['barsPattern','ghostFeed'].includes(this.tool)?' · 구간 시작 → 구간 끝 → 복사 위치':this.tool==='table'?' · 내용 수정: 열은 |, 행은 줄바꿈':this.tool==='post'?' · URL과 설명을 적는 로컬 메모':this.tool==='regression'?' · 선택 구간 종가 선형회귀 ±2σ':this.tool.startsWith('gann')?' · 두 기준점의 시간·가격 비율 기준':' · Ctrl/⌘ 자석 임시 전환');
+ const count=G.required(this.tool);if(['path','polyline'].includes(this.tool)){this.q('[data-hint]').textContent='클릭으로 점 추가 · Enter로 완료 · Esc 취소';return}this.q('[data-hint]').textContent=this.tool==='select'?'클릭 빠른 편집 · 더블클릭 상세 설정':['circle','paintRect'].includes(this.tool)?G.names[this.tool]+' · 한 모서리에서 반대 모서리까지 드래그 · 자석 무관':['brush','text'].includes(this.tool)?(this.tool==='text'?'텍스트 상자 · ':'')+'누른 채 드래그 · Esc 취소':this.tool==='eraser'?'지울 작도를 클릭 · 잠긴 작도는 보호됩니다':G.names[this.tool]+' · '+(this.pending.length+1)+' / '+count+'번째 점'+(['longPosition','shortPosition'].includes(this.tool)?' · 진입 → 손절 → 목표':['barsPattern','ghostFeed'].includes(this.tool)?' · 구간 시작 → 구간 끝 → 복사 위치':this.tool==='table'?' · 내용 수정: 열은 |, 행은 줄바꿈':this.tool==='post'?' · URL과 설명을 적는 로컬 메모':this.tool==='regression'?' · 선택 구간 종가 선형회귀 ±2σ':this.tool.startsWith('gann')?' · 두 기준점의 시간·가격 비율 기준':' · Ctrl/⌘ 자석 임시 전환');
 }
 quickAction(action){
  const d=this.drawings[this.selected];
@@ -572,7 +572,7 @@ refreshProperties(){
  this.q('[data-prop-marker-row]').hidden=kind!=='shortLine';field('markerSize').value=String(d.markerSize||18);
  this.q('[data-prop-circle-row]').hidden=!['circle','paintRect'].includes(kind);
  for(const key of ['markerWidth','markerHeight']){
-  field(key).max=kind==='paintRect'?4096:160;
+  field(key).max=4096;
   field(key).value=String(d[key]||d.markerSize||(kind==='paintRect'?(key==='markerWidth'?72:40):28));
  }
  field('scope').value=d.scope==='frames'?'frames':G.shared(d)?'all':'timeframe';
@@ -616,7 +616,7 @@ applyProperties({live=false,source='properties'}={}){
  if(kind==='text'&&G.point(d.b))next.boxBorder=field('boxBorder').checked;
  if(hasPriceLabel(kind))next.showPriceLabel=field('showPriceLabel').checked;
  if(['circle','paintRect'].includes(kind)){
-  const max=kind==='circle'?160:4096;
+  const max=4096;
   for(const key of ['markerWidth','markerHeight']){
    next[key]=Number(field(key).value);if(!finite(next[key])||next[key]<6||next[key]>max)return fail('너비와 높이는 각각 6~'+max+'px로 입력하세요.');
   }
@@ -662,15 +662,18 @@ snapped(raw,e={},pane='price'){
  const result=G.snap(raw,pane==='rsi'?this.rsiBars:this.bars,this.transform(pane),mode);this.snapTarget=result.snapped?{...result,pane}:null;return result.point;
 }
 chartPoint(p,e={},pane=this.paneAt(p)||'price'){const raw=this.point(p,pane);if(pane==='rsi')raw.p=clamp(raw.p,0,100);return this.snapped(raw,e,pane)}
-sizePaintRectangle(end){
- const {p:start,pane}=this.drag, bounds=this.transform(pane).bounds;
+sizePaintMarker(end){
+ const {p:start,pane,tool}=this.drag,bounds=this.transform(pane).bounds;
  const dx=clamp(end.x,bounds.left,bounds.right)-start.x,dy=clamp(end.y,bounds.top,bounds.bottom)-start.y;
- if(Math.hypot(dx,dy)<3&&!this.drag.moved)return;
- this.drag.moved=true;
- const width=clamp(Math.abs(dx),6,4096),height=clamp(Math.abs(dy),6,4096);
+ const width=Math.min(Math.abs(dx),4096),height=Math.min(Math.abs(dy),4096);
+ this.snapTarget=null;
+ // A click or tiny movement is not a drawing. Show only the actual drag box.
+ if(width<6||height<6){this.markerDraft=null;return}
  const a=this.point({x:start.x+(dx<0?-width:width)/2,y:start.y+(dy<0?-height:height)/2},pane);
  if(pane==='rsi')a.p=clamp(a.p,0,100);
+ if(!this.markerDraft)this.markerDraft=this.newDrawing(tool,[a],tool,pane);
  Object.assign(this.markerDraft,{a,b:{...a},markerWidth:width,markerHeight:height});
+ if(tool==='circle')this.markerDraft.markerSize=Math.max(width,height);
 }
 textBoxPoints(start,end,pane='price'){
  const bounds={...this.transform(pane).bounds,...(pane==='rsi'?{top:this.rsiY(100),bottom:this.rsiY(0)}:{})};
@@ -688,7 +691,7 @@ preview(){
  if(this.textDraft)return this.textDraft;
  if(this.markerDraft)return this.markerDraft;
  if(this.brushDraft?.length>1)return this.newDrawing(this.tool,this.brushDraft);
- if(!this.previewPoint||['select','eraser','brush','text','paintRect'].includes(this.tool))return null;
+ if(!this.previewPoint||['select','eraser','brush','text','circle','paintRect'].includes(this.tool))return null;
  const points=[...this.pending,this.previewPoint];if(points.length<Math.min(2,G.required(this.tool)))return null;
  return this.newDrawing(G.required(this.tool)===3&&points.length<3?'line':this.tool,points,this.tool);
 }
@@ -935,12 +938,10 @@ async down(e){
  if(this.tool==='image'&&!this.pendingImage){this.status('이미지 파일을 먼저 선택하세요',true);return}
  if(this.tool==='eraser'){const index=this.hit(p);if(index>=0&&!this.isLocked(this.drawings[index])){this.checkpoint();this.drawings.splice(index,1);this.selected=-1;this.changed();this.refreshOptions()}return}
  if(['brush','highlighter'].includes(this.tool)){const start=this.point(p,pane);if(pane==='rsi')start.p=clamp(start.p,0,100);this.brushDraft=[start];this.drag={kind:'brush',p,pane};this.request();return}
- if(this.tool==='paintRect'){
-  const a=this.point(p,pane);if(pane==='rsi')a.p=clamp(a.p,0,100);
-  this.markerDraft=this.newDrawing('paintRect',[a],'paintRect',pane);this.snapTarget=null;
-  this.drag={kind:'paint-rect',p,pane,moved:false};this.request();return;
+ if(['circle','paintRect'].includes(this.tool)){
+  this.markerDraft=null;this.previewPoint=null;this.snapTarget=null;
+  this.drag={kind:'paint-marker',tool:this.tool,p,pane};this.request();return;
  }
- if(this.tool==='circle'){const center=this.chartPoint(p,e,pane);this.markerDraft=this.newDrawing('circle',[center],'circle',pane);this.drag={kind:'circle-create',p,pane};this.request();return}
  if(this.tool==='text'){this.textDraft=this.newDrawing('text',this.textBoxPoints(p,p,pane),'text',pane);this.drag={kind:'text-box',p,pane};this.request();return}
  if(this.tool!=='select'){
   const pt=this.chartPoint(p,e,pane),tool=this.tool;this.previewPoint=pt;this.pendingPane=pane;
@@ -959,8 +960,7 @@ async down(e){
 move(e){
  const p=this.pos(e);this.mouse=p;const d=this.drag;
  if(d){
-  if(d.kind==='paint-rect'){this.sizePaintRectangle(p);this.request();return}
-  if(d.kind==='circle-create'){const center=this.markerDraft.a,t=this.transform(d.pane);if(Math.hypot(p.x-d.p.x,p.y-d.p.y)>=3){const size=Math.round(clamp(2*Math.hypot(p.x-t.x(center.t),p.y-t.y(center.p)),6,160));Object.assign(this.markerDraft,{markerSize:size,markerWidth:size,markerHeight:size})}this.request();return}
+  if(d.kind==='paint-marker'){this.sizePaintMarker(p);this.request();return}
   if(d.kind==='text-box'){this.textDraft=this.newDrawing('text',this.textBoxPoints(d.p,p,d.pane),'text',d.pane);this.request();return}
   if(d.kind==='brush'){const pt=this.point(p,d.pane),last=this.brushDraft.at(-1),transform=this.transform(d.pane);if(d.pane==='rsi')pt.p=clamp(pt.p,0,100);if(Math.hypot(transform.x(pt.t)-transform.x(last.t),transform.y(pt.p)-transform.y(last.p))>=2){if(this.brushDraft.length>=2000)this.brushDraft=this.brushDraft.filter((_,i)=>i%2===0);this.brushDraft.push(pt)}this.request();return}
   if(d.kind==='price'){const f=Math.exp(clamp((p.y-d.p.y)*.009,-12,12)),center=(d.hi+d.lo)/2,half=(d.hi-d.lo)/2*f;this.view.auto=false;this.view.lo=center-half;this.view.hi=center+half}
@@ -972,28 +972,28 @@ move(e){
    const obj=this.drawings[this.selected];if(!obj)return;
    if(d.resize&&G.kind(obj)==='text'){this.setTextRect(obj,G.resizeBox(d.box,d.handle,p,this.textBounds(d.pane),60,this.minimumTextHeight(obj)))}
    else if(d.resize&&['circle','paintRect'].includes(G.kind(obj))){
-    const box=d.box,right=box.left+box.width,bottom=box.top+box.height,limit=G.kind(obj)==='circle'?160:4096,bounds={left:right-limit,right:box.left+limit,top:bottom-limit,bottom:box.top+limit},next=G.resizeBox(box,d.handle,p,bounds,6,6);
-    obj.markerWidth=Math.round(next.width*100)/100;obj.markerHeight=Math.round(next.height*100)/100;if(G.kind(obj)==='circle')obj.markerSize=Math.max(obj.markerWidth,obj.markerHeight);if(d.handle.includes('w'))next.left=right-obj.markerWidth;if(d.handle.includes('n'))next.top=bottom-obj.markerHeight;obj.a=this.point({x:next.left+obj.markerWidth/2,y:next.top+obj.markerHeight/2},d.pane);if(d.pane==='rsi')obj.a.p=clamp(obj.a.p,0,100);obj.b={...obj.a};
+    const box=d.box,right=box.left+box.width,bottom=box.top+box.height,limit=4096,bounds={left:right-limit,right:box.left+limit,top:bottom-limit,bottom:box.top+limit},next=G.resizeBox(box,d.handle,p,bounds,6,6);
+    obj.markerWidth=/[ew]/.test(d.handle)?Math.round(next.width*100)/100:box.width;obj.markerHeight=/[ns]/.test(d.handle)?Math.round(next.height*100)/100:box.height;if(G.kind(obj)==='circle')obj.markerSize=Math.max(obj.markerWidth,obj.markerHeight);if(d.handle.includes('w'))next.left=right-obj.markerWidth;if(d.handle.includes('n'))next.top=bottom-obj.markerHeight;obj.a=this.point({x:next.left+obj.markerWidth/2,y:next.top+obj.markerHeight/2},d.pane);if(d.pane==='rsi')obj.a.p=clamp(obj.a.p,0,100);obj.b={...obj.a};
    }
-   else if(d.handle){const next=G.kind(obj)==='text'?this.point(p,d.pane):this.chartPoint(p,e,d.pane);if(d.pane==='rsi')next.p=clamp(next.p,0,100);if(G.kind(obj)!=='channel'||!['a','b'].includes(d.handle)||next.t!==obj[d.handle==='a'?'b':'a'].t){if(d.handle.startsWith('point')){obj.points[Number(d.handle.slice(5))]=next;obj.a={...obj.points[0]};obj.b={...obj.points.at(-1)}}else obj[d.handle]=next}}
-   else {const pt=this.point(p,d.pane),raw={t:d.original.a.t+pt.t-d.point.t,p:d.original.a.p+pt.p-d.point.p},anchor=['text','paintRect'].includes(G.kind(obj))?raw:this.snapped(raw,e,d.pane),dt=anchor.t-d.original.a.t;let dp=anchor.p-d.original.a.p;
+   else if(d.handle){const next=['text','circle','paintRect'].includes(G.kind(obj))?this.point(p,d.pane):this.chartPoint(p,e,d.pane);if(d.pane==='rsi')next.p=clamp(next.p,0,100);if(G.kind(obj)!=='channel'||!['a','b'].includes(d.handle)||next.t!==obj[d.handle==='a'?'b':'a'].t){if(d.handle.startsWith('point')){obj.points[Number(d.handle.slice(5))]=next;obj.a={...obj.points[0]};obj.b={...obj.points.at(-1)}}else obj[d.handle]=next}}
+   else {const pt=this.point(p,d.pane),raw={t:d.original.a.t+pt.t-d.point.t,p:d.original.a.p+pt.p-d.point.p},anchor=['text','circle','paintRect'].includes(G.kind(obj))?raw:this.snapped(raw,e,d.pane),dt=anchor.t-d.original.a.t;let dp=anchor.p-d.original.a.p;
     if(d.pane==='rsi'){const points=Array.isArray(d.original.points)?d.original.points:(G.anchors||['a','b','c']).flatMap(name=>G.point(d.original[name])?[d.original[name]]:[]);dp=clamp(dp,-Math.min(...points.map(p=>p.p)),100-Math.max(...points.map(p=>p.p)))}
     for(const name of (G.anchors||['a','b','c']))if(d.original[name])obj[name]={t:d.original[name].t+dt,p:d.original[name].p+dp};
     if(Array.isArray(d.original.points))obj.points=d.original.points.map(point=>({t:point.t+dt,p:point.p+dp}));
    }
   }
   this.changed();
- }else if(!['select','eraser','brush','text','paintRect'].includes(this.tool)&&p.x>=10&&p.x<=this.PW+10&&this.paneAt(p)&&(!this.pending.length||this.pendingPane===this.paneAt(p))){this.pointerPane=this.paneAt(p);this.previewPoint=this.chartPoint(p,e,this.pointerPane)}else {this.snapTarget=null;this.previewPoint=null}
+ }else if(!['select','eraser','brush','text','circle','paintRect'].includes(this.tool)&&p.x>=10&&p.x<=this.PW+10&&this.paneAt(p)&&(!this.pending.length||this.pendingPane===this.paneAt(p))){this.pointerPane=this.paneAt(p);this.previewPoint=this.chartPoint(p,e,this.pointerPane)}else {this.snapTarget=null;this.previewPoint=null}
  this.request();
 }
 async up(e){
- if(!this.drag)return;const drag=this.drag,kind=drag.kind;if(kind==='paint-rect')this.sizePaintRectangle(this.pos(e));this.drag=null;
+ if(!this.drag)return;const drag=this.drag,kind=drag.kind;if(kind==='paint-marker')this.sizePaintMarker(this.pos(e));this.drag=null;
  if(kind==='text-box'){
   const draft=this.newDrawing('text',this.textBoxPoints(drag.p,this.pos(e),drag.pane),'text',drag.pane);this.textDraft=null;this.request();
   if(e?.pointerId!=null&&this.canvas.hasPointerCapture?.(e.pointerId))this.canvas.releasePointerCapture(e.pointerId);
   this.beginInlineText(draft,-1,{autoSize:Math.hypot(this.pos(e).x-drag.p.x,this.pos(e).y-drag.p.y)<6});return;
  }
- if(kind==='circle-create'||kind==='paint-rect'){const marker=this.markerDraft;this.markerDraft=null;if(marker)this.commit(marker)}
+ if(kind==='paint-marker'){const marker=this.markerDraft;this.markerDraft=null;if(marker)this.commit(marker)}
  else if(kind==='brush'){if(this.brushDraft?.length>1)this.commit(this.newDrawing(this.tool,this.brushDraft,this.tool,drag.pane));else this.brushDraft=null}
  else if(kind==='drawing'&&drag.resize&&drag.checkpointed&&['circle','paintRect'].includes(G.kind(this.drawings[this.selected])))this.rememberToolStyle(this.drawings[this.selected]);
  this.maybePage();this.request();

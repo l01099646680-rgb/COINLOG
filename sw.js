@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "pwa-shell:" + scope + ":";
-const cacheName = cachePrefix + "2026-12-03-drawing-editor-v1";
+const cacheName = cachePrefix + "2026-12-04-paint-markers-v1";
 const entry = new URL("./coinlog.html", scope).href;
 const shell = new Set([entry, ...[
   "pwa-install.js",
@@ -59,3 +59,4 @@ self.addEventListener("fetch", event => {
     return response;
   })());
 });
+

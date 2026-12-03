@@ -88,7 +88,7 @@ function geometry(d,transform){
  }else if(tool==='shortLine'){
   const half=clamp(d.markerSize||18,6,160)/2;segment({x:a.x-half,y:a.y},{x:a.x+half,y:a.y});
  }else if(tool==='circle'){
-  const rx=clamp(d.markerWidth||d.markerSize||28,6,160)/2,ry=clamp(d.markerHeight||d.markerSize||28,6,160)/2,points=Array.from({length:48},(_,i)=>({x:a.x+rx*Math.cos(i*Math.PI/24),y:a.y+ry*Math.sin(i*Math.PI/24)}));
+  const rx=clamp(d.markerWidth||d.markerSize||28,6,4096)/2,ry=clamp(d.markerHeight||d.markerSize||28,6,4096)/2,count=Math.max(48,Math.min(256,Math.ceil(Math.max(rx,ry)/3))),points=Array.from({length:count},(_,i)=>({x:a.x+rx*Math.cos(i*Math.PI*2/count),y:a.y+ry*Math.sin(i*Math.PI*2/count)}));
   result.circleBox={left:a.x-rx,top:a.y-ry,width:rx*2,height:ry*2};result.handles.push(...boxHandles(result.circleBox));
   result.polygons.push(points);points.forEach((p,i)=>segment(p,points[(i+1)%points.length]));
  }else if(tool==='paintRect'){
@@ -152,7 +152,7 @@ function hit(d,p,transform,tolerance=9){
   const {left,top,width,height}=shape.markerBox;
   if(p.x>=left&&p.x<=left+width&&p.y>=top&&p.y<=top+height)return true;
  }
- if(kind(d)==='circle'){const rx=clamp(d.markerWidth||d.markerSize||28,6,160)/2+tolerance,ry=clamp(d.markerHeight||d.markerSize||28,6,160)/2+tolerance;if(((p.x-transform.x(d.a.t))/rx)**2+((p.y-transform.y(d.a.p))/ry)**2<=1)return true;}
+ if(kind(d)==='circle'){const rx=clamp(d.markerWidth||d.markerSize||28,6,4096)/2+tolerance,ry=clamp(d.markerHeight||d.markerSize||28,6,4096)/2+tolerance;if(((p.x-transform.x(d.a.t))/rx)**2+((p.y-transform.y(d.a.p))/ry)**2<=1)return true;}
  if(kind(d)==='text'){if(shape.textBox){const b=shape.textBox;return p.x>=b.left&&p.x<=b.left+b.width&&p.y>=b.top&&p.y<=b.top+b.height}const a=shape.labels[0],size=d.fontSize||14,lines=String(d.text||'').split(/\r?\n/),width=Math.max(24,...lines.map(text=>Array.from(text).length*size));return !!a&&p.x>=a.x-5&&p.x<=a.x+width&&p.y>=a.y-size-4&&p.y<=a.y+(lines.length-1)*size*1.35+6}
  if(['rect','ellipse','measure'].includes(kind(d))&&point(d.b)){
   const ax=transform.x(d.a.t),ay=transform.y(d.a.p),bx=transform.x(d.b.t),by=transform.y(d.b.p);
