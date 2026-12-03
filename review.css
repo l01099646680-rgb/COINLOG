@@ -198,3 +198,35 @@
 .rv-stop-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rv-stop-dialog button{font-size:14px;min-height:40px}.rv-stop-dialog [data-stop-error]{min-height:23px;color:#ff9aab;margin:12px 0 0}.rv-stop-help{color:#a4b5ca;margin:8px 0 18px}.rv-stop-dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:0;border:0}.rv-stop-dialog .rv-stop-confirm{background:#48bd9e;color:#061c14;border-color:#48bd9e;padding:9px 24px}
 .rv-stop-pick-notice{position:absolute;z-index:45;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:10px 14px;background:#492d36;border:1px solid #de8b9b;border-radius:8px;font-size:14px}.rv-stop-pick-notice[hidden]{display:none}
 #review-studio .rv-status [data-act=repair-gaps]{font-size:12px;white-space:nowrap}
+
+#review-studio .rv-quick {
+ position:absolute;top:36px;left:10px;z-index:5;display:flex;align-items:center;gap:2px;
+ max-width:calc(100% - 20px);padding:3px 5px;border:1px solid #42444a;border-radius:9px;
+ background:#202126;color:#f0f0f2;box-shadow:0 4px 14px #0006;
+}
+#review-studio .rv-quick button,#review-studio .rv-quick select {
+ display:grid;place-items:center;position:relative;height:30px;min-width:29px;margin:0;padding:4px;
+ border:0;border-radius:4px;background:transparent;color:inherit;font:600 12px system-ui;cursor:pointer;
+}
+#review-studio .rv-quick select {display:block;width:auto;max-width:61px;padding-inline:4px;color-scheme:dark}
+#review-studio .rv-quick button:hover,#review-studio .rv-quick select:hover {background:#35363d}
+#review-studio .rv-quick button:focus-visible,#review-studio .rv-quick select:focus-visible {outline:2px solid #78aefc;outline-offset:-2px}
+#review-studio .rv-quick button:disabled,#review-studio .rv-quick select:disabled {opacity:.4;cursor:default}
+#review-studio .rv-quick svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#review-studio .rv-quick-color {padding-bottom:7px}
+.rv-quick-color i {position:absolute;bottom:2px;left:6px;right:6px;height:3px;border-radius:2px}
+.rv-quick-separator {width:1px;height:18px;background:#45464d}
+#review-studio .rv-object-dialog.rv-confirm-settings {
+ width:440px;height:fit-content;max-height:min(640px,calc(100dvh - 24px));background:#202024;border-color:#434349;
+}
+#review-studio .rv-confirm-settings>form {height:auto;max-height:inherit}
+#review-studio .rv-confirm-settings .rv-fib-scroll {flex:0 1 auto;min-height:0;max-height:48dvh;overflow:auto;padding:10px 18px 14px}
+#review-studio .rv-confirm-settings [data-prop-drag],#review-studio .rv-confirm-settings footer {background:#202024}
+#review-studio .rv-confirm-settings .rv-prop-message:empty {display:none}
+#review-studio .rv-confirm-settings footer {gap:8px;border-top:1px solid #39393e}
+#review-studio .rv-confirm-settings footer select {width:auto;margin-right:auto}
+#review-studio .rv-confirm-settings footer button {padding-inline:14px}
+#review-studio .rv-confirm-settings [data-prop-confirm] {background:#ededf0;color:#202126;border:1px solid #ededf0}
+#review-studio .rv-frame-choices {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px 8px}
+#review-studio .rv-frame-choices label {display:flex;flex-direction:row;align-items:center;margin:4px 0}
+#review-studio .rv-quick[hidden],#review-studio .rv-quick [hidden],#review-studio .rv-object-dialog [hidden] {display:none}

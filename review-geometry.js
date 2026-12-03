@@ -1,7 +1,7 @@
 /* Pure drawing geometry. Advanced tools retain a legacy base type for older clients. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CoinlogReviewGeometry=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const names={select:'선택',line:'추세선',ray:'반직선',extended:'연장선',horizontal:'수평선',horizontalRay:'수평 반직선',shortLine:'짧은 가로선',circle:'원 표시',vertical:'수직선',cross:'십자선',channel:'평행 채널',fib:'피보나치 되돌림',fibExtension:'피보나치 확장',rect:'사각형',ellipse:'타원',arrow:'화살표',text:'텍스트',brush:'브러시',measure:'가격·기간 측정',eraser:'지우개'};
+const names={select:'선택',line:'추세선',ray:'반직선',extended:'연장선',horizontal:'수평선',horizontalRay:'수평 반직선',shortLine:'짧은 가로선',circle:'원 표시',paintRect:'사각형 표시',vertical:'수직선',cross:'십자선',channel:'평행 채널',fib:'피보나치 되돌림',fibExtension:'피보나치 확장',rect:'사각형',ellipse:'타원',arrow:'화살표',text:'텍스트',brush:'브러시',measure:'가격·기간 측정',eraser:'지우개'};
 const fibDefault=[0,.236,.382,.5,.618,.786,1,1.272,1.618],extensionDefault=[0,.618,1,1.272,1.618,2,2.618];
 const finite=Number.isFinite,point=p=>p&&finite(p.t)&&finite(p.p),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const legacyFibFrames=['1m','5m','15m','30m','1H','4H','1D'];
@@ -9,9 +9,9 @@ function allFibFrames(settings){return settings?.timeframesAll===true||(settings
 function kind(d){return names[d.tool]?d.tool:d.type}
 function pane(d){return d?.pane==='rsi'?'rsi':'price'}
 function shared(d){return d.scope==='all'||(d.scope!=='timeframe'&&!['arrow','text'].includes(kind(d)))}
-function onMarket(d,tf,src){return d.src===src&&(shared(d)||d.tf===tf)&&(!['fib','fibExtension'].includes(kind(d))||!Array.isArray(d.fibSettings?.timeframes)||allFibFrames(d.fibSettings)||d.fibSettings.timeframes.includes(tf))}
-function baseType(tool){return ['horizontal','horizontalRay','shortLine'].includes(tool)?'horizontal':['rect','ellipse','circle'].includes(tool)?'rect':['arrow','text'].includes(tool)?tool:'line'}
-function required(tool){return ['horizontal','horizontalRay','shortLine','circle','vertical','cross'].includes(tool)?1:['channel','fibExtension'].includes(tool)?3:2}
+function onMarket(d,tf,src){return d.src===src&&(d.scope==='frames'?Array.isArray(d.timeframes)&&d.timeframes.includes(tf):shared(d)||d.tf===tf)&&(!['fib','fibExtension'].includes(kind(d))||!Array.isArray(d.fibSettings?.timeframes)||allFibFrames(d.fibSettings)||d.fibSettings.timeframes.includes(tf))}
+function baseType(tool){return ['horizontal','horizontalRay','shortLine'].includes(tool)?'horizontal':['rect','ellipse','circle','paintRect'].includes(tool)?'rect':['arrow','text'].includes(tool)?tool:'line'}
+function required(tool){return ['horizontal','horizontalRay','shortLine','circle','paintRect','vertical','cross'].includes(tool)?1:['channel','fibExtension'].includes(tool)?3:2}
 function make(tool,points,style={}){
  const d={type:baseType(tool),tool,a:{...points[0]},...style};
  if(d.type!=='horizontal'&&tool!=='text')d.b={...(points[1]||points[0])};
@@ -91,6 +91,14 @@ function geometry(d,transform){
   const rx=clamp(d.markerWidth||d.markerSize||28,6,160)/2,ry=clamp(d.markerHeight||d.markerSize||28,6,160)/2,points=Array.from({length:48},(_,i)=>({x:a.x+rx*Math.cos(i*Math.PI/24),y:a.y+ry*Math.sin(i*Math.PI/24)}));
   result.circleBox={left:a.x-rx,top:a.y-ry,width:rx*2,height:ry*2};result.handles.push(...boxHandles(result.circleBox));
   result.polygons.push(points);points.forEach((p,i)=>segment(p,points[(i+1)%points.length]));
+ }else if(tool==='paintRect'){
+  const width=clamp(d.markerWidth||72,6,4096),height=clamp(d.markerHeight||40,6,4096);
+  const left=a.x-width/2,top=a.y-height/2,right=left+width,bottom=top+height;
+  result.markerBox={left,top,width,height};
+  result.handles=boxHandles(result.markerBox);
+  const corners=[{x:left,y:top},{x:right,y:top},{x:right,y:bottom},{x:left,y:bottom}];
+  result.polygons.push(corners);
+  corners.forEach((corner,i)=>segment(corner,corners[(i+1)%corners.length]));
  }else if(tool==='horizontal'||tool==='horizontalRay')segment(a,{x:a.x+1,y:a.y},extend);
  else if(tool==='vertical')segment(a,{x:a.x,y:a.y+1},{left:true,right:true});
  else if(tool==='cross'){segment(a,{x:a.x+1,y:a.y},{left:true,right:true});segment(a,{x:a.x,y:a.y+1},{left:true,right:true})}
@@ -140,6 +148,10 @@ function geometry(d,transform){
 }
 function hit(d,p,transform,tolerance=9){
  const shape=geometry(d,transform);if(shape.handles.some(h=>Math.hypot(p.x-h.x,p.y-h.y)<=tolerance+2))return true;
+ if(shape.markerBox){
+  const {left,top,width,height}=shape.markerBox;
+  if(p.x>=left&&p.x<=left+width&&p.y>=top&&p.y<=top+height)return true;
+ }
  if(kind(d)==='circle'){const rx=clamp(d.markerWidth||d.markerSize||28,6,160)/2+tolerance,ry=clamp(d.markerHeight||d.markerSize||28,6,160)/2+tolerance;if(((p.x-transform.x(d.a.t))/rx)**2+((p.y-transform.y(d.a.p))/ry)**2<=1)return true;}
  if(kind(d)==='text'){if(shape.textBox){const b=shape.textBox;return p.x>=b.left&&p.x<=b.left+b.width&&p.y>=b.top&&p.y<=b.top+b.height}const a=shape.labels[0],size=d.fontSize||14,lines=String(d.text||'').split(/\r?\n/),width=Math.max(24,...lines.map(text=>Array.from(text).length*size));return !!a&&p.x>=a.x-5&&p.x<=a.x+width&&p.y>=a.y-size-4&&p.y<=a.y+(lines.length-1)*size*1.35+6}
  if(['rect','ellipse','measure'].includes(kind(d))&&point(d.b)){
