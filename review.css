@@ -230,3 +230,5 @@
 #review-studio .rv-frame-choices {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px 8px}
 #review-studio .rv-frame-choices label {display:flex;flex-direction:row;align-items:center;margin:4px 0}
 #review-studio .rv-quick[hidden],#review-studio .rv-quick [hidden],#review-studio .rv-object-dialog [hidden] {display:none}
+
+.rv-trade-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:7px 12px;border-bottom:1px solid #31473f;background:#152722;color:#9edac6}.rv-trade-group label{display:flex;align-items:center;gap:7px}.rv-trade-group select{max-width:min(360px,70vw)}.rv-trade-group small{color:#91b8aa}#review-studio.rv-chart-focus .rv-trade-group{display:none}@media(max-width:900px){.rv-trade-group{font-size:11px;padding:5px 8px;gap:3px 8px}.rv-trade-group [data-member-info]{display:none}.rv-trade-group small{font-size:9px}.rv-trade-group select{font-size:11px!important;padding:4px!important}}

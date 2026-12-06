@@ -366,6 +366,9 @@
 #desktop-update-panel{padding:18px;margin-bottom:20px}#desktop-update-panel progress[hidden]{display:none}#desktop-update-panel progress{display:block;width:100%;height:8px;margin:10px 0;accent-color:#59c9ad}#desktop-update-notice{position:fixed;right:20px;bottom:20px;z-index:20000;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 40px);padding:12px 16px;border:1px solid #547867;border-radius:8px;background:#192a25;color:#e6f2ec;box-shadow:0 4px 22px #0007;font-size:14px}#desktop-update-notice[hidden]{display:none}#desktop-update-badge{max-width:220px;overflow:hidden;text-overflow:ellipsis;color:#8ddac2}
 #okx-pending-dialog{width:min(900px,95vw);max-height:90vh;overflow:auto;border:1px solid #536078;border-radius:12px;background:#171e2b;color:#e8eef7;padding:22px}#okx-pending-dialog::backdrop{background:#0009}#okx-pending-dialog header,#okx-pending-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#okx-pending-dialog h2{font-size:19px}#okx-pending-dialog button,#okx-pending-dialog select{padding:9px 12px;border:1px solid #526078;border-radius:6px;background:#243247;color:#fff;max-width:100%;cursor:pointer}#okx-pending-dialog button:disabled{opacity:.4;cursor:default}#okx-pending-dialog table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}#okx-pending-dialog td,#okx-pending-dialog th{padding:9px 7px;border-bottom:1px solid #344154;text-align:left;overflow-wrap:anywhere}#okx-pending-dialog .pending-different{background:#5c452533}#okx-pending-dialog p{line-height:1.65;margin:14px 0}#okx-pending-dialog [data-pending-body]{margin-top:16px}#okx-pending-dialog [data-pending-message]{color:#6fe1bf}
 .mobile-recovery{max-width:1100px;margin:18px auto;padding:18px 20px;background:#172830;border:1px solid #32626b;border-radius:12px;box-sizing:border-box;color:#e9f4f5}.mobile-recovery[hidden]{display:none}.mobile-recovery strong{font-size:16px}.mobile-recovery p{margin:10px 0;font-size:15px;line-height:1.6}.mobile-recovery>div{display:flex;gap:8px;flex-wrap:wrap}.mobile-recovery button{font-size:14px;min-height:42px}@media(max-width:700px){.mobile-recovery{margin:12px}}
+
+.trade-organization{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}.trade-organization label{display:flex;align-items:center;gap:8px;color:#b2bfd0}.trade-organization select{padding:10px;background:#202733;color:#e5ebf4;border:1px solid #3d4959;border-radius:8px}.trade-range{border:1px solid #375951;border-radius:12px;background:#14221f;margin-bottom:16px;overflow:hidden}.trade-range summary{cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:18px;list-style:revert}.trade-range summary::before{content:'▸';color:#7bddba}.trade-range[open] summary::before{content:'▾'}.trade-range summary small{flex-basis:100%;color:#a0b4ac}.group-tag{background:#24483c;color:#8fe1c1;font-size:11px;padding:3px 7px;border-radius:5px}.group-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 18px 12px}.group-actions span{font-size:12px;color:#b5c7bf}.trade-range>.group-help{padding:0 18px}.trade-range [data-group-children]{padding:0 12px}.trade-range .trade{background:#191e28}.trade-group-dialog{color:#e4eaf2;background:#171d28;border:1px solid #3b4d62;border-radius:15px;padding:22px;width:min(680px,calc(100vw - 24px));max-height:88dvh;overflow:auto}.trade-group-dialog::backdrop{background:#000b}.trade-group-dialog header,.trade-group-dialog footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.trade-group-dialog header{justify-content:space-between}.trade-group-dialog h2{font-size:20px;margin:0}.trade-group-dialog button{cursor:pointer;border:1px solid #43536a;background:#263345;color:#e4eaf2;padding:10px 14px;border-radius:7px}.trade-group-dialog .btn-primary{background:#d8a33e;color:#171d28}.trade-group-dialog input:not([type=checkbox]),.trade-group-dialog select{padding:10px;background:#101722;color:#e4eaf2;border:1px solid #455971;border-radius:7px;max-width:100%}.group-name{display:block;margin-top:18px}.group-name input{display:block;width:100%;margin-top:8px}.group-help{color:#a9b6c8;font-size:12px;line-height:1.8;margin:12px 0}.group-gap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.group-candidates{display:grid;gap:9px;margin-top:14px;max-height:48dvh;overflow:auto}.trade-group-dialog .group-candidate{display:flex;align-items:flex-start;gap:8px;flex-direction:column;text-align:left;background:#1c2b2c;border-color:#376454}.group-candidate small{color:#a9bbb8}.group-candidate>span{color:#80d9ba}.group-selection{max-height:45dvh;overflow:auto;margin:14px 0;border-block:1px solid #344050}.group-choice{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #2c3646;cursor:pointer}.group-choice input{width:20px;height:20px;accent-color:#65c9a8;flex-shrink:0}.group-choice span{display:flex;flex-direction:column;gap:5px}.group-choice small{color:#9eafc3}.trade-group-dialog footer{justify-content:flex-end}.trade-group-dialog [data-group-selected]{margin-right:auto;color:#86d7ba}.trade-group-dialog [data-group-error]{color:#ff9fa8;font-size:13px}.trade-group-dialog :focus-visible{outline:2px solid #72d9b8;outline-offset:3px}
+
 </style>
 <link rel="stylesheet" href="review.css">
 </head>
@@ -585,6 +588,7 @@ SOL s 150.2 149.1"></textarea>
       <p id="list-filter-label" role="status" aria-live="polite"></p>
       <button type="button" class="list-reset" onclick="resetTradeFilters()">전체 기록 보기</button>
     </div>
+    <div class="trade-organization"><button type="button" class="btn-ghost" onclick="openGroupDialog()">매매 구간 추천</button><label>목록 표시 <select id="flt-visibility" onchange="renderList()"><option value="visible">보이는 거래</option><option value="hidden">숨긴 거래</option><option value="all">전체 거래</option></select></label><span id="hidden-trade-count" class="hint"></span></div>
     <div id="trade-list"></div>
     <nav id="list-pagination" hidden aria-label="거래 기록 페이지">
       <button type="button" class="mini-btn" id="list-first">처음</button>
@@ -605,7 +609,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.9.4 · 원·사각형 자유 드래그 12/04</span>
+  <span>Coinlog Review 0.10.0 · 매매 구간 · 목록 숨기기 12/05</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -908,6 +912,7 @@ document.getElementById('btn-save').onclick=()=>{
     ...previous,
     id:editing?editId:uid(),
     symbol,
+    ...(previous&&previous.symbol!==symbol&&tradeGroupId(previous)?{reviewGroup:{id:null,name:'',updatedAt:organizationStamp()}}:{}),
     dir:sel.dir,
     quantity:Number.isFinite(quantity)?quantity:null,
     entry:parseFloat(document.getElementById('f-entry').value)||null,
@@ -1267,96 +1272,7 @@ function periodComparison(rows){
  return '<div class="bd period-comparison"><div class="period-row"><h3>기간별 실현손익</h3><select aria-label="비교 단위" onchange="periodSet(\'group\',this.value)">'+[['year','연도별'],['month','월별'],['week','주별']].map(([v,s])=>'<option value="'+v+'"'+(group===v?' selected':'')+'>'+s+'</option>').join('')+'</select></div><p class="hint">현재 조회 기간 안에서 비교합니다. 전체 역사는 조회 기간을 ‘전체’로 선택하세요. 손익·승률은 실현손익이 입력된 거래만 집계하며, 0원 거래는 승률 분모에서 제외합니다.</p><div class="period-bars">'+rs.map(r=>'<div class="period-bar-row"><span>'+label(r)+'</span><div class="period-bar-track"><i style="width:'+Math.abs(r.sum)/max*100+'%;background:var(--'+(r.sum>=0?'long':'red')+')"></i></div><strong>'+(r.known?fmt(r.sum,2):'—')+'</strong></div>').join('')+'</div><div class="period-table"><table><thead><tr><th>기간</th><th>거래</th><th>복기</th><th>손익 입력</th><th>실현 승률</th><th>손익 USDT</th><th>평균 USDT</th></tr></thead><tbody>'+[...rs].reverse().map(r=>'<tr><td>'+label(r)+'</td><td>'+r.n+'</td><td>'+r.review+'</td><td>'+r.known+'</td><td>'+(r.wins+r.losses?(100*r.wins/(r.wins+r.losses)).toFixed(1)+'%':'—')+'</td><td>'+(r.known?fmt(r.sum,2):'—')+'</td><td>'+(r.known?fmt(r.sum/r.known,2):'—')+'</td></tr>').join('')+'</tbody></table></div></div>';
 }
 
-function buildEmoFilter(){
-  const set=new Set();trades.forEach(t=>t.emo.forEach(e=>set.add(e)));
-  const sel=document.getElementById('flt-emo');const cur=sel.value;
-  sel.replaceChildren(new Option('감정 전체',''));
-  [...set].forEach(e=>sel.add(new Option(e,e)));
-  sel.value=cur;
-}
-function tradeFilterLabels(){
-  const labels=[];
-  if(periodState.mode!=='all'){
-    const [from,to]=periodBounds();
-    labels.push('조회 기간 '+from+' ~ '+to);
-  }
-  for(const id of ['flt-dir','flt-result','flt-emo']){
-    const el=document.getElementById(id);
-    if(el.value)labels.push(el.selectedOptions[0].textContent);
-  }
-  if(periodState.review!=='all')labels.push(periodState.review==='done'?'복기 작성함':'복기 미작성');
-  const query=document.getElementById('flt-search').value.trim();
-  if(query)labels.push('검색: '+query);
-  return labels;
-}
-function resetTradeFilters(){
-  // Only reset display preferences. Trade data and sync settings stay untouched.
-  periodState.mode='all';periodState.review='all';listPage=0;
-  for(const id of ['flt-search','flt-dir','flt-result','flt-emo'])document.getElementById(id).value='';
-  periodSave();
-}
-function filteredTradeRows(){
-  const q=document.getElementById('flt-search').value.trim().toLowerCase();
-  const fd=document.getElementById('flt-dir').value;
-  const fr=document.getElementById('flt-result').value;
-  const fe=document.getElementById('flt-emo').value;
-  let rows=periodTrades().filter(t=>{
-    if(periodState.review==='done'&&!reviewed(t))return false;
-    if(periodState.review==='todo'&&reviewed(t))return false;
-    if(fd&&t.dir!==fd)return false;
-    const result=priceChg(t);
-    if(fr==='win'&&result<=0)return false;
-    if(fr==='loss'&&result>=0)return false;
-    if(fe&&!t.emo.includes(fe))return false;
-    if(q&&!(t.symbol.toLowerCase().includes(q)||(t.thesis||'').toLowerCase().includes(q)||(t.lesson||'').toLowerCase().includes(q)))return false;
-    return true;
-  });
-  return rows;
-}
-const LIST_PAGE_SIZE=50;
-let listPage=0,listFilterKey='';
-function renderList(){
-  if(!document.getElementById('view-list').classList.contains('active'))return;
-  buildEmoFilter();
-  const box=document.getElementById('trade-list');
-  const openCharts=new Map();
-  box.querySelectorAll('.trade-chart.show').forEach(panel=>{
-    const id=panel.id.startsWith('c-')?panel.id.slice(2):'';
-    if(id)openCharts.set(id,panel);
-  });
-  const openNotes=new Set([...box.querySelectorAll('.trade-notes.show')].map(note=>note.id.slice(2)));
-  const q=document.getElementById('flt-search').value.trim().toLowerCase();
-  const fd=document.getElementById('flt-dir').value;
-  const fr=document.getElementById('flt-result').value;
-  const fe=document.getElementById('flt-emo').value;
-  const filterKey=JSON.stringify([q,fd,fr,fe,periodState]);
-  if(filterKey!==listFilterKey){listPage=0;listFilterKey=filterKey}
-  let rows=filteredTradeRows();
-  const matched=rows.length,pageCount=Math.max(1,Math.ceil(matched/LIST_PAGE_SIZE));
-  listPage=Math.min(listPage,pageCount-1);
-  document.getElementById('count-tag').textContent=matched+' / '+trades.length+' 건';
-  const activeFilters=tradeFilterLabels();
-  document.getElementById('list-filter-status').hidden=activeFilters.length===0;
-  document.getElementById('list-filter-label').textContent=activeFilters.join(' · ');
-  const pager=document.getElementById('list-pagination');pager.hidden=matched<=LIST_PAGE_SIZE;pager.style.display=pager.hidden?'none':'flex';
-  pager.dataset.pages=String(pageCount);
-  document.getElementById('list-page-label').textContent=(listPage+1)+' / '+pageCount+' · 한 페이지 '+LIST_PAGE_SIZE+'건';
-  document.getElementById('list-prev').disabled=listPage===0;
-  document.getElementById('list-next').disabled=listPage>=pageCount-1;
-  document.getElementById('list-first').disabled=listPage===0;
-  document.getElementById('list-last').disabled=listPage>=pageCount-1;
-  const groupStart=Math.floor(listPage/10)*10,groupEnd=Math.min(groupStart+10,pageCount),pageButtons=[];
-  if(groupStart>0)pageButtons.push('<button class="mini-btn" data-page="'+(groupStart-1)+'" title="이전 페이지 묶음" aria-label="이전 10페이지">…</button>');
-  for(let page=groupStart;page<groupEnd;page++)pageButtons.push('<button class="mini-btn" data-page="'+page+'" aria-label="'+(page+1)+'페이지"'+(page===listPage?' aria-current="page"':'')+'>'+(page+1)+'</button>');
-  if(groupEnd<pageCount)pageButtons.push('<button class="mini-btn" data-page="'+groupEnd+'" title="다음 페이지 묶음" aria-label="다음 10페이지">…</button>');
-  document.getElementById('list-page-numbers').innerHTML=pageButtons.join('');
-  rows.sort((a,b)=>new Date(b.date)-new Date(a.date));
-  rows=rows.slice(listPage*LIST_PAGE_SIZE,(listPage+1)*LIST_PAGE_SIZE);
-  if(!rows.length){
-    box.innerHTML='<div class="empty"><div class="big">'+(trades.length?'현재 조회 조건에 맞는 거래가 없어요':'아직 기록이 없습니다')+'</div><div class="sm">'+(trades.length?'기기에 '+trades.length.toLocaleString('ko-KR')+'건이 저장되어 있어요.<br>전체 기록 보기로 기간과 필터를 해제할 수 있어요.':'\'기록\' 탭에서 첫 복기를 남겨보세요.')+'</div>'+(trades.length?'<button type="button" class="list-reset" onclick="resetTradeFilters()">전체 기록 보기</button>':'')+'</div>';
-    return;
-  }
-  box.innerHTML=rows.map(t=>{
+function renderTradeCard(t){
     const g=priceChg(t);
     const rv=getR(t);
     const cls=g>0?'win':g<0?'loss':'flat';
@@ -1393,12 +1309,210 @@ function renderList(){
       '<button class="link" onclick="toggleChart(\''+t.id+'\')">차트</button>'+ 
       (notes?'<button class="link" onclick="document.getElementById(\'n-'+t.id+'\').classList.toggle(\'show\')">근거·교훈 보기</button>':'')+
       '<button class="link" onclick="editTrade(\''+t.id+'\')">수정</button>'+
+      '<button class="link" onclick="setTradeHidden(\''+t.id+'\','+(!tradeHidden(t))+')">'+(tradeHidden(t)?'숨김 해제':'목록에서 숨기기')+'</button>'+
       '<button class="link del" onclick="delTrade(\''+t.id+'\')">삭제</button>'+
       '</div>'+
       notes+
       '<div class="trade-chart" id="c-'+t.id+'"></div>'+
       '</div>';
-  }).join('');
+
+}
+function buildEmoFilter(){
+  const set=new Set();trades.forEach(t=>t.emo.forEach(e=>set.add(e)));
+  const sel=document.getElementById('flt-emo');const cur=sel.value;
+  sel.replaceChildren(new Option('감정 전체',''));
+  [...set].forEach(e=>sel.add(new Option(e,e)));
+  sel.value=cur;
+}
+function tradeFilterLabels(){
+  const labels=[];
+  if(periodState.mode!=='all'){
+    const [from,to]=periodBounds();
+    labels.push('조회 기간 '+from+' ~ '+to);
+  }
+  for(const id of ['flt-dir','flt-result','flt-emo']){
+    const el=document.getElementById(id);
+    if(el.value)labels.push(el.selectedOptions[0].textContent);
+  }
+  if(periodState.review!=='all')labels.push(periodState.review==='done'?'복기 작성함':'복기 미작성');
+  const query=document.getElementById('flt-search').value.trim();
+  if(query)labels.push('검색: '+query);
+  if(document.getElementById('flt-visibility').value==='hidden')labels.push('숨긴 거래만');
+  return labels;
+}
+function resetTradeFilters(){
+  // Only reset display preferences. Trade data and sync settings stay untouched.
+  periodState.mode='all';periodState.review='all';listPage=0;
+  document.getElementById('flt-visibility').value='all';
+  for(const id of ['flt-search','flt-dir','flt-result','flt-emo'])document.getElementById(id).value='';
+  periodSave();
+}
+// Trade organization is stored on each original record, independently of review drawings.
+function normalizeTradeOrganization(raw,kind){
+  if(!raw||typeof raw!=='object'||!Number.isFinite(Date.parse(raw.updatedAt)))return null;
+  const updatedAt=new Date(raw.updatedAt).toISOString();
+  if(kind==='visibility')return typeof raw.hidden==='boolean'?{hidden:raw.hidden,updatedAt}:null;
+  if(raw.id!==null&&!isSafeRecordId(raw.id))return null;
+  return {id:raw.id,name:typeof raw.name==='string'?raw.name.trim().slice(0,80):'',updatedAt};
+}
+function newestOrganization(a,b){
+  if(!a)return b;if(!b)return a;
+  const diff=Date.parse(a.updatedAt)-Date.parse(b.updatedAt);
+  return diff>0?a:diff<0?b:JSON.stringify(a)>=JSON.stringify(b)?a:b;
+}
+function tradeHidden(t){return t.listVisibility?.hidden===true}
+function tradeGroupId(t){return t.reviewGroup?.id||null}
+function tradeMarket(t){return (t.symbol||'').trim().toUpperCase()+'|'+(t.okxInstId||t.instId||'USDT-SWAP')}
+function tradeInterval(t){const start=Date.parse(t.date),exit=Date.parse(t.exitDate);return {start,end:Number.isFinite(exit)&&exit>=start?exit:start}}
+function groupMembers(id){return trades.filter(t=>tradeGroupId(t)===id).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.id.localeCompare(b.id))}
+function groupTitle(rows){return rows.reduce((meta,t)=>newestOrganization(meta,t.reviewGroup),null)?.name||rows[0]?.symbol+' 매매 구간'}
+function groupTimeLabel(rows){const starts=rows.map(t=>tradeInterval(t).start),ends=rows.map(t=>tradeInterval(t).end);const fmt=n=>new Date(n).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});return fmt(Math.min(...starts))+' ~ '+fmt(Math.max(...ends))+' (한국 시간)'}
+function suggestTradeGroups(rows,gapMinutes=60){
+  const gap=[30,60,120].includes(Number(gapMinutes))?Number(gapMinutes):60,markets=new Map(),out=[];
+  for(const t of rows){if(tradeHidden(t)||tradeGroupId(t)||!t.symbol||!Number.isFinite(Date.parse(t.date)))continue;const key=tradeMarket(t);if(!markets.has(key))markets.set(key,[]);markets.get(key).push(t)}
+  for(const list of markets.values()){
+    list.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.id.localeCompare(b.id));let chunk=[],end=0,start=0;
+    const flush=()=>{if(chunk.length>=2)out.push(chunk);chunk=[]};
+    for(const t of list){const iv=tradeInterval(t);if(chunk.length&&(iv.start>end+gap*60000||iv.end-start>86400000||chunk.length>=80))flush();if(!chunk.length)start=iv.start;chunk.push(t);end=chunk.length===1?iv.end:Math.max(end,iv.end)}flush();
+  }
+  return out.sort((a,b)=>tradeInterval(b.at(-1)).start-tradeInterval(a.at(-1)).start);
+}
+function organizationStamp(){return new Date(Math.max(Date.now(),...trades.flatMap(t=>[t.reviewGroup?.updatedAt,t.listVisibility?.updatedAt].map(x=>Date.parse(x)||0)))+1).toISOString()}
+function commitOrganization(next){
+  // Persist first. A quota failure must not change either the visible list or memory.
+  localStorage.setItem(KEY,JSON.stringify(next));trades=next;updateFootCount();renderList();renderStats();
+  scheduleAutoSync('trade-organization');
+}
+function setTradeHidden(id,hidden){
+  if(!trades.some(t=>t.id===id))return false;const now=organizationStamp();
+  try{commitOrganization(trades.map(t=>t.id===id?{...t,listVisibility:{hidden:!!hidden,updatedAt:now},updatedAt:now}:t));toast(hidden?'목록에서 숨겼어요. 통계에는 그대로 포함됩니다.':'거래 목록에 다시 표시했어요.');return true}
+  catch(error){toast('저장하지 못했어요. 저장 공간을 확인해 주세요.');return false}
+}
+function groupRecordSignature(t){return JSON.stringify([t.id,t.symbol,t.okxInstId,t.instId,t.dir,t.date,t.exitDate,t.entry,t.exit,t.reviewGroup,t.listVisibility])}
+function applyTradeGroup(ids,name,existingId=null,baseline=null){
+  const selected=[...new Set(ids)],selectedRows=selected.map(id=>trades.find(t=>t.id===id));
+  if(selectedRows.some(t=>!t)||(!existingId&&selected.length<2)||(existingId&&selected.length===1))throw Error('묶을 거래를 2건 이상 선택하세요. 모두 해제하면 묶음이 풀립니다.');
+  if(selected.length>80)throw Error('한 구간에는 최대 80건까지 묶을 수 있어요.');
+  if(new Set(selectedRows.map(tradeMarket)).size>1)throw Error('같은 종목의 거래만 묶을 수 있어요.');
+  if(selectedRows.some(t=>(tradeGroupId(t)&&tradeGroupId(t)!==existingId)||(!existingId&&tradeHidden(t))))throw Error('거래 상태가 바뀌었어요. 목록을 다시 열어 주세요.');
+  const affected=trades.filter(t=>selected.includes(t.id)||(existingId&&tradeGroupId(t)===existingId));
+  if(baseline&&(affected.some(t=>baseline[t.id]!==groupRecordSignature(t))||Object.keys(baseline).some(id=>!trades.some(t=>t.id===id&&baseline[id]===groupRecordSignature(t)))))throw Error('다른 화면이나 동기화에서 거래가 변경됐어요. 닫고 다시 열어 주세요.');
+  const now=organizationStamp(),id=existingId||uid(),title=String(name||'').trim().slice(0,80)||selectedRows[0]?.symbol+' 매매 구간';
+  const affectedIds=new Set(affected.map(t=>t.id)),chosen=new Set(selected);
+  commitOrganization(trades.map(t=>affectedIds.has(t.id)?{...t,reviewGroup:{id:chosen.has(t.id)?id:null,name:chosen.has(t.id)?title:'',updatedAt:now},updatedAt:now}:t));
+  return id;
+}
+function closeGroupDialog(dialog){dialog.close();dialog.remove()}
+function openGroupDialog(existingId=null){
+  document.getElementById('trade-group-dialog')?.remove();
+  const dialog=document.createElement('dialog');dialog.id='trade-group-dialog';dialog.className='trade-group-dialog';
+  dialog.innerHTML='<header><h2>'+(existingId?'매매 구간 편집':'매매 구간 추천')+'</h2><button type="button" data-group-close aria-label="닫기">✕</button></header><div data-group-content></div><p data-group-error role="status"></p>';
+  document.body.append(dialog);const opener=document.activeElement;
+  const close=()=>{closeGroupDialog(dialog);opener?.focus()};dialog.querySelector('[data-group-close]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+  const content=dialog.querySelector('[data-group-content]'),error=dialog.querySelector('[data-group-error]');
+  const selectRows=rows=>{
+    const baseline=Object.fromEntries(rows.map(t=>[t.id,groupRecordSignature(t)]));error.textContent='';
+    content.innerHTML='<label class="group-name">구간 이름<input data-group-name maxlength="80" placeholder="예: BTC 지지 구간 재진입"></label><p class="group-help">포함할 거래를 직접 선택하세요. '+(existingId?'모두 해제하면 묶음이 풀립니다.':'확인하기 전까지 거래는 묶이지 않습니다.')+'</p><div class="group-selection">'+rows.map((t,i)=>'<label class="group-choice"><input type="checkbox" data-group-trade="'+t.id+'" checked><span><b>#'+(i+1)+' '+esc(t.symbol)+' · '+(t.dir==='short'?'숏':'롱')+(tradeHidden(t)?' · 숨김':'')+'</b><small>'+esc(groupTimeLabel([t]))+(t.exitDate?'':' · 청산 시각 없음')+'</small><small>'+esc(fmtTradePrice(t.entry))+' → '+esc(fmtTradePrice(t.exit))+' · '+fmt(priceChg(t))+'%</small></span></label>').join('')+'</div><footer><span data-group-selected></span>'+(existingId?'<button type="button" data-group-clear>모두 해제</button>':'<button type="button" data-group-back>추천으로</button>')+'<button class="btn-primary" type="button" data-group-confirm>선택한 거래로 확인</button></footer>';
+    content.querySelector('[data-group-name]').value=existingId?groupTitle(rows):rows[0].symbol+' 매매 구간';
+    const count=()=>{content.querySelector('[data-group-selected]').textContent=content.querySelectorAll('[data-group-trade]:checked').length+'건 선택'};
+    content.querySelectorAll('[data-group-trade]').forEach(el=>el.onchange=count);count();
+    if(existingId)content.querySelector('[data-group-clear]').onclick=()=>{content.querySelectorAll('[data-group-trade]').forEach(el=>el.checked=false);count()};
+    else content.querySelector('[data-group-back]').onclick=()=>recommend();
+    content.querySelector('[data-group-confirm]').onclick=()=>{try{const ids=[...content.querySelectorAll('[data-group-trade]:checked')].map(el=>el.dataset.groupTrade);applyTradeGroup(ids,content.querySelector('[data-group-name]').value,existingId,baseline);close();toast(ids.length?'매매 구간을 저장했어요.':'묶음을 풀었어요. 개별 거래는 그대로 남아 있어요.')}catch(e){error.textContent=e.message}};
+  };
+  const recommend=()=>{
+    error.textContent='';content.innerHTML='<p class="group-help">현재 조회 조건에서 <b>같은 종목</b>의 가까운 거래를 추천합니다. 같은 가격 구간인지는 차트와 거래를 보고 직접 결정하세요. 숨긴 거래와 이미 묶인 거래는 제외합니다.</p><label class="group-gap">청산 후 다음 진입까지 <select data-group-gap><option value="30">30분 이내</option><option value="60" selected>1시간 이내</option><option value="120">2시간 이내</option></select></label><p class="group-help">한 묶음 최대 24시간 · 80건. 청산 시각이 없으면 진입 시각을 기준으로 추천합니다.</p><div class="group-candidates"></div>';
+    const refresh=()=>{const sets=suggestTradeGroups(filteredTradeRows(),Number(content.querySelector('[data-group-gap]').value)),box=content.querySelector('.group-candidates');box.innerHTML=sets.length?sets.map((rows,i)=>'<button type="button" class="group-candidate" data-candidate="'+i+'"><b>'+esc(rows[0].symbol)+' · '+rows.length+'건</b><small>'+esc(groupTimeLabel(rows))+'</small><span>거래 선택</span></button>').join(''):'<p class="group-help">추천할 구간이 없어요. 조회 기간이나 시간 간격을 넓혀 보세요.</p>';box.querySelectorAll('[data-candidate]').forEach(button=>button.onclick=()=>selectRows(sets[Number(button.dataset.candidate)]))};
+    content.querySelector('[data-group-gap]').onchange=refresh;refresh();
+  };
+  if(existingId){const rows=groupMembers(existingId);if(!rows.length){dialog.remove();return}selectRows(rows)}else recommend();
+  dialog.showModal();
+}
+function tradeListUnits(rows){
+  const groups=new Map(),units=[];
+  for(const t of rows){const id=tradeGroupId(t);if(!id){units.push({rows:[t],time:Date.parse(t.date)});continue}if(!groups.has(id)){const unit={id,rows:[],time:0};groups.set(id,unit);units.push(unit)}const unit=groups.get(id);unit.rows.push(t);unit.time=Math.max(unit.time,Date.parse(t.date))}
+  return units.sort((a,b)=>b.time-a.time);
+}
+function renderTradeUnit(unit){
+  if(!unit.id)return renderTradeCard(unit.rows[0]);
+  const all=groupMembers(unit.id),amounts=all.map(realizedValue).filter(v=>v!==null),sum=amounts.reduce((a,b)=>a+b,0);
+  return '<details class="trade-range" data-trade-group="'+unit.id+'"><summary><span class="group-tag">매매 구간</span><b>'+esc(groupTitle(all))+'</b><span>'+unit.rows.length+' / '+all.length+'건</span><small>'+esc(groupTimeLabel(all))+'</small></summary><div class="group-actions"><button class="mini-btn" onclick="openGroupReview(\''+unit.id+'\')">구간 복기</button><button class="mini-btn" onclick="openGroupDialog(\''+unit.id+'\')">묶음 편집</button><span>'+ (amounts.length?'실현 손익 '+(sum>=0?'+':'')+sum.toFixed(2)+' USDT ('+amounts.length+'/'+all.length+'건)':'실현 손익 미입력')+'</span></div><p class="group-help">아래에는 현재 조회 조건에 맞는 거래만 표시됩니다. 구간 복기에서는 숨긴 거래를 포함한 전체 '+all.length+'건을 함께 봅니다.</p><div data-group-children></div></details>';
+}
+function openGroupReview(id,selectedId=null,view=null,market={}){
+  const rows=groupMembers(id);if(!rows.length)return;
+  if(new Set(rows.map(tradeMarket)).size!==1){toast('종목이 변경된 거래가 있어요. 묶음을 편집해 주세요.');return}
+  window.openReview(rows.some(t=>t.id===selectedId)?selectedId:rows[0].id,{groupId:id,view,...market});
+}
+
+function filteredTradeRows(){
+  const q=document.getElementById('flt-search').value.trim().toLowerCase();
+  const fd=document.getElementById('flt-dir').value;
+  const fr=document.getElementById('flt-result').value;
+  const fe=document.getElementById('flt-emo').value;
+  const visibility=document.getElementById('flt-visibility').value;
+  let rows=periodTrades().filter(t=>{
+    if(visibility==='visible'&&tradeHidden(t)||visibility==='hidden'&&!tradeHidden(t))return false;
+    if(periodState.review==='done'&&!reviewed(t))return false;
+    if(periodState.review==='todo'&&reviewed(t))return false;
+    if(fd&&t.dir!==fd)return false;
+    const result=priceChg(t);
+    if(fr==='win'&&result<=0)return false;
+    if(fr==='loss'&&result>=0)return false;
+    if(fe&&!t.emo.includes(fe))return false;
+    if(q&&!(t.symbol.toLowerCase().includes(q)||(t.thesis||'').toLowerCase().includes(q)||(t.lesson||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  return rows;
+}
+const LIST_PAGE_SIZE=50;
+let listPage=0,listFilterKey='';
+function renderList(){
+  if(!document.getElementById('view-list').classList.contains('active'))return;
+  buildEmoFilter();
+  const box=document.getElementById('trade-list');
+  const openGroups=new Set([...box.querySelectorAll('[data-trade-group][open]')].map(el=>el.dataset.tradeGroup));
+  const openCharts=new Map();
+  box.querySelectorAll('.trade-chart.show').forEach(panel=>{
+    const id=panel.id.startsWith('c-')?panel.id.slice(2):'';
+    if(id)openCharts.set(id,panel);
+  });
+  const openNotes=new Set([...box.querySelectorAll('.trade-notes.show')].map(note=>note.id.slice(2)));
+  const q=document.getElementById('flt-search').value.trim().toLowerCase();
+  const fd=document.getElementById('flt-dir').value;
+  const fr=document.getElementById('flt-result').value;
+  const fe=document.getElementById('flt-emo').value;
+  const filterKey=JSON.stringify([q,fd,fr,fe,periodState,document.getElementById('flt-visibility').value]);
+  if(filterKey!==listFilterKey){listPage=0;listFilterKey=filterKey}
+  let rows=filteredTradeRows();
+  const matched=rows.length,units=tradeListUnits(rows),pageCount=Math.max(1,Math.ceil(units.length/LIST_PAGE_SIZE));
+  document.getElementById('hidden-trade-count').textContent='숨김 '+trades.filter(tradeHidden).length+'건 · 통계 포함';
+  listPage=Math.min(listPage,pageCount-1);
+  document.getElementById('count-tag').textContent=matched+' / '+trades.length+' 건';
+  const activeFilters=tradeFilterLabels();
+  document.getElementById('list-filter-status').hidden=activeFilters.length===0;
+  document.getElementById('list-filter-label').textContent=activeFilters.join(' · ');
+  const pager=document.getElementById('list-pagination');pager.hidden=units.length<=LIST_PAGE_SIZE;pager.style.display=pager.hidden?'none':'flex';
+  pager.dataset.pages=String(pageCount);
+  document.getElementById('list-page-label').textContent=(listPage+1)+' / '+pageCount+' · 한 페이지 '+LIST_PAGE_SIZE+'항목';
+  document.getElementById('list-prev').disabled=listPage===0;
+  document.getElementById('list-next').disabled=listPage>=pageCount-1;
+  document.getElementById('list-first').disabled=listPage===0;
+  document.getElementById('list-last').disabled=listPage>=pageCount-1;
+  const groupStart=Math.floor(listPage/10)*10,groupEnd=Math.min(groupStart+10,pageCount),pageButtons=[];
+  if(groupStart>0)pageButtons.push('<button class="mini-btn" data-page="'+(groupStart-1)+'" title="이전 페이지 묶음" aria-label="이전 10페이지">…</button>');
+  for(let page=groupStart;page<groupEnd;page++)pageButtons.push('<button class="mini-btn" data-page="'+page+'" aria-label="'+(page+1)+'페이지"'+(page===listPage?' aria-current="page"':'')+'>'+(page+1)+'</button>');
+  if(groupEnd<pageCount)pageButtons.push('<button class="mini-btn" data-page="'+groupEnd+'" title="다음 페이지 묶음" aria-label="다음 10페이지">…</button>');
+  document.getElementById('list-page-numbers').innerHTML=pageButtons.join('');
+  rows=units.slice(listPage*LIST_PAGE_SIZE,(listPage+1)*LIST_PAGE_SIZE);
+  if(!rows.length){
+    box.innerHTML='<div class="empty"><div class="big">'+(trades.length?'현재 조회 조건에 맞는 거래가 없어요':'아직 기록이 없습니다')+'</div><div class="sm">'+(trades.length?'기기에 '+trades.length.toLocaleString('ko-KR')+'건이 저장되어 있어요.<br>전체 기록 보기로 기간과 필터를 해제할 수 있어요.':'\'기록\' 탭에서 첫 복기를 남겨보세요.')+'</div>'+(trades.length?'<button type="button" class="list-reset" onclick="resetTradeFilters()">전체 기록 보기</button>':'')+'</div>';
+    return;
+  }
+  box.innerHTML=rows.map(renderTradeUnit).join('');
+  box.querySelectorAll('[data-trade-group]').forEach(details=>{
+    const mount=()=>{if(details.open&&!details.dataset.loaded){const unit=units.find(u=>u.id===details.dataset.tradeGroup);details.querySelector('[data-group-children]').innerHTML=unit.rows.map(renderTradeCard).join('');details.dataset.loaded='1'}};
+    details.addEventListener('toggle',mount);if(openGroups.has(details.dataset.tradeGroup)){details.open=true;mount()}
+  });
   for(const [id,panel] of openCharts){
     const placeholder=document.getElementById('c-'+id);if(!placeholder)continue;
     placeholder.replaceWith(panel);
@@ -2444,7 +2558,8 @@ function normalizeState(raw){
       setup:cleanTextList(t.setup),emo:cleanTextList(t.emo),mistake:cleanTextList(t.mistake),
       plan:t.plan==='yes'||t.plan==='no'?t.plan:null,
       thesis:typeof t.thesis==='string'?t.thesis:'',lesson:typeof t.lesson==='string'?t.lesson:'',
-      createdAt,updatedAt,reviewStudio:normalizeReviewStudio(t.reviewStudio)
+      createdAt,updatedAt,reviewStudio:normalizeReviewStudio(t.reviewStudio),
+      reviewGroup:normalizeTradeOrganization(t.reviewGroup,'group'),listVisibility:normalizeTradeOrganization(t.listVisibility,'visibility')
     });
   }).filter(hasTradeContent);
   const byTrade={};
@@ -2477,6 +2592,7 @@ function mergeStates(localRaw,remoteRaw){
     let chosen=!old||timeMs(tradeStamp(t))>=timeMs(tradeStamp(old))?t:old;
     const localReview=old&&old.reviewStudio,remoteReview=t.reviewStudio;
     const review=!localReview?remoteReview:!remoteReview?localReview:timeMs(remoteReview.updatedAt)>=timeMs(localReview.updatedAt)?remoteReview:localReview;
+    chosen={...chosen,reviewGroup:newestOrganization(old?.reviewGroup,t.reviewGroup),listVisibility:newestOrganization(old?.listVisibility,t.listVisibility)};
     tradeMap.set(t.id,review?{...chosen,reviewStudio:review}:chosen);
   }
   const mergedTrades=[];
@@ -3249,7 +3365,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.9.1',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.0',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}
@@ -3279,6 +3395,5 @@ function updateBackgroundStatus(){
 </dialog>
 </body>
 </html>
-
 
 
