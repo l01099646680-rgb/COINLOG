@@ -19,7 +19,7 @@ const q=s=>w.document.querySelector(s),flush=()=>new Promise(resolve=>setImmedia
 const dimensions=()=>q('#wrap-preview svg').getAttribute('viewBox').split(' ').map(Number).slice(2);
 (async()=>{
  q('.tab[data-view=list]').click();const original=w.localStorage.getItem('coinReviewLog_v1');w.toggleChart('preview');await flush();await flush();
- let [W,H]=dimensions();assert.equal(W,1982);assert.equal(H,460);assert(q('#wrap-preview svg').getAttribute('style').includes('height:460px'));assert(scrolls>0,'opening a chart below the viewport should align it beneath the fixed header');
+ let [W,H]=dimensions();assert.equal(W,1982);assert.equal(H,460);assert(q('#wrap-preview svg').style.height==='460px');assert(scrolls>0,'opening a chart below the viewport should align it beneath the fixed header');
  const rsi=[...q('#wrap-preview').querySelectorAll('text')].find(t=>t.textContent.startsWith('RSI 14'));assert(rsi);assert(+rsi.getAttribute('y')<H);assert.equal(rsi.getAttribute('font-size'),'11');
  assert(q('#wrap-preview').textContent.includes('진입'));assert(q('#wrap-preview').textContent.includes('청산'));assert(q('#wrap-preview').textContent.includes('손절'));
  const previousRequests=requests;for(const nextWidth of [3840,1280,2560]){width=nextWidth;w.dispatchEvent(new w.Event('resize'));await pause(120);[W,H]=dimensions();assert.equal(W,width-66);assert.equal(H,460);assert.equal([...q('#wrap-preview').querySelectorAll('text')].find(t=>t.textContent.startsWith('RSI 14')).getAttribute('font-size'),'11')}

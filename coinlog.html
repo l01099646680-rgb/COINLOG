@@ -206,6 +206,18 @@
   .tf-btn.on{background:var(--gold);border-color:var(--gold);color:#1a1300}
   .chart-wrap{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
   .chart-wrap>svg{width:100%;height:clamp(180px,48vh,460px);display:block}
+  .inline-chart-viewport{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:5px;scrollbar-width:thin;scrollbar-color:var(--gold) var(--panel2)}
+  .inline-chart-viewport>svg{display:block;max-width:none;flex:none}
+  .inline-screen-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;font-size:13px}
+  .inline-screen-tools[hidden]{display:none}.inline-screen-zoom{display:flex;align-items:center;gap:8px;width:100%}
+  .inline-screen-tools input[type=range]{flex:1;min-width:60px;width:100%;accent-color:var(--gold);height:30px;touch-action:pan-y}
+  .inline-screen-tools output{min-width:46px;font-variant-numeric:tabular-nums;color:var(--gold)}
+  .inline-screen-tools button{min-height:40px;padding:6px 10px;touch-action:manipulation}
+  .inline-screen-tools button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#d5a73c18}
+  .inline-screen-tools details{margin-left:auto}.inline-screen-tools summary{cursor:pointer;padding:10px 3px;color:var(--muted)}
+  .inline-screen-tools details[open]{flex-basis:100%;margin-left:0}.inline-screen-height{display:flex;gap:8px;align-items:center}
+  .chart-wrap[data-screen-mode=screen]{touch-action:pan-x pan-y}.chart-wrap[data-screen-mode=screen] .inline-chart-viewport{touch-action:pan-x pan-y}
+  .inline-chart-nav [data-inline-hint]{font-size:12px;line-height:1.5}
   .chart-msg{padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
   .inline-volume{flex-basis:100%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--muted)}
 .chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;padding-left:2px;font-size:11px;font-family:var(--mono);color:var(--muted)}
@@ -614,7 +626,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.10.3 · 거래량·지표 설정 12/11</span>
+  <span>Coinlog Review 0.10.4 · 차트 화면 확대 12/11</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -1923,10 +1935,53 @@ function encodeNewShot(img,original){
   return original&&original.length<data.length?original:data;
 }
 
-// Reflow cached preview candles locally; widening the page must not scale up the SVG text or height.
+// Candle viewport and whole-chart display scale are independent. Ordinary window reflow keeps labels unscaled.
 const inlineChartData=new WeakMap(),inlineChartRequests=new WeakMap();
 let inlineChartResizeTimer=null;
 let inlineChartFitTarget=null;
+function inlineScreenSettings(panel){
+  const n=Number(panel?.dataset.screenZoom),h=Number(panel?.dataset.screenHeight);
+  return {zoom:Number.isFinite(n)&&n>=1?Math.min(3,n):1,height:Number.isFinite(h)&&h>0?Math.max(240,Math.min(1000,h)):0,mode:panel?.dataset.screenMode==='screen'?'screen':'candles'};
+}
+function rememberInlineScreen(panel){
+  try{localStorage.setItem('coinInlineScreen_v1',JSON.stringify(inlineScreenSettings(panel)))}catch{}
+}
+function applyInlineScreen(wrap){
+  const panel=wrap.closest('.trade-chart'),data=inlineChartData.get(wrap),viewport=wrap.querySelector('.inline-chart-viewport'),svg=wrap.querySelector('svg[data-inline-chart]');if(!data||!svg||!viewport)return;
+  const {zoom,height,mode}=inlineScreenSettings(panel);
+  svg.style.width=(data.width*zoom)+'px';svg.style.height=(data.height*zoom)+'px';viewport.style.height=data.height+'px';wrap.dataset.screenMode=mode;
+  wrap.setAttribute('aria-label',mode==='screen'?'거래 차트 화면. 두 손가락으로 화면 확대·축소, 스크롤로 이동':'거래 차트. 더하기·빼기 키로 캔들 확대·축소, 좌우 방향키로 이동');
+  const ui=panel.querySelector('.inline-screen-tools');if(ui){
+    ui.hidden=false;ui.querySelector('[data-screen-zoom]').value=String(Math.round(zoom*100));ui.querySelector('[data-screen-percent]').textContent=Math.round(zoom*100)+'%';
+    ui.querySelector('[data-screen-height]').value=String(height||data.height);ui.querySelector('[data-screen-height-value]').textContent=height?height+'px':'자동';
+    ui.querySelectorAll('[data-screen-mode-button]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.screenModeButton===mode)));
+  }
+  const hint=panel.querySelector('[data-inline-hint]');if(hint)hint.textContent=mode==='screen'?'화면 조작: 두 손가락으로 전체 확대·축소 · 커진 화면은 스크롤로 이동':'캔들 조작: 두 손가락으로 캔들 확대·축소 · 한 손가락으로 좌우 이동';
+}
+function setInlineScreenZoom(id,value,anchor,persist=true){
+  const wrap=document.getElementById('wrap-'+id),panel=wrap?.closest('.trade-chart'),viewport=wrap?.querySelector('.inline-chart-viewport'),data=inlineChartData.get(wrap);if(!data||!viewport||!Number.isFinite(Number(value)))return;
+  const old=inlineScreenSettings(panel),zoom=Math.max(1,Math.min(3,Number(value)));
+  const x=anchor?.x??(viewport.clientWidth||data.width)/2,y=anchor?.y??(viewport.clientHeight||data.height)/2;
+  const px=anchor?.sourceX??(viewport.scrollLeft+x)/old.zoom,py=anchor?.sourceY??(viewport.scrollTop+y)/old.zoom;
+  panel.dataset.screenZoom=String(zoom);panel.dataset.screenMode='screen';data.gestureRevision=(data.gestureRevision||0)+1;applyInlineScreen(wrap);
+  viewport.scrollLeft=Math.max(0,Math.min(data.width*zoom-(viewport.clientWidth||data.width),px*zoom-x));
+  viewport.scrollTop=Math.max(0,Math.min(data.height*zoom-(viewport.clientHeight||data.height),py*zoom-y));
+  if(persist)rememberInlineScreen(panel);
+}
+function setInlineScreenMode(id,mode){
+  const wrap=document.getElementById('wrap-'+id),panel=wrap?.closest('.trade-chart'),data=inlineChartData.get(wrap);if(!data)return;
+  panel.dataset.screenMode=mode==='screen'?'screen':'candles';data.gestureRevision=(data.gestureRevision||0)+1;applyInlineScreen(wrap);rememberInlineScreen(panel);
+}
+function setInlineScreenHeight(id,value){
+  const wrap=document.getElementById('wrap-'+id),panel=wrap?.closest('.trade-chart');if(!panel||!Number.isFinite(Number(value)))return;
+  panel.dataset.screenHeight=String(Number(value)>0?Math.max(240,Math.min(1000,Number(value))):0);renderInlineChart(wrap);rememberInlineScreen(panel);
+}
+function resetInlineScreen(id){
+  const panel=document.getElementById('c-'+id),wrap=document.getElementById('wrap-'+id);if(!panel||!wrap)return;
+  panel.dataset.screenZoom='1';panel.dataset.screenHeight='0';panel.dataset.screenMode='candles';panel.dataset.chartSize='normal';
+  const b=panel.querySelector('[data-inline-size]');if(b){b.textContent='크게 보기';b.setAttribute('aria-pressed','false')}
+  renderInlineChart(wrap,true);const viewport=wrap.querySelector('.inline-chart-viewport');if(viewport){viewport.scrollLeft=0;viewport.scrollTop=0}rememberInlineScreen(panel);
+}
 function inlineChartSize(wrap){
   const panel=wrap.closest('.trade-chart'),header=document.querySelector('.app-header'),tools=panel?.querySelector('.chart-tools'),timeframes=panel?.querySelector('.tf-row');
   const viewport=Math.max(240,window.innerHeight||768),headerHeight=header?.getBoundingClientRect().height||90;
@@ -1934,8 +1989,9 @@ function inlineChartSize(wrap){
   const toolsHeight=(tools?.getBoundingClientRect().height||32)+(timeframes?.getBoundingClientRect().height||30)+(nav&&!nav.hidden?(nav.getBoundingClientRect().height||0):0);
   const available=Math.max(160,Math.floor(viewport-headerHeight-toolsHeight-96));
   const fullscreen=!!document.fullscreenElement;
-  const height=fullscreen?available:Math.min(available,panel?.dataset.chartSize==='large'?760:Math.max(180,Math.min(460,Math.round(viewport*.48))));
   const width=Math.max(240,Math.min(8192,Math.round((wrap.getBoundingClientRect().width||978)-18)));
+  const automatic=fullscreen?available:Math.min(available,panel?.dataset.chartSize==='large'?760:Math.max(180,Math.min(460,Math.round(viewport*.48))));
+  const height=inlineScreenSettings(panel).height||(width<600?Math.max(300,automatic):automatic);
   return {width,height,fullscreen,scrollTop:headerHeight+12};
 }
 function renderInlineChart(wrap,force=false){
@@ -1957,10 +2013,10 @@ function renderInlineChart(wrap,force=false){
   if(!pending)data.range=target;
   let svg=wrap.querySelector('svg[data-inline-chart]');
   if(!svg){
-    wrap.innerHTML='<svg data-inline-chart role="img" aria-label="매매 차트와 RSI"><g data-chart-scene pointer-events="none"></g><rect data-chart-touch fill="transparent" pointer-events="all"/></svg><div class="chart-legend"></div>';
+    wrap.innerHTML='<div class="inline-chart-viewport"><svg data-inline-chart role="img" aria-label="매매 차트와 RSI"><g data-chart-scene pointer-events="none"></g><rect data-chart-touch fill="transparent" pointer-events="all"/></svg></div><div class="chart-legend"></div>';
     svg=wrap.querySelector('svg');
   }
-  svg.setAttribute('viewBox','0 0 '+size.width+' '+size.height);svg.setAttribute('width',size.width);svg.setAttribute('height',size.height);svg.setAttribute('style','height:'+size.height+'px');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.setAttribute('viewBox','0 0 '+size.width+' '+size.height);svg.setAttribute('width',size.width);svg.setAttribute('height',size.height);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
   // Keep the SVG and touch target alive across every frame. Replacing a touch target drops later moves on Android.
   const touch=svg.querySelector('[data-chart-touch]');touch.setAttribute('width',size.width);touch.setAttribute('height',size.height);
   const drawing=drawCandles(data.candles,data.trade,data.entryMs,data.exitMs,{...size,view:data.view,range:data.range,rsi:data.rsi,interval:data.interval,src:data.src,parts:true});
@@ -1969,6 +2025,7 @@ function renderInlineChart(wrap,force=false){
   wrap.dataset.visibleCandles=String(visible.length);wrap.dataset.firstCandle=String(visible[0]?.t||'');
   updateInlineVolume(wrap);
   bindInlineChartGestures(wrap);
+  applyInlineScreen(wrap);
   const controls=wrap.closest('.trade-chart')?.querySelector('.inline-chart-nav');
   if(controls){controls.hidden=false;controls.querySelector('[data-inline-count]').textContent=Math.round(count)+' / '+data.candles.length+'봉';for(const [action,disabled] of [['in',count<=Math.min(8,data.candles.length)+.0001],['out',count>=data.candles.length-.0001],['prev',start<=.0001],['next',start+count>=data.candles.length-.0001]])controls.querySelector('[data-chart-action='+action+']').disabled=disabled}
   if(ease&&pending)requestInlineChart(wrap);
@@ -2014,6 +2071,13 @@ function updateInlineVolume(wrap,index){
 }
 function bindInlineChartGestures(wrap){
   if(wrap.dataset.gestures)return;wrap.dataset.gestures='1';let gesture=null;
+  const panel=wrap.closest('.trade-chart'),id=wrap.id.slice(5),screen=()=>inlineScreenSettings(panel).mode==='screen';
+  const screenSnapshot=(x,y,mode)=>{const data=inlineChartData.get(wrap),viewport=wrap.querySelector('.inline-chart-viewport');return data&&viewport?{x,y,mode,data,revision:data.gestureRevision,left:viewport.scrollLeft,top:viewport.scrollTop,zoom:inlineScreenSettings(panel).zoom}:null};
+  const beginScreenPinch=touches=>{
+    const [a,b]=touches,x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2;gesture=screenSnapshot(x,y,'screenpinch');if(!gesture)return;
+    const rect=wrap.querySelector('.inline-chart-viewport').getBoundingClientRect();gesture.rect=rect;gesture.distance=Math.max(12,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+    gesture.sourceX=(gesture.left+x-rect.left)/gesture.zoom;gesture.sourceY=(gesture.top+y-rect.top)/gesture.zoom;
+  };
   const geometry=()=>{
     const data=inlineChartData.get(wrap),svg=wrap.querySelector('svg[data-inline-chart]'),rect=svg?.getBoundingClientRect(),fallback=wrap.getBoundingClientRect();
     const scale=rect?.width>0?rect.width/(data?.width||rect.width):1;
@@ -2030,12 +2094,18 @@ function bindInlineChartGestures(wrap){
   wrap.addEventListener('pointerleave',()=>updateInlineVolume(wrap,null));
   wrap.addEventListener('touchstart',e=>{
     if(!e.target.closest('svg'))return;
+    if(screen()){if(e.touches.length===2){beginScreenPinch(e.touches);e.preventDefault()}else gesture=null;return}
     if(e.touches.length===2){beginPinch(e.touches);if(gesture)e.preventDefault()}
     else if(e.touches.length===1)gesture=snapshot(e.touches[0].clientX,e.touches[0].clientY);
     else {gesture=null;e.preventDefault()}
   },{passive:false});
   wrap.addEventListener('touchmove',e=>{
     if(!gesture||gesture.data!==inlineChartData.get(wrap)||gesture.revision!==gesture.data.gestureRevision){gesture=null;return}
+    if(gesture.mode==='screenpinch'&&e.touches.length===2){
+      const [a,b]=e.touches,x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2,distance=Math.max(12,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));e.preventDefault();
+      setInlineScreenZoom(id,gesture.zoom*distance/gesture.distance,{x:x-gesture.rect.left,y:y-gesture.rect.top,sourceX:gesture.sourceX,sourceY:gesture.sourceY},false);beginScreenPinch(e.touches);return;
+    }
+    if(gesture.mode==='screenpan'&&e.touches.length===1){const p=e.touches[0],viewport=wrap.querySelector('.inline-chart-viewport');e.preventDefault();viewport.scrollLeft=gesture.left+gesture.x-p.clientX;viewport.scrollTop=gesture.top+gesture.y-p.clientY;gesture=screenSnapshot(p.clientX,p.clientY,'screenpan');return}
     if(e.touches.length===2&&gesture.mode==='pinch'){
       const [a,b]=e.touches,mid=(a.clientX+b.clientX)/2,distance=Math.max(12,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
       const total=gesture.data.candles.length,count=Math.max(Math.min(8,total),Math.min(total,gesture.count*gesture.distance/distance));
@@ -2052,18 +2122,19 @@ function bindInlineChartGestures(wrap){
     }
   },{passive:false});
   wrap.addEventListener('touchend',e=>{
+    if(screen()){rememberInlineScreen(panel);if(e.touches.length===2)beginScreenPinch(e.touches);else if(gesture&&e.touches.length===1)gesture=screenSnapshot(e.touches[0].clientX,e.touches[0].clientY,'screenpan');else gesture=null;return}
     if(!gesture)return;const mode=gesture.mode;if(!mode&&e.changedTouches?.length)hover(e.changedTouches[0].clientX);
     if(e.touches.length===2)beginPinch(e.touches);
     else if(e.touches.length===1){const p=e.touches[0];gesture=snapshot(p.clientX,p.clientY);if(gesture)gesture.mode=mode==='pinch'||mode==='pan'?'pan':null}
     else gesture=null;
   },{passive:true});
-  wrap.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
-  wrap.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||!e.target.closest('svg'))return;gesture=snapshot(e.clientX,e.clientY);wrap.setPointerCapture?.(e.pointerId)});
-  wrap.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!gesture||gesture.mode==='pinch')return;if(gesture.data!==inlineChartData.get(wrap)){gesture=null;return}setInlineViewport(wrap,gesture.start-(e.clientX-gesture.x)/gesture.geometry.width*gesture.count,gesture.count,true);gesture=snapshot(e.clientX,e.clientY)});
+  wrap.addEventListener('touchcancel',()=>{gesture=null;if(screen())rememberInlineScreen(panel)},{passive:true});
+  wrap.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||!e.target.closest('svg'))return;gesture=screen()?screenSnapshot(e.clientX,e.clientY,'screenpan'):snapshot(e.clientX,e.clientY);wrap.setPointerCapture?.(e.pointerId)});
+  wrap.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!gesture||gesture.mode==='pinch')return;if(gesture.data!==inlineChartData.get(wrap)||gesture.revision!==gesture.data.gestureRevision){gesture=null;return}if(gesture.mode==='screenpan'){const v=wrap.querySelector('.inline-chart-viewport');v.scrollLeft=gesture.left+gesture.x-e.clientX;v.scrollTop=gesture.top+gesture.y-e.clientY;gesture=screenSnapshot(e.clientX,e.clientY,'screenpan');return}setInlineViewport(wrap,gesture.start-(e.clientX-gesture.x)/gesture.geometry.width*gesture.count,gesture.count,true);gesture=snapshot(e.clientX,e.clientY)});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(type,e=>{if(e.pointerType!=='touch')gesture=null});
-  wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;const data=inlineChartData.get(wrap);if(!data?.view)return;e.preventDefault();const {start,count}=data.view,delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?data.height:1),next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,count*Math.exp(Math.max(-120,Math.min(120,delta))*.008)));setInlineViewport(wrap,start+fraction(e.clientX)*(count-next),next,true)},{passive:false});
+  wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;const data=inlineChartData.get(wrap);if(!data?.view)return;e.preventDefault();const {start,count}=data.view,delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?data.height:1);if(screen()){const r=wrap.querySelector('.inline-chart-viewport').getBoundingClientRect();setInlineScreenZoom(id,inlineScreenSettings(panel).zoom*Math.exp(-Math.max(-120,Math.min(120,delta))*.008),{x:e.clientX-r.left,y:e.clientY-r.top});return}const next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,count*Math.exp(Math.max(-120,Math.min(120,delta))*.008)));setInlineViewport(wrap,start+fraction(e.clientX)*(count-next),next,true)},{passive:false});
   wrap.tabIndex=0;wrap.setAttribute('aria-label','거래 차트. 더하기·빼기 키로 캔들 확대·축소, 좌우 방향키로 이동');
-  wrap.addEventListener('keydown',e=>{const action={'+':'in','=':'in','-':'out',ArrowLeft:'prev',ArrowRight:'next',Home:'trade'}[e.key];if(action){e.preventDefault();inlineChartAction(wrap.id.slice(5),action)}});
+  wrap.addEventListener('keydown',e=>{if(screen()){const v=wrap.querySelector('.inline-chart-viewport');if(['+','=','-'].includes(e.key)){e.preventDefault();setInlineScreenZoom(id,inlineScreenSettings(panel).zoom+(e.key==='-'?-.1:.1))}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();if(e.key==='Home'){v.scrollLeft=0;v.scrollTop=0}else{v.scrollLeft+=e.key==='ArrowLeft'?-60:e.key==='ArrowRight'?60:0;v.scrollTop+=e.key==='ArrowUp'?-60:e.key==='ArrowDown'?60:0}}return}const action={'+':'in','=':'in','-':'out',ArrowLeft:'prev',ArrowRight:'next',Home:'trade'}[e.key];if(action){e.preventDefault();inlineChartAction(id,action)}});
 }
 function fitInlineChart(id){
   const panel=document.getElementById('c-'+id),wrap=document.getElementById('wrap-'+id);if(!panel?.classList.contains('show')||!wrap)return;
@@ -2074,8 +2145,9 @@ function toggleInlineChartSize(id){
   if(document.fullscreenElement)return;
   const panel=document.getElementById('c-'+id),wrap=document.getElementById('wrap-'+id);if(!panel||!wrap)return;
   const large=panel.dataset.chartSize!=='large';panel.dataset.chartSize=large?'large':'normal';
+  panel.dataset.screenZoom=large?'1.8':'1';panel.dataset.screenMode=large?'screen':'candles';
   const button=panel.querySelector('[data-inline-size]');if(button){button.textContent=large?'기본 크기':'크게 보기';button.setAttribute('aria-pressed',String(large))}
-  renderInlineChart(wrap);fitInlineChart(id);
+  renderInlineChart(wrap,true);rememberInlineScreen(panel);fitInlineChart(id);
 }
 function queueInlineChartReflow(fit=false){
   if(fit){
@@ -2104,6 +2176,7 @@ function toggleChart(id){
 }
 function buildChartPanel(id,el,loadChart=true){
   activeShotId=id;
+  if(!el.dataset.screenZoom){let saved={};try{saved=JSON.parse(localStorage.getItem('coinInlineScreen_v1')||'{}')||{}}catch{}el.dataset.screenZoom=String(saved.zoom||1);el.dataset.screenHeight=String(saved.height||0);el.dataset.screenMode=saved.mode==='screen'?'screen':'candles'}
   const t=trades.find(x=>x.id===id);
   el.dataset.tradeStamp=(t&&(t.updatedAt||t.date))||'';
   const src=localStorage.getItem('coinChartSrc')||'okx';
@@ -2124,12 +2197,16 @@ function buildChartPanel(id,el,loadChart=true){
       '<input type="file" id="file-'+id+'" accept="image/*" style="display:none" onchange="onShotPick(event,\''+id+'\')">'+
     '</div>'+
     tfRow+
-    '<div class="inline-chart-nav" hidden>'+[['in','＋ 확대'],['out','− 축소'],['prev','이전'],['next','이후'],['trade','내 매매'],['all','전체']].map(([action,label])=>'<button class="mini-btn" data-chart-action="'+action+'" onclick="inlineChartAction(\''+id+'\',\''+action+'\')">'+label+'</button>').join('')+'<span data-inline-count></span><small>두 손가락으로 캔들 확대·축소 · 한 손가락으로 좌우 이동</small></div>'+
+    '<div class="inline-chart-nav" hidden>'+[['in','＋ 캔들'],['out','− 캔들'],['prev','이전'],['next','이후'],['trade','내 매매'],['all','전체']].map(([action,label])=>'<button class="mini-btn" data-chart-action="'+action+'" onclick="inlineChartAction(\''+id+'\',\''+action+'\')">'+label+'</button>').join('')+'<span data-inline-count></span><small data-inline-hint>두 손가락으로 캔들 확대·축소 · 한 손가락으로 좌우 이동</small></div>'+
+    '<div class="inline-screen-tools" hidden><label class="inline-screen-zoom">화면 크기 <input type="range" data-screen-zoom min="100" max="300" step="1" value="100" aria-label="차트 화면 배율" oninput="setInlineScreenZoom(\''+id+'\',this.value/100)"><output data-screen-percent>100%</output><button class="mini-btn" type="button" onclick="event.preventDefault();resetInlineScreen(\''+id+'\')">기본</button></label>'+
+    '<span>손가락</span>'+[['candles','캔들 조작'],['screen','화면 조작']].map(([mode,label])=>'<button class="mini-btn" data-screen-mode-button="'+mode+'" aria-pressed="'+(mode==='candles')+'" onclick="setInlineScreenMode(\''+id+'\',\''+mode+'\')">'+label+'</button>').join('')+
+    '<details><summary>높이 조절</summary><label class="inline-screen-height">높이 <input type="range" data-screen-height min="240" max="1000" step="10" aria-label="차트 화면 높이" oninput="setInlineScreenHeight(\''+id+'\',this.value)"><output data-screen-height-value>자동</output><button class="mini-btn" type="button" onclick="event.preventDefault();setInlineScreenHeight(\''+id+'\',0)">자동</button></label></details></div>'+
     '<div class="chart-wrap" id="wrap-'+id+'"><div class="chart-msg">차트 불러오는 중…</div></div>'+
     '<div class="shot" id="shot-'+id+'"></div>';
   if(loadChart)loadCandles(id);
   else document.getElementById('wrap-'+id).innerHTML='<div class="chart-msg">저장한 복기 화면은 아래 스크린샷에서 확인하세요. <button class="mini-btn" onclick="reloadChart(\''+id+'\')">거래 차트 보기</button></div>';
   renderShot(id);
+  el.querySelector('[data-screen-zoom]')?.addEventListener('wheel',e=>{e.preventDefault();setInlineScreenZoom(id,inlineScreenSettings(el).zoom+(e.deltaY<0?.1:-.1))},{passive:false});
 }
 function setTf(id,tf){
   chartTf[id]=tf;
@@ -3596,7 +3673,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.3',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.4',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}
