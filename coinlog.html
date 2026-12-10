@@ -369,6 +369,10 @@
 
 .trade-organization{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}.trade-organization label{display:flex;align-items:center;gap:8px;color:#b2bfd0}.trade-organization select{padding:10px;background:#202733;color:#e5ebf4;border:1px solid #3d4959;border-radius:8px}.trade-range{border:1px solid #375951;border-radius:12px;background:#14221f;margin-bottom:16px;overflow:hidden}.trade-range summary{cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:18px;list-style:revert}.trade-range summary::before{content:'▸';color:#7bddba}.trade-range[open] summary::before{content:'▾'}.trade-range summary small{flex-basis:100%;color:#a0b4ac}.group-tag{background:#24483c;color:#8fe1c1;font-size:11px;padding:3px 7px;border-radius:5px}.group-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 18px 12px}.group-actions span{font-size:12px;color:#b5c7bf}.trade-range>.group-help{padding:0 18px}.trade-range [data-group-children]{padding:0 12px}.trade-range .trade{background:#191e28}.trade-group-dialog{color:#e4eaf2;background:#171d28;border:1px solid #3b4d62;border-radius:15px;padding:22px;width:min(680px,calc(100vw - 24px));max-height:88dvh;overflow:auto}.trade-group-dialog::backdrop{background:#000b}.trade-group-dialog header,.trade-group-dialog footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.trade-group-dialog header{justify-content:space-between}.trade-group-dialog h2{font-size:20px;margin:0}.trade-group-dialog button{cursor:pointer;border:1px solid #43536a;background:#263345;color:#e4eaf2;padding:10px 14px;border-radius:7px}.trade-group-dialog .btn-primary{background:#d8a33e;color:#171d28}.trade-group-dialog input:not([type=checkbox]),.trade-group-dialog select{padding:10px;background:#101722;color:#e4eaf2;border:1px solid #455971;border-radius:7px;max-width:100%}.group-name{display:block;margin-top:18px}.group-name input{display:block;width:100%;margin-top:8px}.group-help{color:#a9b6c8;font-size:12px;line-height:1.8;margin:12px 0}.group-gap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.group-candidates{display:grid;gap:9px;margin-top:14px;max-height:48dvh;overflow:auto}.trade-group-dialog .group-candidate{display:flex;align-items:flex-start;gap:8px;flex-direction:column;text-align:left;background:#1c2b2c;border-color:#376454}.group-candidate small{color:#a9bbb8}.group-candidate>span{color:#80d9ba}.group-selection{max-height:45dvh;overflow:auto;margin:14px 0;border-block:1px solid #344050}.group-choice{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #2c3646;cursor:pointer}.group-choice input{width:20px;height:20px;accent-color:#65c9a8;flex-shrink:0}.group-choice span{display:flex;flex-direction:column;gap:5px}.group-choice small{color:#9eafc3}.trade-group-dialog footer{justify-content:flex-end}.trade-group-dialog [data-group-selected]{margin-right:auto;color:#86d7ba}.trade-group-dialog [data-group-error]{color:#ff9fa8;font-size:13px}.trade-group-dialog :focus-visible{outline:2px solid #72d9b8;outline-offset:3px}
 
+
+.inline-chart-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}.inline-chart-nav[hidden]{display:none}.inline-chart-nav small{flex-basis:100%;color:var(--muted);font-size:11px}.inline-chart-nav [data-inline-count]{font:11px monospace;color:var(--muted)}.inline-chart-nav button{min-height:34px}.inline-chart-nav button:disabled{opacity:.35}.chart-wrap[data-gestures]{touch-action:pan-y;user-select:none}.chart-wrap[data-gestures] svg{cursor:grab}.chart-wrap[data-gestures]:active svg{cursor:grabbing}.chart-wrap:focus-visible{outline:2px solid #67ccb2;outline-offset:3px}
+.trade-group-card{border:1px solid #375951;border-radius:12px;background:#14221f;margin-bottom:16px;overflow:hidden}.trade-group-card>.trade-range{border:0;border-radius:0;margin:0}.group-shots{padding:14px 18px;border-top:1px solid #345047}.group-shots>p{font-size:12px;line-height:1.7;color:#a0b4ac;margin:8px 0}.group-shots-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;color:#c5e2d5}.group-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}.group-shot-item{padding:0;border:1px solid #41594f;background:#101722;border-radius:8px;color:#b5c7bf;overflow:hidden;cursor:zoom-in;height:160px;min-width:0}.group-shot-item img{width:100%;height:100%;object-fit:contain;display:block}.trade-returned{outline:2px solid #68c4aa;outline-offset:2px}
+@media(max-width:600px){.inline-chart-nav button{min-height:40px;padding:8px 10px}.group-shots{padding:12px}.group-shot-grid{grid-template-columns:1fr}.group-shot-item{height:180px}}
 </style>
 <link rel="stylesheet" href="review.css">
 </head>
@@ -609,7 +613,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.10.0 · 매매 구간 · 목록 숨기기 12/05</span>
+  <span>Coinlog Review 0.10.1 · 캔들 확대 · 수정 위치 유지 · 구간 사진 12/10</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -709,7 +713,8 @@ function recordActivity(stage,duration){activityEvents.push({stage,elapsedMs:Mat
 let trades=load();
 let tradeTombstones=loadObj(TRADE_TOMB_KEY);
 let shotTombstones=loadObj(SHOT_TOMB_KEY);
-let editId=null;
+let editId=null,editListReturnContext=null;
+let listRestoreSequence=0;
 let importRunning=false;
 // hex colors for SVG (CSS var() does not work in SVG presentation attributes)
 const C={bg:'#13151b',panel2:'#21252f',line:'#2b303c',line2:'#373d4b',ink:'#e9e7e1',faint:'#5b6271',gold:'#d8a443',jade:'#43b581',red:'#e5594f',short:'#9b7ede'};
@@ -801,7 +806,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
   document.getElementById('view-'+t.dataset.view).classList.add('active');
-  if(t.dataset.view==='list')renderList();
+  if(t.dataset.view==='list'){const context=editListReturnContext;editListReturnContext=null;if(context)void returnToTrade(context);else renderList()}
   if(t.dataset.view==='stats')renderStats();
 });
 
@@ -941,8 +946,9 @@ document.getElementById('btn-save').onclick=()=>{
   else{trades.unshift(t);toast(quickMode?'추가됨 · 다음 건 입력':'기록 저장됨 — 잘했다')}
   save();saveSyncMeta();clearDraft();scheduleAutoSync('trade-save');
   if(quickMode&&!editing)quickReset();else resetForm();
+  if(editing){editListReturnContext=editListReturnContext||{id:t.id,offset:120,scroll:window.scrollY};document.querySelector('.tab[data-view=list]').click()}
 };
-document.getElementById('btn-reset').onclick=()=>{clearDraft();resetForm();toast('입력 내용 초기화됨')};
+document.getElementById('btn-reset').onclick=()=>{const returning=!!editListReturnContext;clearDraft();resetForm();if(returning)document.querySelector('.tab[data-view=list]').click();toast(returning?'수정을 취소했어요':'입력 내용 초기화됨')};
 
 /* ---------- record modes ---------- */
 let quickMode=false;
@@ -1111,6 +1117,8 @@ bindTimeInput('f-date-t');bindTimeInput('f-exitdate-t');
 /* ---------- edit ---------- */
 function editTrade(id){
   const t=trades.find(x=>x.id===id);if(!t)return;
+  const card=findTradeCard(id);
+  editListReturnContext={id,offset:card?.getBoundingClientRect().top??120,scroll:window.scrollY};
   editId=id;
   document.getElementById('f-symbol').value=t.symbol;
   document.getElementById('f-quantity').value=t.quantity??'';
@@ -1296,7 +1304,7 @@ function renderTradeCard(t){
       (t.thesis?'<span class="nlabel">진입 근거</span><p>'+esc(t.thesis)+'</p>':'')+
       (t.lesson?'<span class="nlabel">교훈</span><p>'+esc(t.lesson)+'</p>':'')+
       '</div>':'';
-    return '<div class="trade">'+
+    return '<div class="trade" data-trade-id="'+esc(t.id)+'">'+
       '<div class="trade-top"><span class="sym">'+esc(t.symbol)+'</span>'+
       '<span class="dir '+t.dir+'">'+(t.dir==='long'?'롱':'숏')+'</span>'+
       '<span class="pnl '+cls+'">'+fmt(g)+'%</span>'+
@@ -1308,7 +1316,7 @@ function renderTradeCard(t){
       '<button class="link" onclick="openReview(\''+t.id+'\')">복기 작업실</button>'+
       '<button class="link" onclick="toggleChart(\''+t.id+'\')">차트</button>'+ 
       (notes?'<button class="link" onclick="document.getElementById(\'n-'+t.id+'\').classList.toggle(\'show\')">근거·교훈 보기</button>':'')+
-      '<button class="link" onclick="editTrade(\''+t.id+'\')">수정</button>'+
+      '<button class="link" data-edit-trade onclick="editTrade(\''+t.id+'\')">수정</button>'+
       '<button class="link" onclick="setTradeHidden(\''+t.id+'\','+(!tradeHidden(t))+')">'+(tradeHidden(t)?'숨김 해제':'목록에서 숨기기')+'</button>'+
       '<button class="link del" onclick="delTrade(\''+t.id+'\')">삭제</button>'+
       '</div>'+
@@ -1433,10 +1441,31 @@ function tradeListUnits(rows){
   for(const t of rows){const id=tradeGroupId(t);if(!id){units.push({rows:[t],time:Date.parse(t.date)});continue}if(!groups.has(id)){const unit={id,rows:[],time:0};groups.set(id,unit);units.push(unit)}const unit=groups.get(id);unit.rows.push(t);unit.time=Math.max(unit.time,Date.parse(t.date))}
   return units.sort((a,b)=>b.time-a.time);
 }
+function findTradeCard(id){return [...document.querySelectorAll('[data-trade-id]')].find(el=>el.dataset.tradeId===id)}
+async function returnToTrade(context){
+  const sequence=++listRestoreSequence,units=tradeListUnits(filteredTradeRows()),unitIndex=units.findIndex(u=>u.rows.some(t=>t.id===context.id));
+  // A changed trade date can move the same stable ID onto another page.
+  if(unitIndex>=0)listPage=Math.floor(unitIndex/LIST_PAGE_SIZE);
+  await renderList();
+  if(sequence!==listRestoreSequence||!document.getElementById('view-list').classList.contains('active'))return;
+  const unit=units[unitIndex];
+  if(unit?.id){const details=[...document.querySelectorAll('[data-trade-group]')].find(el=>el.dataset.tradeGroup===unit.id);if(details){details.open=true;mountTradeGroup(details,unit)}}
+  requestAnimationFrame(()=>{
+    if(sequence!==listRestoreSequence||!document.getElementById('view-list').classList.contains('active'))return;
+    const card=findTradeCard(context.id);
+    if(card){
+      const header=document.querySelector('.app-header')?.getBoundingClientRect().height||90;
+      const offset=Math.max(header+12,Math.min(context.offset??header+12,window.innerHeight-120));
+      window.scrollTo({top:Math.max(0,window.scrollY+card.getBoundingClientRect().top-offset),behavior:'instant'});
+      card.classList.add('trade-returned');card.querySelector('[data-edit-trade]')?.focus({preventScroll:true});
+    }else{window.scrollTo({top:context.scroll||0,behavior:'instant'});toast('수정한 거래는 현재 조회 조건에서 제외됐어요. 기간·필터를 바꾸면 볼 수 있어요.')}
+  });
+}
+function mountTradeGroup(details,unit){if(details.open&&!details.dataset.loaded&&unit){details.querySelector('[data-group-children]').innerHTML=unit.rows.map(renderTradeCard).join('');details.dataset.loaded='1'}}
 function renderTradeUnit(unit){
   if(!unit.id)return renderTradeCard(unit.rows[0]);
   const all=groupMembers(unit.id),amounts=all.map(realizedValue).filter(v=>v!==null),sum=amounts.reduce((a,b)=>a+b,0);
-  return '<details class="trade-range" data-trade-group="'+unit.id+'"><summary><span class="group-tag">매매 구간</span><b>'+esc(groupTitle(all))+'</b><span>'+unit.rows.length+' / '+all.length+'건</span><small>'+esc(groupTimeLabel(all))+'</small></summary><div class="group-actions"><button class="mini-btn" onclick="openGroupReview(\''+unit.id+'\')">구간 복기</button><button class="mini-btn" onclick="openGroupDialog(\''+unit.id+'\')">묶음 편집</button><span>'+ (amounts.length?'실현 손익 '+(sum>=0?'+':'')+sum.toFixed(2)+' USDT ('+amounts.length+'/'+all.length+'건)':'실현 손익 미입력')+'</span></div><p class="group-help">아래에는 현재 조회 조건에 맞는 거래만 표시됩니다. 구간 복기에서는 숨긴 거래를 포함한 전체 '+all.length+'건을 함께 봅니다.</p><div data-group-children></div></details>';
+  return '<section class="trade-group-card"><details class="trade-range" data-trade-group="'+unit.id+'"><summary><span class="group-tag">매매 구간</span><b>'+esc(groupTitle(all))+'</b><span>'+unit.rows.length+' / '+all.length+'건</span><small>'+esc(groupTimeLabel(all))+'</small></summary><div class="group-actions"><button class="mini-btn" onclick="openGroupReview(\''+unit.id+'\')">구간 복기</button><button class="mini-btn" onclick="openGroupDialog(\''+unit.id+'\')">묶음 편집</button><span>'+ (amounts.length?'실현 손익 '+(sum>=0?'+':'')+sum.toFixed(2)+' USDT ('+amounts.length+'/'+all.length+'건)':'실현 손익 미입력')+'</span></div><p class="group-help">아래에는 현재 조회 조건에 맞는 거래만 표시됩니다. 구간 복기에서는 숨긴 거래를 포함한 전체 '+all.length+'건을 함께 봅니다.</p><div data-group-children></div></details><div class="group-shots" data-group-shots="'+unit.id+'" aria-label="구간 스크린샷"><p>스크린샷 확인 중…</p></div></section>';
 }
 function openGroupReview(id,selectedId=null,view=null,market={}){
   const rows=groupMembers(id);if(!rows.length)return;
@@ -1470,6 +1499,7 @@ function renderList(){
   if(!document.getElementById('view-list').classList.contains('active'))return;
   buildEmoFilter();
   const box=document.getElementById('trade-list');
+  box.querySelectorAll('[data-group-shots]').forEach(el=>groupShotObserver?.unobserve(el));
   const openGroups=new Set([...box.querySelectorAll('[data-trade-group][open]')].map(el=>el.dataset.tradeGroup));
   const openCharts=new Map();
   box.querySelectorAll('.trade-chart.show').forEach(panel=>{
@@ -1510,20 +1540,25 @@ function renderList(){
   }
   box.innerHTML=rows.map(renderTradeUnit).join('');
   box.querySelectorAll('[data-trade-group]').forEach(details=>{
-    const mount=()=>{if(details.open&&!details.dataset.loaded){const unit=units.find(u=>u.id===details.dataset.tradeGroup);details.querySelector('[data-group-children]').innerHTML=unit.rows.map(renderTradeCard).join('');details.dataset.loaded='1'}};
+    const mount=()=>mountTradeGroup(details,units.find(u=>u.id===details.dataset.tradeGroup));
     details.addEventListener('toggle',mount);if(openGroups.has(details.dataset.tradeGroup)){details.open=true;mount()}
   });
   for(const [id,panel] of openCharts){
     const placeholder=document.getElementById('c-'+id);if(!placeholder)continue;
     placeholder.replaceWith(panel);
     const t=trades.find(x=>x.id===id),stamp=(t&&(t.updatedAt||t.date))||'';
-    if(panel.dataset.tradeStamp!==stamp){buildChartPanel(id,panel);panel.dataset.loaded='1'}
+    if(panel.dataset.tradeStamp!==stamp){
+      const wrap=document.getElementById('wrap-'+id),data=inlineChartData.get(wrap);
+      if(data&&['symbol','date','exitDate','tf'].every(key=>data.trade[key]===t[key])){data.trade=t;panel.dataset.tradeStamp=stamp;renderInlineChart(wrap,true);renderShot(id)}
+      else{buildChartPanel(id,panel);panel.dataset.loaded='1'}
+    }
     else{renderShot(id);const wrap=document.getElementById('wrap-'+id);if(wrap)renderInlineChart(wrap)}
   }
   for(const id of openNotes){const note=document.getElementById('n-'+id);if(note)note.classList.add('show')}
+  return Promise.all([...box.querySelectorAll('[data-group-shots]')].map(el=>renderGroupShots(el.dataset.groupShots)));
 }
 ['flt-search','flt-dir','flt-result','flt-emo'].forEach(id=>document.getElementById(id).addEventListener('input',renderList));
-function goListPage(page){const total=Number(document.getElementById('list-pagination').dataset.pages)||1;if(!Number.isFinite(page))return;listPage=Math.max(0,Math.min(total-1,Math.floor(page)));renderList();document.getElementById('view-list').scrollIntoView?.({block:'start'})}
+function goListPage(page){listRestoreSequence++;const total=Number(document.getElementById('list-pagination').dataset.pages)||1;if(!Number.isFinite(page))return;listPage=Math.max(0,Math.min(total-1,Math.floor(page)));renderList();document.getElementById('view-list').scrollIntoView?.({block:'start'})}
 document.getElementById('list-first').onclick=()=>goListPage(0);
 document.getElementById('list-prev').onclick=()=>goListPage(listPage-1);
 document.getElementById('list-next').onclick=()=>goListPage(listPage+1);
@@ -1855,7 +1890,7 @@ function addShot(id,data,options={}){
     await saveShots(id,arr);
     if(shotTombstones[id])delete shotTombstones[id][imgId];
     saveSyncMeta();try{localStorage.removeItem('shot_'+id)}catch(e){}
-    scheduleAutoSync('shot-add');return {id:imgId,added:true};
+    refreshGroupShotsForTrade(id);scheduleAutoSync('shot-add');return {id:imgId,added:true};
   });
   shotWriteQueue.set(id,pending);
   const cleanup=()=>{if(shotWriteQueue.get(id)===pending)shotWriteQueue.delete(id)};
@@ -1865,7 +1900,8 @@ async function addReviewShot(id,data){
   if(typeof data!=='string'||!/^data:image\/(png|webp);base64,/.test(data))throw new Error('차트 이미지를 만들지 못했어요');
   return addShot(id,data,{id:'review-'+await shaHex(data)});
 }
-async function showReviewScreenshot(id){
+async function showReviewScreenshot(id,groupId=null){
+  if(groupId){const gallery=[...document.querySelectorAll('[data-group-shots]')].find(el=>el.dataset.groupShots===groupId);if(gallery){await renderGroupShots(groupId);gallery.scrollIntoView?.({block:'center',behavior:'smooth'});return}}
   const panel=document.getElementById('c-'+id);if(!panel)return;
   panel.classList.add('show');activeShotId=id;
   if(!panel.dataset.loaded){buildChartPanel(id,panel,false);panel.dataset.loaded='1'}
@@ -1887,13 +1923,14 @@ function encodeNewShot(img,original){
 }
 
 // Reflow cached preview candles locally; widening the page must not scale up the SVG text or height.
-const inlineChartData=new WeakMap();
+const inlineChartData=new WeakMap(),inlineChartRequests=new WeakMap();
 let inlineChartResizeTimer=null;
 let inlineChartFitTarget=null;
 function inlineChartSize(wrap){
   const panel=wrap.closest('.trade-chart'),header=document.querySelector('.app-header'),tools=panel?.querySelector('.chart-tools'),timeframes=panel?.querySelector('.tf-row');
   const viewport=Math.max(240,window.innerHeight||768),headerHeight=header?.getBoundingClientRect().height||90;
-  const toolsHeight=(tools?.getBoundingClientRect().height||32)+(timeframes?.getBoundingClientRect().height||30);
+  const nav=panel?.querySelector('.inline-chart-nav');
+  const toolsHeight=(tools?.getBoundingClientRect().height||32)+(timeframes?.getBoundingClientRect().height||30)+(nav&&!nav.hidden?(nav.getBoundingClientRect().height||0):0);
   const available=Math.max(160,Math.floor(viewport-headerHeight-toolsHeight-96));
   const fullscreen=!!document.fullscreenElement;
   const height=fullscreen?available:Math.min(available,panel?.dataset.chartSize==='large'?760:Math.max(180,Math.min(460,Math.round(viewport*.48))));
@@ -1903,9 +1940,67 @@ function inlineChartSize(wrap){
 function renderInlineChart(wrap,force=false){
   const sizeButton=wrap.closest('.trade-chart')?.querySelector('[data-inline-size]');if(sizeButton)sizeButton.hidden=!!document.fullscreenElement;
   const data=inlineChartData.get(wrap);if(!data)return;
+  const nav=wrap.closest('.trade-chart')?.querySelector('.inline-chart-nav');if(nav)nav.hidden=false;
   const size=inlineChartSize(wrap);wrap.closest('.trade-chart')?.style.setProperty('--inline-chart-scroll-top',size.scrollTop+'px');
   if(!force&&data.width===size.width&&data.height===size.height&&data.fullscreen===size.fullscreen)return;
-  data.width=size.width;data.height=size.height;data.fullscreen=size.fullscreen;wrap.innerHTML=drawCandles(data.candles,data.trade,data.entryMs,data.exitMs,size);
+  data.width=size.width;data.height=size.height;data.fullscreen=size.fullscreen;
+  if(!data.view){const count=size.width<600?Math.min(data.candles.length,Math.max(16,Math.floor((size.width-120)/7))):data.candles.length;data.view={start:0,count};centerInlineTrade(data)}
+  const {start,count}=data.view,visible=data.candles.slice(start,start+count);
+  wrap.innerHTML=drawCandles(visible,data.trade,data.entryMs,data.exitMs,{...size,rsi:data.rsi.slice(start,start+count),interval:data.interval});
+  wrap.dataset.visibleCandles=String(visible.length);wrap.dataset.firstCandle=String(visible[0]?.t||'');
+  bindInlineChartGestures(wrap);
+  const controls=wrap.closest('.trade-chart')?.querySelector('.inline-chart-nav');
+  if(controls){controls.hidden=false;controls.querySelector('[data-inline-count]').textContent=visible.length+' / '+data.candles.length+'봉';for(const [action,disabled] of [['in',count<=Math.min(8,data.candles.length)],['out',count>=data.candles.length],['prev',start<=0],['next',start+count>=data.candles.length]])controls.querySelector('[data-chart-action='+action+']').disabled=disabled}
+
+}
+function centerInlineTrade(data){
+  const index=data.candles.findIndex(c=>c.t>=data.entryMs),center=index<0?data.candles.length-1:Math.max(0,index-(data.candles[index]?.t>data.entryMs?1:0));
+  data.view.start=Math.max(0,Math.min(data.candles.length-data.view.count,Math.round(center-data.view.count*.55)));
+}
+function setInlineViewport(wrap,start,count){
+  const data=inlineChartData.get(wrap);if(!data?.view)return;
+  count=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,Math.round(count)));
+  start=Math.max(0,Math.min(data.candles.length-count,Math.round(start)));
+  if(start===data.view.start&&count===data.view.count)return;
+  data.view={start,count};renderInlineChart(wrap,true);
+}
+function inlineChartAction(id,action){
+  const wrap=document.getElementById('wrap-'+id),data=inlineChartData.get(wrap);if(!data?.view)return;
+  const {start,count}=data.view;
+  if(action==='trade'){centerInlineTrade(data);renderInlineChart(wrap,true);return}
+  if(action==='all'){setInlineViewport(wrap,0,data.candles.length);return}
+  if(action==='prev'||action==='next'){setInlineViewport(wrap,start+(action==='prev'?-1:1)*Math.max(1,Math.round(count*.4)),count);return}
+  const next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,Math.round(count*(action==='in'?.7:1.4))));
+  setInlineViewport(wrap,start+(count-next)/2,next);
+}
+function bindInlineChartGestures(wrap){
+  if(wrap.dataset.gestures)return;wrap.dataset.gestures='1';let gesture=null;
+  const width=()=>Math.max(80,(inlineChartData.get(wrap)?.width||wrap.clientWidth)-120);
+  const snapshot=(x,y)=>{const data=inlineChartData.get(wrap);return data?.view?{x,y,...data.view,mode:null}:null};
+  const fraction=x=>Math.max(0,Math.min(1,(x-wrap.getBoundingClientRect().left-8)/width()));
+  wrap.addEventListener('touchstart',e=>{
+    if(e.touches.length===2){const [a,b]=e.touches;gesture=snapshot((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);if(gesture){gesture.mode='pinch';gesture.distance=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));gesture.anchor=gesture.start+fraction(gesture.x)*gesture.count;e.preventDefault()}}
+    else if(e.touches.length===1)gesture=snapshot(e.touches[0].clientX,e.touches[0].clientY);
+  },{passive:false});
+  wrap.addEventListener('touchmove',e=>{
+    if(!gesture)return;
+    if(e.touches.length===2&&gesture.mode==='pinch'){
+      const [a,b]=e.touches,mid=(a.clientX+b.clientX)/2,distance=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+      const total=inlineChartData.get(wrap)?.candles.length;if(!total){gesture=null;return}const count=Math.max(Math.min(8,total),Math.min(total,gesture.count*gesture.distance/distance));
+      e.preventDefault();setInlineViewport(wrap,gesture.anchor-fraction(mid)*count,count);return;
+    }
+    if(e.touches.length!==1||gesture.mode==='pinch')return;
+    const dx=e.touches[0].clientX-gesture.x,dy=e.touches[0].clientY-gesture.y;
+    if(!gesture.mode){if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;gesture.mode=Math.abs(dx)>Math.abs(dy)?'pan':'scroll'}
+    if(gesture.mode==='pan'){e.preventDefault();setInlineViewport(wrap,gesture.start-dx/width()*gesture.count,gesture.count)}
+  },{passive:false});
+  for(const type of ['touchend','touchcancel'])wrap.addEventListener(type,()=>{gesture=null},{passive:true});
+  wrap.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||!e.target.closest('svg'))return;gesture=snapshot(e.clientX,e.clientY);wrap.setPointerCapture?.(e.pointerId)});
+  wrap.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!gesture||gesture.mode==='pinch')return;setInlineViewport(wrap,gesture.start-(e.clientX-gesture.x)/width()*gesture.count,gesture.count)});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(type,e=>{if(e.pointerType!=='touch')gesture=null});
+  wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;const data=inlineChartData.get(wrap);if(!data?.view)return;e.preventDefault();const {start,count}=data.view,next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,count*Math.exp(e.deltaY*.008)));setInlineViewport(wrap,start+fraction(e.clientX)*(count-next),next)},{passive:false});
+  wrap.tabIndex=0;wrap.setAttribute('aria-label','거래 차트. 더하기·빼기 키로 캔들 확대·축소, 좌우 방향키로 이동');
+  wrap.addEventListener('keydown',e=>{const action={'+':'in','=':'in','-':'out',ArrowLeft:'prev',ArrowRight:'next',Home:'trade'}[e.key];if(action){e.preventDefault();inlineChartAction(wrap.id.slice(5),action)}});
 }
 function fitInlineChart(id){
   const panel=document.getElementById('c-'+id),wrap=document.getElementById('wrap-'+id);if(!panel?.classList.contains('show')||!wrap)return;
@@ -1966,6 +2061,7 @@ function buildChartPanel(id,el,loadChart=true){
       '<input type="file" id="file-'+id+'" accept="image/*" style="display:none" onchange="onShotPick(event,\''+id+'\')">'+
     '</div>'+
     tfRow+
+    '<div class="inline-chart-nav" hidden>'+[['in','＋ 확대'],['out','− 축소'],['prev','이전'],['next','이후'],['trade','내 매매'],['all','전체']].map(([action,label])=>'<button class="mini-btn" data-chart-action="'+action+'" onclick="inlineChartAction(\''+id+'\',\''+action+'\')">'+label+'</button>').join('')+'<span data-inline-count></span><small>두 손가락 확대 · 좌우로 밀어 이동</small></div>'+
     '<div class="chart-wrap" id="wrap-'+id+'"><div class="chart-msg">차트 불러오는 중…</div></div>'+
     '<div class="shot" id="shot-'+id+'"></div>';
   if(loadChart)loadCandles(id);
@@ -1992,6 +2088,9 @@ function reloadChart(id){const w=document.getElementById('wrap-'+id);if(w)w.inne
 async function loadCandles(id){
   const t=trades.find(x=>x.id===id);const wrap=document.getElementById('wrap-'+id);
   if(!t||!wrap)return;
+  const request={};inlineChartRequests.set(wrap,request);inlineChartData.delete(wrap);
+  const nav=wrap.closest('.trade-chart')?.querySelector('.inline-chart-nav');if(nav)nav.hidden=true;
+  const current=()=>wrap.isConnected&&inlineChartRequests.get(wrap)===request;
   const src=localStorage.getItem('coinChartSrc')||'okx';
   const proxy=localStorage.getItem('coinProxy')||'';
   const wrapUrl=u=>proxy?(proxy.includes('{url}')?proxy.replace('{url}',encodeURIComponent(u)):proxy+u):u;
@@ -2025,9 +2124,11 @@ async function loadCandles(id){
       candles=d.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
     }
     if(!candles||!candles.length)throw new Error('데이터 없음');
-    inlineChartData.set(wrap,{candles,trade:t,entryMs,exitMs});renderInlineChart(wrap,true);
+    if(!current())return;
+    inlineChartData.set(wrap,{candles,trade:t,entryMs,exitMs,interval:iv,rsi:computeRSI(candles.map(c=>c.c),14)});renderInlineChart(wrap,true);
     const panel=wrap.closest('.trade-chart');if(panel?.dataset.fitRequested){fitInlineChart(id);delete panel.dataset.fitRequested}
   }catch(e){
+    if(!current())return;
     wrap.innerHTML='<div class="chart-msg">캔들을 못 불러왔어요 ('+esc(e.message)+').<br>'+
       esc(t.symbol)+' 선물이 해당 거래소에 있는지 확인하거나, 위에서 데이터 소스를 바꿔보세요.<br>'+
       'CORS로 막히면 위 <b>프록시</b>에 Cloudflare Worker 주소를 넣거나, 아래 <b>스크린샷 첨부</b>로 차트를 직접 넣으면 됩니다.</div>';
@@ -2067,7 +2168,7 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
     const col=c.c>=c.o?C.jade:C.red;const x=X(i);
     body+='<line x1="'+x.toFixed(1)+'" y1="'+Y(c.h).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+Y(c.l).toFixed(1)+'" stroke="'+col+'" stroke-width="1"/>';
     const yo=Y(c.o),yc=Y(c.c),top=Math.min(yo,yc),hgt=Math.max(1,Math.abs(yo-yc));
-    body+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" fill="'+col+'"/>';
+    body+='<rect data-candle="'+c.t+'" x="'+(x-bw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" fill="'+col+'"/>';
   });
   const vmax=Math.max(...candles.map(c=>c.v||0),1);
   const volZone=(CH-padT-cPadB)*0.22, volBase=CH-cPadB;
@@ -2083,7 +2184,7 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
   }
   // RSI(14) subpanel
   const closes=candles.map(c=>c.c);
-  const rsi=computeRSI(closes,14);
+  const rsi=size.rsi||computeRSI(closes,14);
   const rPad=8,rsiCol='#a6b1e0';
   const rY=v=>rTop+rPad+(1-v/100)*(RH-2*rPad);
   let rsiSvg='<line x1="'+padL+'" y1="'+rTop.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+rTop.toFixed(1)+'" stroke="'+C.line+'" stroke-width="1"/>';
@@ -2122,15 +2223,17 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
     for(let i=0;i<n;i++){if(candles[i].t<=ms&&(i+1>=n||candles[i+1].t>ms))return i}
     return n-1;
   };
+  const interval=size.interval||(n>1?candles[n-1].t-candles[n-2].t:INT_MS[t.tf]||3600000);
+  const inView=ms=>Number.isFinite(ms)&&ms>=candles[0].t&&ms<candles[n-1].t+interval;
   const eX=X(idxAt(entryMs));
   let xX=null;
   if(exitMs)xX=X(idxAt(exitMs));
   const markers=''; // dashed guides removed — dots mark entry/exit, prices shown on right
   const dot=(x,y,color)=>'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.5" fill="none" stroke="'+color+'" stroke-width="1.8"/>';
   let pts='';
-  if(t.stop)pts+=dot(eX,clampY(t.stop),C.red);
-  if(t.entry)pts+=dot(eX,clampY(t.entry),C.gold);
-  if(exitMs&&t.exit)pts+=dot(xX,clampY(t.exit),exitColor);
+  if(t.stop&&inView(entryMs))pts+=dot(eX,clampY(t.stop),C.red);
+  if(t.entry&&inView(entryMs))pts+=dot(eX,clampY(t.entry),C.gold);
+  if(exitMs&&t.exit&&inView(exitMs))pts+=dot(xX,clampY(t.exit),exitColor);
   const svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="height:'+H+'px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="매매 차트와 RSI">'+vol+body+lines+markers+pts+rsiSvg+'</svg>';
   const legend='<div class="chart-legend">'+
     '<span style="color:'+C.gold+'">○ 진입</span>'+
@@ -2155,6 +2258,38 @@ function bindPaste(){
       }
     }
   });
+}
+let groupShotObserver=null;
+const groupShotLoaders=new WeakMap();
+function queueGroupShotImages(box,load){
+  if(!window.IntersectionObserver){void load();return}
+  if(!groupShotObserver)groupShotObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){groupShotObserver.unobserve(entry.target);groupShotLoaders.get(entry.target)?.()}}},{rootMargin:'200px'});
+  groupShotLoaders.set(box,load);groupShotObserver.observe(box);
+}
+function refreshGroupShotsForTrade(id){const group=tradeGroupId(trades.find(t=>t.id===id)||{});if(group)void renderGroupShots(group)}
+async function renderGroupShots(groupId,limit=3){
+  const box=[...document.querySelectorAll('[data-group-shots]')].find(el=>el.dataset.groupShots===groupId);if(!box)return;
+  const token={};box.shotRenderToken=token;
+  const current=()=>box.isConnected&&box.shotRenderToken===token;
+  let groups;try{groups=await readShotGroups(groupMembers(groupId))}catch(e){if(current())box.textContent='스크린샷을 불러오지 못했어요. 구간 복기에서 다시 확인해 주세요.';return}
+  if(!current())return;
+  const shots=Object.entries(groups).flatMap(([tradeId,items])=>items.map(shot=>({...shot,tradeId}))).sort((a,b)=>(Date.parse(b.updatedAt)||0)-(Date.parse(a.updatedAt)||0));
+  box.replaceChildren();
+  const head=document.createElement('div');head.className='group-shots-head';box.append(head);
+  const label=document.createElement('b');label.textContent='구간 스크린샷'+(shots.length?' · '+shots.length+'장':'');head.append(label);
+  const open=document.createElement('button');open.className='mini-btn';open.textContent='구간 복기';open.onclick=()=>openGroupReview(groupId);head.append(open);
+  if(!shots.length){const hint=document.createElement('p');hint.textContent='구간 복기에서 스크린샷을 저장하면 여기에 표시돼요.';box.append(hint);return}
+  const grid=document.createElement('div');grid.className='group-shot-grid';box.append(grid);const remote=[];
+  for(const shot of shots.slice(0,limit)){
+    const item=document.createElement('button');item.className='group-shot-item';item.type='button';item.setAttribute('aria-label','구간 스크린샷 크게 보기');grid.append(item);
+    const display=data=>{const img=document.createElement('img');img.src=data;img.alt='매매 구간 복기 스크린샷';img.loading='lazy';img.decoding='async';item.replaceChildren(img);item.disabled=false;item.onclick=()=>lightbox(data)};
+    if(r2Ref(shot.data)){item.textContent='사진 불러오는 중…';item.disabled=true;remote.push({shot,item,display})}else display(shot.data);
+  }
+  if(shots.length>limit){const more=document.createElement('button');more.className='mini-btn';more.textContent='스크린샷 더 보기 ('+(shots.length-limit)+'장)';more.onclick=()=>renderGroupShots(groupId,limit+6);box.append(more)}
+  const load=async entry=>{if(!current())return;entry.item.disabled=true;try{const shot=await hydrateShot(entry.shot);if(current())entry.display(shot.data)}catch(e){if(current()){entry.item.disabled=false;entry.item.textContent='사진 다시 불러오기';entry.item.onclick=()=>load(entry)}}};
+  // Use the existing decrypted-photo cache and hydrate only on-screen previews.
+  groupShotObserver?.unobserve(box);
+  if(remote.length)queueGroupShotImages(box,async()=>{for(const entry of remote){if(!current())break;await load(entry)}});
 }
 async function renderShot(id){
   const box=document.getElementById('shot-'+id);if(!box)return;
@@ -2212,7 +2347,7 @@ async function removeShot(id,imgId){
   shotTombstones[id][imgId]=new Date().toISOString();
   if(arr.length){try{await saveShots(id,arr)}catch(e){}}else await idbDel(id);
   try{localStorage.removeItem('shot_'+id)}catch(e){}
-  saveSyncMeta();renderShot(id);scheduleAutoSync('shot-delete');
+  saveSyncMeta();renderShot(id);refreshGroupShotsForTrade(id);scheduleAutoSync('shot-delete');
 }
 function lightbox(src){
   const d=document.createElement('div');d.className='lightbox';
@@ -3365,7 +3500,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.0',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.1',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}
