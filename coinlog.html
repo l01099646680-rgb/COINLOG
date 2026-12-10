@@ -22,6 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="복기노트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
+
 <style>
   :root{
     --bg:#13151b;
@@ -205,7 +206,7 @@
   .tf-btn:hover{color:var(--ink);border-color:var(--faint)}
   .tf-btn.on{background:var(--gold);border-color:var(--gold);color:#1a1300}
   .chart-wrap{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
-  .chart-wrap svg{width:100%;height:clamp(180px,48vh,460px);display:block}
+  .chart-wrap>svg{width:100%;height:clamp(180px,48vh,460px);display:block}
   .chart-msg{padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
   .chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;padding-left:2px;font-size:11px;font-family:var(--mono);color:var(--muted)}
   .chart-legend i{display:inline-block;width:15px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
@@ -370,7 +371,7 @@
 .trade-organization{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}.trade-organization label{display:flex;align-items:center;gap:8px;color:#b2bfd0}.trade-organization select{padding:10px;background:#202733;color:#e5ebf4;border:1px solid #3d4959;border-radius:8px}.trade-range{border:1px solid #375951;border-radius:12px;background:#14221f;margin-bottom:16px;overflow:hidden}.trade-range summary{cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:18px;list-style:revert}.trade-range summary::before{content:'▸';color:#7bddba}.trade-range[open] summary::before{content:'▾'}.trade-range summary small{flex-basis:100%;color:#a0b4ac}.group-tag{background:#24483c;color:#8fe1c1;font-size:11px;padding:3px 7px;border-radius:5px}.group-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 18px 12px}.group-actions span{font-size:12px;color:#b5c7bf}.trade-range>.group-help{padding:0 18px}.trade-range [data-group-children]{padding:0 12px}.trade-range .trade{background:#191e28}.trade-group-dialog{color:#e4eaf2;background:#171d28;border:1px solid #3b4d62;border-radius:15px;padding:22px;width:min(680px,calc(100vw - 24px));max-height:88dvh;overflow:auto}.trade-group-dialog::backdrop{background:#000b}.trade-group-dialog header,.trade-group-dialog footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.trade-group-dialog header{justify-content:space-between}.trade-group-dialog h2{font-size:20px;margin:0}.trade-group-dialog button{cursor:pointer;border:1px solid #43536a;background:#263345;color:#e4eaf2;padding:10px 14px;border-radius:7px}.trade-group-dialog .btn-primary{background:#d8a33e;color:#171d28}.trade-group-dialog input:not([type=checkbox]),.trade-group-dialog select{padding:10px;background:#101722;color:#e4eaf2;border:1px solid #455971;border-radius:7px;max-width:100%}.group-name{display:block;margin-top:18px}.group-name input{display:block;width:100%;margin-top:8px}.group-help{color:#a9b6c8;font-size:12px;line-height:1.8;margin:12px 0}.group-gap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.group-candidates{display:grid;gap:9px;margin-top:14px;max-height:48dvh;overflow:auto}.trade-group-dialog .group-candidate{display:flex;align-items:flex-start;gap:8px;flex-direction:column;text-align:left;background:#1c2b2c;border-color:#376454}.group-candidate small{color:#a9bbb8}.group-candidate>span{color:#80d9ba}.group-selection{max-height:45dvh;overflow:auto;margin:14px 0;border-block:1px solid #344050}.group-choice{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #2c3646;cursor:pointer}.group-choice input{width:20px;height:20px;accent-color:#65c9a8;flex-shrink:0}.group-choice span{display:flex;flex-direction:column;gap:5px}.group-choice small{color:#9eafc3}.trade-group-dialog footer{justify-content:flex-end}.trade-group-dialog [data-group-selected]{margin-right:auto;color:#86d7ba}.trade-group-dialog [data-group-error]{color:#ff9fa8;font-size:13px}.trade-group-dialog :focus-visible{outline:2px solid #72d9b8;outline-offset:3px}
 
 
-.inline-chart-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}.inline-chart-nav[hidden]{display:none}.inline-chart-nav small{flex-basis:100%;color:var(--muted);font-size:11px}.inline-chart-nav [data-inline-count]{font:11px monospace;color:var(--muted)}.inline-chart-nav button{min-height:34px}.inline-chart-nav button:disabled{opacity:.35}.chart-wrap[data-gestures]{touch-action:pan-y;user-select:none}.chart-wrap[data-gestures] svg{cursor:grab}.chart-wrap[data-gestures]:active svg{cursor:grabbing}.chart-wrap:focus-visible{outline:2px solid #67ccb2;outline-offset:3px}
+.inline-chart-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}.inline-chart-nav[hidden]{display:none}.inline-chart-nav small{flex-basis:100%;color:var(--muted);font-size:11px}.inline-chart-nav [data-inline-count]{font:11px monospace;color:var(--muted)}.inline-chart-nav button{min-height:40px;padding:8px 11px;touch-action:manipulation}.inline-chart-nav [data-chart-action="in"],.inline-chart-nav [data-chart-action="out"]{border-color:var(--gold);color:var(--gold);font-weight:700}.inline-chart-nav button:disabled{opacity:.35}.chart-wrap[data-gestures]{touch-action:pan-y;user-select:none}.chart-wrap[data-gestures] svg{cursor:grab}.chart-wrap[data-gestures]:active svg{cursor:grabbing}.chart-wrap:focus-visible{outline:2px solid #67ccb2;outline-offset:3px}
 .trade-group-card{border:1px solid #375951;border-radius:12px;background:#14221f;margin-bottom:16px;overflow:hidden}.trade-group-card>.trade-range{border:0;border-radius:0;margin:0}.group-shots{padding:14px 18px;border-top:1px solid #345047}.group-shots>p{font-size:12px;line-height:1.7;color:#a0b4ac;margin:8px 0}.group-shots-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;color:#c5e2d5}.group-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}.group-shot-item{padding:0;border:1px solid #41594f;background:#101722;border-radius:8px;color:#b5c7bf;overflow:hidden;cursor:zoom-in;height:160px;min-width:0}.group-shot-item img{width:100%;height:100%;object-fit:contain;display:block}.trade-returned{outline:2px solid #68c4aa;outline-offset:2px}
 @media(max-width:600px){.inline-chart-nav button{min-height:40px;padding:8px 10px}.group-shots{padding:12px}.group-shot-grid{grid-template-columns:1fr}.group-shot-item{height:180px}}
 </style>
@@ -613,7 +614,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.10.1 · 캔들 확대 · 수정 위치 유지 · 구간 사진 12/10</span>
+  <span>Coinlog Review 0.10.2 · 부드러운 차트 확대·축소 12/11</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -1943,62 +1944,114 @@ function renderInlineChart(wrap,force=false){
   const nav=wrap.closest('.trade-chart')?.querySelector('.inline-chart-nav');if(nav)nav.hidden=false;
   const size=inlineChartSize(wrap);wrap.closest('.trade-chart')?.style.setProperty('--inline-chart-scroll-top',size.scrollTop+'px');
   if(!force&&data.width===size.width&&data.height===size.height&&data.fullscreen===size.fullscreen)return;
+  if(data.width!==size.width||data.height!==size.height)data.gestureRevision=(data.gestureRevision||0)+1;
   data.width=size.width;data.height=size.height;data.fullscreen=size.fullscreen;
   if(!data.view){const count=size.width<600?Math.min(data.candles.length,Math.max(16,Math.floor((size.width-120)/7))):data.candles.length;data.view={start:0,count};centerInlineTrade(data)}
-  const {start,count}=data.view,visible=data.candles.slice(start,start+count);
-  wrap.innerHTML=drawCandles(visible,data.trade,data.entryMs,data.exitMs,{...size,rsi:data.rsi.slice(start,start+count),interval:data.interval});
+  const {start,count}=data.view,visible=data.candles.slice(Math.floor(start),Math.ceil(start+count));
+  const target=inlinePriceRange(visible,data.trade),now=performance.now();
+  // Ease automatic price changes too: crossing a candle boundary must not jerk the chart vertically.
+  const ease=data.range&&now<(data.motionUntil||0)&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const blend=ease?1-Math.exp(-Math.max(8,Math.min(64,now-(data.rangeAt||now-16)))/55):1;
+  data.range=data.range?{lo:data.range.lo+(target.lo-data.range.lo)*blend,hi:data.range.hi+(target.hi-data.range.hi)*blend}:target;data.rangeAt=now;
+  const pending=Math.max(Math.abs(data.range.lo-target.lo),Math.abs(data.range.hi-target.hi))>(target.hi-target.lo)*.0005;
+  if(!pending)data.range=target;
+  let svg=wrap.querySelector('svg[data-inline-chart]');
+  if(!svg){
+    wrap.innerHTML='<svg data-inline-chart role="img" aria-label="매매 차트와 RSI"><g data-chart-scene pointer-events="none"></g><rect data-chart-touch fill="transparent" pointer-events="all"/></svg><div class="chart-legend"></div>';
+    svg=wrap.querySelector('svg');
+  }
+  svg.setAttribute('viewBox','0 0 '+size.width+' '+size.height);svg.setAttribute('width',size.width);svg.setAttribute('height',size.height);svg.setAttribute('style','height:'+size.height+'px');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  // Keep the SVG and touch target alive across every frame. Replacing a touch target drops later moves on Android.
+  const touch=svg.querySelector('[data-chart-touch]');touch.setAttribute('width',size.width);touch.setAttribute('height',size.height);
+  const drawing=drawCandles(data.candles,data.trade,data.entryMs,data.exitMs,{...size,view:data.view,range:data.range,rsi:data.rsi,interval:data.interval,parts:true});
+  svg.querySelector('[data-chart-scene]').innerHTML=drawing.scene;
+  const legend=wrap.querySelector('.chart-legend');if(legend.innerHTML!==drawing.legend)legend.innerHTML=drawing.legend;
   wrap.dataset.visibleCandles=String(visible.length);wrap.dataset.firstCandle=String(visible[0]?.t||'');
   bindInlineChartGestures(wrap);
   const controls=wrap.closest('.trade-chart')?.querySelector('.inline-chart-nav');
-  if(controls){controls.hidden=false;controls.querySelector('[data-inline-count]').textContent=visible.length+' / '+data.candles.length+'봉';for(const [action,disabled] of [['in',count<=Math.min(8,data.candles.length)],['out',count>=data.candles.length],['prev',start<=0],['next',start+count>=data.candles.length]])controls.querySelector('[data-chart-action='+action+']').disabled=disabled}
-
+  if(controls){controls.hidden=false;controls.querySelector('[data-inline-count]').textContent=Math.round(count)+' / '+data.candles.length+'봉';for(const [action,disabled] of [['in',count<=Math.min(8,data.candles.length)+.0001],['out',count>=data.candles.length-.0001],['prev',start<=.0001],['next',start+count>=data.candles.length-.0001]])controls.querySelector('[data-chart-action='+action+']').disabled=disabled}
+  if(ease&&pending)requestInlineChart(wrap);
+}
+function inlinePriceRange(candles,trade){
+  let lo=Infinity,hi=-Infinity;for(const c of candles){lo=Math.min(lo,c.l);hi=Math.max(hi,c.h)}
+  if(!Number.isFinite(lo)||!Number.isFinite(hi))return {lo:0,hi:1};
+  const cr=hi-lo||Math.abs(hi)*.01||1;
+  for(const p of [trade.entry,trade.stop,trade.exit])if(p&&p<=hi+cr*1.5&&p>=lo-cr*1.5){lo=Math.min(lo,p);hi=Math.max(hi,p)}
+  const pad=(hi-lo)*.08||Math.abs(hi)*.01||1;return {lo:lo-pad,hi:hi+pad};
+}
+function requestInlineChart(wrap){
+  const data=inlineChartData.get(wrap);if(!data||data.frame)return;
+  data.frame=requestAnimationFrame(()=>{data.frame=null;if(wrap.isConnected&&!document.hidden&&inlineChartData.get(wrap)===data)renderInlineChart(wrap,true)});
 }
 function centerInlineTrade(data){
   const index=data.candles.findIndex(c=>c.t>=data.entryMs),center=index<0?data.candles.length-1:Math.max(0,index-(data.candles[index]?.t>data.entryMs?1:0));
   data.view.start=Math.max(0,Math.min(data.candles.length-data.view.count,Math.round(center-data.view.count*.55)));
 }
-function setInlineViewport(wrap,start,count){
+function setInlineViewport(wrap,start,count,queued=false){
   const data=inlineChartData.get(wrap);if(!data?.view)return;
-  count=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,Math.round(count)));
-  start=Math.max(0,Math.min(data.candles.length-count,Math.round(start)));
+  if(!Number.isFinite(start)||!Number.isFinite(count))return;
+  count=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,count));
+  start=Math.max(0,Math.min(data.candles.length-count,start));
   if(start===data.view.start&&count===data.view.count)return;
-  data.view={start,count};renderInlineChart(wrap,true);
+  data.view={start,count};data.motionUntil=performance.now()+240;
+  if(queued)requestInlineChart(wrap);else renderInlineChart(wrap,true);
 }
 function inlineChartAction(id,action){
   const wrap=document.getElementById('wrap-'+id),data=inlineChartData.get(wrap);if(!data?.view)return;
   const {start,count}=data.view;
-  if(action==='trade'){centerInlineTrade(data);renderInlineChart(wrap,true);return}
+  if(action==='trade'){centerInlineTrade(data);data.motionUntil=0;renderInlineChart(wrap,true);return}
   if(action==='all'){setInlineViewport(wrap,0,data.candles.length);return}
   if(action==='prev'||action==='next'){setInlineViewport(wrap,start+(action==='prev'?-1:1)*Math.max(1,Math.round(count*.4)),count);return}
-  const next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,Math.round(count*(action==='in'?.7:1.4))));
+  const next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,count*(action==='in'?.75:1/.75)));
   setInlineViewport(wrap,start+(count-next)/2,next);
 }
 function bindInlineChartGestures(wrap){
   if(wrap.dataset.gestures)return;wrap.dataset.gestures='1';let gesture=null;
-  const width=()=>Math.max(80,(inlineChartData.get(wrap)?.width||wrap.clientWidth)-120);
-  const snapshot=(x,y)=>{const data=inlineChartData.get(wrap);return data?.view?{x,y,...data.view,mode:null}:null};
-  const fraction=x=>Math.max(0,Math.min(1,(x-wrap.getBoundingClientRect().left-8)/width()));
+  const geometry=()=>{
+    const data=inlineChartData.get(wrap),svg=wrap.querySelector('svg[data-inline-chart]'),rect=svg?.getBoundingClientRect(),fallback=wrap.getBoundingClientRect();
+    const scale=rect?.width>0?rect.width/(data?.width||rect.width):1;
+    return {left:(rect?.width>0?rect.left:fallback.left+9)+8*scale,width:Math.max(1,((data?.width||240)-120)*scale)};
+  };
+  const snapshot=(x,y)=>{const data=inlineChartData.get(wrap);return data?.view?{x,y,...data.view,geometry:geometry(),data,revision:data.gestureRevision,mode:null}:null};
+  const fraction=(x,g=geometry())=>Math.max(0,Math.min(1,(x-g.left)/g.width));
+  const beginPinch=touches=>{
+    const [a,b]=touches;gesture=snapshot((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);
+    if(gesture){gesture.mode='pinch';gesture.distance=Math.max(12,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));gesture.anchor=gesture.start+fraction(gesture.x,gesture.geometry)*gesture.count}
+  };
   wrap.addEventListener('touchstart',e=>{
-    if(e.touches.length===2){const [a,b]=e.touches;gesture=snapshot((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);if(gesture){gesture.mode='pinch';gesture.distance=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));gesture.anchor=gesture.start+fraction(gesture.x)*gesture.count;e.preventDefault()}}
+    if(!e.target.closest('svg'))return;
+    if(e.touches.length===2){beginPinch(e.touches);if(gesture)e.preventDefault()}
     else if(e.touches.length===1)gesture=snapshot(e.touches[0].clientX,e.touches[0].clientY);
+    else {gesture=null;e.preventDefault()}
   },{passive:false});
   wrap.addEventListener('touchmove',e=>{
-    if(!gesture)return;
+    if(!gesture||gesture.data!==inlineChartData.get(wrap)||gesture.revision!==gesture.data.gestureRevision){gesture=null;return}
     if(e.touches.length===2&&gesture.mode==='pinch'){
-      const [a,b]=e.touches,mid=(a.clientX+b.clientX)/2,distance=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
-      const total=inlineChartData.get(wrap)?.candles.length;if(!total){gesture=null;return}const count=Math.max(Math.min(8,total),Math.min(total,gesture.count*gesture.distance/distance));
-      e.preventDefault();setInlineViewport(wrap,gesture.anchor-fraction(mid)*count,count);return;
+      const [a,b]=e.touches,mid=(a.clientX+b.clientX)/2,distance=Math.max(12,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+      const total=gesture.data.candles.length,count=Math.max(Math.min(8,total),Math.min(total,gesture.count*gesture.distance/distance));
+      e.preventDefault();setInlineViewport(wrap,gesture.anchor-fraction(mid,gesture.geometry)*count,count,true);
+      // Rebase after each event, including at limits, so reversing a pinch responds immediately.
+      beginPinch(e.touches);return;
     }
     if(e.touches.length!==1||gesture.mode==='pinch')return;
     const dx=e.touches[0].clientX-gesture.x,dy=e.touches[0].clientY-gesture.y;
     if(!gesture.mode){if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;gesture.mode=Math.abs(dx)>Math.abs(dy)?'pan':'scroll'}
-    if(gesture.mode==='pan'){e.preventDefault();setInlineViewport(wrap,gesture.start-dx/width()*gesture.count,gesture.count)}
+    if(gesture.mode==='pan'){
+      e.preventDefault();setInlineViewport(wrap,gesture.start-dx/gesture.geometry.width*gesture.count,gesture.count,true);
+      const p=e.touches[0];gesture=snapshot(p.clientX,p.clientY);if(gesture)gesture.mode='pan';
+    }
   },{passive:false});
-  for(const type of ['touchend','touchcancel'])wrap.addEventListener(type,()=>{gesture=null},{passive:true});
+  wrap.addEventListener('touchend',e=>{
+    if(!gesture)return;const mode=gesture.mode;
+    if(e.touches.length===2)beginPinch(e.touches);
+    else if(e.touches.length===1){const p=e.touches[0];gesture=snapshot(p.clientX,p.clientY);if(gesture)gesture.mode=mode==='pinch'||mode==='pan'?'pan':null}
+    else gesture=null;
+  },{passive:true});
+  wrap.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
   wrap.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||!e.target.closest('svg'))return;gesture=snapshot(e.clientX,e.clientY);wrap.setPointerCapture?.(e.pointerId)});
-  wrap.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!gesture||gesture.mode==='pinch')return;setInlineViewport(wrap,gesture.start-(e.clientX-gesture.x)/width()*gesture.count,gesture.count)});
+  wrap.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!gesture||gesture.mode==='pinch')return;if(gesture.data!==inlineChartData.get(wrap)){gesture=null;return}setInlineViewport(wrap,gesture.start-(e.clientX-gesture.x)/gesture.geometry.width*gesture.count,gesture.count,true);gesture=snapshot(e.clientX,e.clientY)});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(type,e=>{if(e.pointerType!=='touch')gesture=null});
-  wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;const data=inlineChartData.get(wrap);if(!data?.view)return;e.preventDefault();const {start,count}=data.view,next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,count*Math.exp(e.deltaY*.008)));setInlineViewport(wrap,start+fraction(e.clientX)*(count-next),next)},{passive:false});
+  wrap.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;const data=inlineChartData.get(wrap);if(!data?.view)return;e.preventDefault();const {start,count}=data.view,delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?data.height:1),next=Math.max(Math.min(8,data.candles.length),Math.min(data.candles.length,count*Math.exp(Math.max(-120,Math.min(120,delta))*.008)));setInlineViewport(wrap,start+fraction(e.clientX)*(count-next),next,true)},{passive:false});
   wrap.tabIndex=0;wrap.setAttribute('aria-label','거래 차트. 더하기·빼기 키로 캔들 확대·축소, 좌우 방향키로 이동');
   wrap.addEventListener('keydown',e=>{const action={'+':'in','=':'in','-':'out',ArrowLeft:'prev',ArrowRight:'next',Home:'trade'}[e.key];if(action){e.preventDefault();inlineChartAction(wrap.id.slice(5),action)}});
 }
@@ -2061,7 +2114,7 @@ function buildChartPanel(id,el,loadChart=true){
       '<input type="file" id="file-'+id+'" accept="image/*" style="display:none" onchange="onShotPick(event,\''+id+'\')">'+
     '</div>'+
     tfRow+
-    '<div class="inline-chart-nav" hidden>'+[['in','＋ 확대'],['out','− 축소'],['prev','이전'],['next','이후'],['trade','내 매매'],['all','전체']].map(([action,label])=>'<button class="mini-btn" data-chart-action="'+action+'" onclick="inlineChartAction(\''+id+'\',\''+action+'\')">'+label+'</button>').join('')+'<span data-inline-count></span><small>두 손가락 확대 · 좌우로 밀어 이동</small></div>'+
+    '<div class="inline-chart-nav" hidden>'+[['in','＋ 확대'],['out','− 축소'],['prev','이전'],['next','이후'],['trade','내 매매'],['all','전체']].map(([action,label])=>'<button class="mini-btn" data-chart-action="'+action+'" onclick="inlineChartAction(\''+id+'\',\''+action+'\')">'+label+'</button>').join('')+'<span data-inline-count></span><small>두 손가락으로 캔들 확대·축소 · 한 손가락으로 좌우 이동</small></div>'+
     '<div class="chart-wrap" id="wrap-'+id+'"><div class="chart-msg">차트 불러오는 중…</div></div>'+
     '<div class="shot" id="shot-'+id+'"></div>';
   if(loadChart)loadCandles(id);
@@ -2152,16 +2205,14 @@ function computeRSI(cl,period){
 function drawCandles(candles,t,entryMs,exitMs,size={}){
   const W=Math.max(240,Number(size.width)||960),H=Math.max(160,Number(size.height)||438),padL=8,padR=112,padT=16;
   const cPadB=12,GAP=8,RH=size.fullscreen?Math.max(64,Math.min(180,Math.round(H*.22))):Math.max(64,Math.round(H*.26)),CH=H-GAP-RH,rTop=CH+GAP;
+  const view=size.view||{start:0,count:candles.length},first=Math.max(0,Math.floor(view.start)-1),end=Math.min(candles.length,Math.ceil(view.start+view.count)+1);
+  const range=size.range||inlinePriceRange(candles.slice(Math.floor(view.start),Math.ceil(view.start+view.count)),t),{lo,hi}=range;
+  const fullRsi=size.rsi||computeRSI(candles.map(c=>c.c),14);
+  candles=candles.slice(first,end);
   const n=candles.length;
-  let lo=Infinity,hi=-Infinity;
-  candles.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h)});
-  const cr=(hi-lo)||hi*0.01||1;
-  // include entry/stop/exit in range only if reasonably close, so candles fill the frame
-  [t.entry,t.stop,t.exit].forEach(p=>{if(p&&p<=hi+cr*1.5&&p>=lo-cr*1.5){lo=Math.min(lo,p);hi=Math.max(hi,p)}});
-  const pad=(hi-lo)*0.08||hi*0.01;lo-=pad;hi+=pad;
-  const slot=(W-padL-padR)/n;
-  const bw=Math.max(1,Math.min(slot*0.66,13));
-  const X=i=>padL+(i+0.5)*slot;
+  const slot=(W-padL-padR)/view.count;
+  const bw=Math.max(.7,slot*.66);
+  const X=i=>padL+(first+i+.5-view.start)*slot;
   const Y=p=>padT+(1-(p-lo)/(hi-lo))*(CH-padT-cPadB);
   let body='';
   candles.forEach((c,i)=>{
@@ -2183,8 +2234,7 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
     return {y:Y(p),suffix:''};
   }
   // RSI(14) subpanel
-  const closes=candles.map(c=>c.c);
-  const rsi=size.rsi||computeRSI(closes,14);
+  const rsi=fullRsi.slice(first,end);
   const rPad=8,rsiCol='#a6b1e0';
   const rY=v=>rTop+rPad+(1-v/100)*(RH-2*rPad);
   let rsiSvg='<line x1="'+padL+'" y1="'+rTop.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+rTop.toFixed(1)+'" stroke="'+C.line+'" stroke-width="1"/>';
@@ -2194,8 +2244,8 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
   });
   let rPath='',started=false;
   for(let i=0;i<n;i++){if(rsi[i]==null)continue;rPath+=(started?'L':'M')+X(i).toFixed(1)+' '+rY(rsi[i]).toFixed(1)+' ';started=true}
-  if(rPath)rsiSvg+='<path d="'+rPath.trim()+'" fill="none" stroke="'+rsiCol+'" stroke-width="1.4"/>';
-  let lastRsi=null;for(let i=n-1;i>=0;i--){if(rsi[i]!=null){lastRsi=rsi[i];break}}
+  if(rPath)rsiSvg+='<svg x="'+padL+'" y="'+rTop+'" width="'+(W-padL-padR)+'" height="'+RH+'" viewBox="'+padL+' '+rTop+' '+(W-padL-padR)+' '+RH+'" overflow="hidden"><path d="'+rPath.trim()+'" fill="none" stroke="'+rsiCol+'" stroke-width="1.4"/></svg>';
+  let lastRsi=null;for(let i=Math.min(fullRsi.length,Math.ceil(view.start+view.count))-1;i>=Math.floor(view.start);i--){if(fullRsi[i]!=null){lastRsi=fullRsi[i];break}}
   rsiSvg+='<text x="'+padL+'" y="'+(rTop+13).toFixed(1)+'" font-size="11" font-family="monospace" fill="'+C.faint+'">RSI 14'+(lastRsi!=null?' · '+lastRsi.toFixed(1):'')+'</text>';
   const exitColor=priceChg(t)>=0?C.jade:C.red;
   const priceItems=[{p:t.entry,color:C.gold,label:'진입'},{p:t.stop,color:C.red,label:'손절'},{p:t.exit,color:exitColor,label:'청산'}]
@@ -2224,7 +2274,7 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
     return n-1;
   };
   const interval=size.interval||(n>1?candles[n-1].t-candles[n-2].t:INT_MS[t.tf]||3600000);
-  const inView=ms=>Number.isFinite(ms)&&ms>=candles[0].t&&ms<candles[n-1].t+interval;
+  const inView=ms=>Number.isFinite(ms)&&ms>=candles[0].t&&ms<candles[n-1].t+interval&&X(idxAt(ms))>=padL&&X(idxAt(ms))<=W-padR;
   const eX=X(idxAt(entryMs));
   let xX=null;
   if(exitMs)xX=X(idxAt(exitMs));
@@ -2234,13 +2284,15 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
   if(t.stop&&inView(entryMs))pts+=dot(eX,clampY(t.stop),C.red);
   if(t.entry&&inView(entryMs))pts+=dot(eX,clampY(t.entry),C.gold);
   if(exitMs&&t.exit&&inView(exitMs))pts+=dot(xX,clampY(t.exit),exitColor);
-  const svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="height:'+H+'px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="매매 차트와 RSI">'+vol+body+lines+markers+pts+rsiSvg+'</svg>';
-  const legend='<div class="chart-legend">'+
+  const plot='<svg x="'+padL+'" y="'+padT+'" width="'+(W-padL-padR)+'" height="'+(CH-padT-cPadB)+'" viewBox="'+padL+' '+padT+' '+(W-padL-padR)+' '+(CH-padT-cPadB)+'" overflow="hidden">'+vol+body+pts+'</svg>';
+  const scene=plot+lines+markers+rsiSvg;
+  const svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="height:'+H+'px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="매매 차트와 RSI">'+scene+'</svg>';
+  const legend=
     '<span style="color:'+C.gold+'">○ 진입</span>'+
     (t.stop?'<span style="color:'+C.red+'">○ 손절</span>':'')+
     (t.exit&&exitMs?'<span style="color:'+exitColor+'">○ 청산</span>':'')+
-    '<span style="color:'+C.faint+'">가격은 오른쪽 라벨'+(exitMs?'':' · 청산 시간 넣으면 청산점 표시')+'</span></div>';
-  return svg+legend;
+    '<span style="color:'+C.faint+'">가격은 오른쪽 라벨'+(exitMs?'':' · 청산 시간 넣으면 청산점 표시')+'</span>';
+  return size.parts?{scene,legend}:svg+'<div class="chart-legend">'+legend+'</div>';
 }
 
 /* screenshot fallback */
@@ -3500,7 +3552,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.1',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.2',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}

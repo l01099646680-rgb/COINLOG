@@ -98,7 +98,7 @@ constructor(trade,options={}){
  const menu=(key,initial,label)=>{const tool=this.groupTools[key]||initial;return `<div class="rv-tool-split"><button type="button" data-group-tool="${key}" data-tool="${tool}" title="${G.names[tool]} · 바로 그리기" aria-label="${G.names[tool]}">${icon(tool)}</button><button type="button" class="rv-menu-trigger" data-menu="${key}" title="${label} · 종류 선택" aria-label="${label} 종류 선택" aria-expanded="false">›</button></div>`};
  const tool=(key,shortcut='',labeled=false)=>{const button=`<button type="button" data-tool="${key}" title="${G.names[key]}${shortcut}" aria-label="${G.names[key]}">${icon(key)}${labeled?'<span>'+G.names[key]+'</span>':''}</button>`;return DRAW_TOOLS.includes(key)?`<div class="rv-tool-single">${button}<button type="button" class="rv-single-star" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-pressed="false" title="즐겨찾기에 추가">☆</button></div>`:button};
  const menuTool=key=>`<div class="rv-menu-row" role="none"><button type="button" role="menuitem" data-tool="${key}">${icon(key)}<span>${G.names[key]}</span></button><button type="button" class="rv-tool-star" role="menuitemcheckbox" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-checked="false" title="즐겨찾기에 추가">☆</button></div>`;
- this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.10.1</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
+ this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.10.2</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
  <nav class="rv-mobile-bar" aria-label="모바일 차트 조작"><select data-mobile-tf aria-label="모바일 시간봉">${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><button data-act="out" aria-label="차트 축소">−</button><button data-act="in" aria-label="차트 확대">＋</button><button data-act="home">내 위치</button><button data-act="mobile-tools" aria-expanded="false" aria-controls="rv-drawing-tools">작도</button><button data-act="mobile-settings" aria-expanded="false" aria-controls="rv-settings-sheet">설정</button></nav>
  <section class="rv-settings-strip" id="rv-settings-sheet" aria-label="차트와 작도 설정"><header class="rv-mobile-sheet-head"><strong>차트 · 작도 설정</strong><button data-act="mobile-settings" aria-label="차트 설정 닫기">닫기</button></header><h3 class="rv-mobile-heading">차트 · 지표</h3>
  <div class="rv-controls"><select aria-label="데이터 거래소" data-source><option value="okx">OKX 선물</option><option value="binance">Binance 현물</option></select><div class="rv-timeframes">${TF_BTNS.map(([tf,label])=>`<button data-frame="${tf}">${label}</button>`).join('')}</div><select aria-label="시간봉" data-tf>${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><span class="rv-divider"></span><button data-act="home">내 매매 위치</button><button data-act="mark-entry" title="진입한 캔들에 실제 진입가를 짧은 가로선으로 표시">진입가 표시</button><button data-act="set-stop">손절 설정</button><button data-act="auto">가격 자동</button><button data-act="out" title="축소">−</button><button data-act="in" title="확대">＋</button><button data-act="older">이전 캔들</button><button data-act="newer">이후 캔들</button><button data-act="ma">MA</button><button data-act="vol">거래량</button><button data-act="rsi">RSI</button><span class="rv-spacer"></span><button data-act="undo" title="Ctrl+Z">↶ 취소</button><button data-act="redo" title="Ctrl+Shift+Z">↷ 다시</button><button data-act="snapshot" title="현재 차트를 이 거래의 스크린샷에 추가">스크린샷 저장</button><button data-act="export">이미지 다운로드</button></div>
@@ -198,7 +198,7 @@ constructor(trade,options={}){
  this.on(this.q('[data-mobile-tf]'),'change',e=>this.changeMarket(e.target.value,this.src));
  this.on(this.q('[data-tf]'),'change',e=>this.changeMarket(e.target.value,this.src));this.on(this.q('[data-source]'),'change',e=>this.changeMarket(this.tf,e.target.value));
  this.on(this.canvas,'wheel',e=>{e.preventDefault();if(!this.view||!finite(e.deltaY))return;this.autoPages=0;const p=this.pos(e);if(p.x>this.PW+10){if(p.y>=this.PH)return;this.scalePrice(Math.exp(clamp(e.deltaY,-150,150)*.0015))}else this.zoom(Math.exp(clamp(e.deltaY,-150,150)*.003),p.x);this.changed();this.maybePage()},{passive:false});
- this.on(this.canvas,'pointerdown',e=>this.pointerDown(e));this.on(this.canvas,'pointermove',e=>this.pointerMove(e));this.on(this.canvas,'pointerup',e=>this.pointerUp(e));this.on(this.canvas,'pointercancel',e=>this.pointerUp(e,true));this.on(this.canvas,'pointerleave',()=>{if(!this.drag){this.mouse=null;this.snapTarget=null;this.request()}});
+ this.on(this.canvas,'pointerdown',e=>this.pointerDown(e));this.on(this.canvas,'pointermove',e=>this.pointerMove(e));this.on(this.canvas,'pointerup',e=>this.pointerUp(e));this.on(this.canvas,'pointercancel',e=>this.pointerUp(e,true));this.on(this.canvas,'lostpointercapture',e=>{if(this.touchPoints.has(e.pointerId))this.pointerUp(e,true)});this.on(this.canvas,'pointerleave',()=>{if(!this.drag){this.mouse=null;this.snapTarget=null;this.request()}});
  this.on(this.canvas,'dblclick',e=>{
   if(e.button!==0||this.tool!=='select'||!this.view||this.pickingStop)return;
   const p=this.pos(e);
@@ -259,32 +259,43 @@ async toggleLandscape(){
  }catch(error){if(!this.closed)this.viewMessage('휴대폰의 자동 회전을 켜고 가로로 돌려주세요. 차트가 화면에 맞춰 넓어집니다.')}
  finally{this.viewBusy=false;button.disabled=false}
 }
+beginTouchPinch(){
+ const [a,b]=[...this.touchPoints.values()];if(!a||!b||!this.view)return;
+ this.touchPinching=true;this.touchNavigation=true;this.pinch={distance:Math.max(12,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,view:copy(this.view)};
+ this.drag=null;this.quickTarget=null;this.lastDrawingTap=null;this.syncQuickBar();this.snapTarget=null;this.mouse=null;
+}
 pointerDown(e){
  if(this.mobileLayout&&this.settingsOpen){this.setMobileSettings(false);return}
  if(e.pointerType==='touch'&&this.tool==='select'&&this.view){
   this.touchPoints.set(e.pointerId,this.pos(e));this.canvas.setPointerCapture?.(e.pointerId);
-  if(this.touchPoints.size===2){
-   const [a,b]=[...this.touchPoints.values()];this.touchPinching=true;this.pinch={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,view:copy(this.view)};
-   this.drag=null;this.quickTarget=null;this.lastDrawingTap=null;this.syncQuickBar();this.snapTarget=null;this.mouse=null;return;
-  }
-  if(this.touchPinching)return;
+  if(this.touchPoints.size===2){this.beginTouchPinch();return}
+  if(this.touchPoints.size>2){this.pinch=null;return}
  }
  return this.down(e);
 }
 pointerMove(e){
- if(this.touchPoints.has(e.pointerId))this.touchPoints.set(e.pointerId,this.pos(e));
+ if(this.touchPoints.has(e.pointerId)){this.touchPoints.set(e.pointerId,this.pos(e));this.touchScaleUntil=performance.now()+220}
  if(this.touchPinching){
   if(this.touchPoints.size===2&&this.pinch&&this.PW){
-   const [a,b]=[...this.touchPoints.values()],start=this.pinch,v=start.view,distance=Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+   const [a,b]=[...this.touchPoints.values()],start=this.pinch,v=start.view,distance=Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
    const span=clamp((v.end-v.start)*start.distance/distance,frames[this.tf]*8,frames[this.tf]*3000),anchor=v.start+(v.end-v.start)*clamp((start.x-10)/this.PW,0,1);
-   this.view.start=anchor-span*clamp(((a.x+b.x)/2-10)/this.PW,0,1);this.view.end=this.view.start+span;this.changed();
+   this.view.start=anchor-span*clamp(((a.x+b.x)/2-10)/this.PW,0,1);this.view.end=this.view.start+span;
+   this.pinch={distance,x:(a.x+b.x)/2,view:copy(this.view)};this.changed();
   }return;
  }
  return this.move(e);
 }
 pointerUp(e,cancel=false){
+ const wasTouch=this.touchPoints.has(e.pointerId);
  this.touchPoints.delete(e.pointerId);
- if(this.touchPinching){if(!this.touchPoints.size){this.touchPinching=false;this.pinch=null;this.maybePage()}if(this.canvas.hasPointerCapture?.(e.pointerId))this.canvas.releasePointerCapture(e.pointerId);this.request();return}
+ if(cancel&&wasTouch){this.touchPoints.clear();this.touchPinching=false;this.touchNavigation=false;this.pinch=null}
+ if(!cancel&&this.touchNavigation){
+  this.touchPinching=this.touchPoints.size>=2;
+  if(this.touchPoints.size===2)this.beginTouchPinch();
+  else if(this.touchPoints.size===1){const p=[...this.touchPoints.values()][0];this.pinch=null;this.drag={kind:'pan',p,pane:this.paneAt(p)||'price',view:copy(this.view),lo:this.lo,hi:this.hi}}
+  else {this.touchNavigation=false;this.pinch=null;this.drag=null;this.mouse=null;this.maybePage()}
+  if(this.canvas.hasPointerCapture?.(e.pointerId))this.canvas.releasePointerCapture(e.pointerId);this.request();return;
+ }
  if(cancel){this.lastDrawingTap=null;this.brushDraft=null;this.textDraft=null;this.markerDraft=null;this.drag=null;this.snapTarget=null;this.request();return}
  return this.up(e);
 }
@@ -734,7 +745,7 @@ snapshotCanvas(){
  if(this.pending.length||this.drag||this.brushDraft||this.textDraft)throw new Error('진행 중인 작도를 마치거나 Esc로 취소한 뒤 저장하세요');
  const previous={mouse:this.mouse,snapTarget:this.snapTarget,selected:this.selected,previewPoint:this.previewPoint};
  try{
-  this.mouse=null;this.snapTarget=null;this.selected=-1;this.previewPoint=null;this.render();
+  this.mouse=null;this.snapTarget=null;this.selected=-1;this.previewPoint=null;this.touchScaleUntil=0;this.render();
   const scale=Math.min(1,2200/Math.max(this.canvas.width,this.canvas.height)),output=document.createElement('canvas');
   output.width=Math.max(1,Math.round(this.canvas.width*scale));const chartHeight=Math.max(1,Math.round(this.canvas.height*scale));output.height=chartHeight+44;
   const context=output.getContext('2d');if(!context)throw new Error('이미지 저장을 지원하지 않는 환경이에요');
@@ -824,7 +835,7 @@ showCandleInfo(time){
  info.title=date+' · '+values+' · '+change+' · 직전 캔들 종가 대비';
 }
 cacheKey(){return 'review-bars:'+this.src+':'+this.trade.symbol+':'+this.tf}
-async changeMarket(tf,src){this.abort.abort();this.abort=new AbortController();this.busy=false;this.autoPages=0;this.tf=tf;this.src=src;this.pageEnds={};this.gapChecks=new Map();this.bars=[];this.selected=-1;this.pending=[];this.pendingPane=null;this.previewPoint=null;this.pointerPane='price';this.brushDraft=null;this.snapTarget=null;this.view=null;this.q('[data-tf]').value=tf;this.q('[data-mobile-tf]').value=tf;this.q('[data-source]').value=src;this.refreshOptions();this.changed();await this.load(true)}
+async changeMarket(tf,src){this.touchPoints.clear();this.touchPinching=false;this.touchNavigation=false;this.pinch=null;this.drag=null;this.touchScaleUntil=0;this.abort.abort();this.abort=new AbortController();this.busy=false;this.autoPages=0;this.tf=tf;this.src=src;this.pageEnds={};this.gapChecks=new Map();this.bars=[];this.selected=-1;this.pending=[];this.pendingPane=null;this.previewPoint=null;this.pointerPane='price';this.brushDraft=null;this.snapTarget=null;this.view=null;this.q('[data-tf]').value=tf;this.q('[data-mobile-tf]').value=tf;this.q('[data-source]').value=src;this.refreshOptions();this.changed();await this.load(true)}
 async fetchBars(end,signal){let url;if(this.src==='okx')url='https://www.okx.com/api/v5/market/history-candles?instId='+encodeURIComponent(this.trade.symbol+'-USDT-SWAP')+'&bar='+this.tf+'&after='+Math.floor(end)+'&limit=100';else url='https://api.binance.com/api/v3/klines?symbol='+encodeURIComponent(this.trade.symbol+'USDT')+'&interval='+TF_BINANCE[this.tf]+'&endTime='+Math.floor(end-1)+'&limit=100';
  const proxy=localStorage.getItem('coinProxy')||'';if(proxy)url=proxy.includes('{url}')?proxy.replace('{url}',encodeURIComponent(url)):proxy+url;
  const timeout=AbortSignal.timeout(15000);const r=window.coinlogDesktop&&!proxy?await window.coinlogDesktop.fetchMarket(url):await fetch(url,{signal:AbortSignal.any([signal,timeout])});if(!r.ok)throw new Error('HTTP '+r.status);const data=r.data??await r.json();if(data.code&&data.code!=='0')throw new Error(data.msg||data.code);const rows=this.src==='okx'?data.data:data;if(!Array.isArray(rows))throw new Error('잘못된 캔들 응답');return rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]})).filter(b=>Object.values(b).every(finite)&&b.h>=b.l).sort((a,b)=>a.t-b.t)}
@@ -858,7 +869,7 @@ maybePage(){if(!this.bars.length||!this.view||this.busy||this.closed||document.h
 zoom(factor,x=this.PW/2){if(!this.view)return;const v=this.view,ratio=clamp((x-10)/this.PW,0,1),span=v.end-v.start,next=clamp(span*factor,frames[this.tf]*8,frames[this.tf]*3000),t=v.start+span*ratio;v.start=t-next*ratio;v.end=v.start+next;this.request()}
 scalePrice(factor){if(!this.view||!finite(this.lo))return;const center=(this.hi+this.lo)/2,range=clamp((this.hi-this.lo)*factor,Math.max(Math.abs(center)*1e-7,1e-10),Math.max(Math.abs(center)*100,1));this.view.auto=false;this.view.lo=center-range/2;this.view.hi=center+range/2;this.request()}
 cancelRender(){clearTimeout(this.renderTimer);this.renderTimer=null;cancelAnimationFrame(this.raf);this.raf=null}
-request(){if(this.closed||document.hidden||this.raf||this.renderTimer)return;const delay=Math.max(0,FRAME_MS-(performance.now()-this.lastPaint));this.renderTimer=setTimeout(()=>{this.renderTimer=null;if(this.closed||document.hidden)return;this.raf=requestAnimationFrame(stamp=>{this.raf=null;if(this.closed||document.hidden)return;this.lastPaint=stamp;this.render()})},delay)}
+request(){if(this.closed||document.hidden||this.raf||this.renderTimer)return;const frame=this.touchPoints.size?1000/60:FRAME_MS,delay=Math.max(0,frame-(performance.now()-this.lastPaint));this.renderTimer=setTimeout(()=>{this.renderTimer=null;if(this.closed||document.hidden)return;this.raf=requestAnimationFrame(stamp=>{this.raf=null;if(this.closed||document.hidden)return;this.lastPaint=stamp;this.render()})},delay)}
 x(t){return 10+(t-this.view.start)/(this.view.end-this.view.start)*this.PW}
 y(p){return 35+(this.hi-p)/(this.hi-this.lo)*(this.PH-45)}
 point(p,pane='price'){return {t:this.view.start+(p.x-10)/this.PW*(this.view.end-this.view.start),p:pane==='rsi'?100-(p.y-this.PH-24)/(this.H-this.PH-58)*100:this.hi-(p.y-35)/(this.PH-45)*(this.hi-this.lo)}}
@@ -870,7 +881,9 @@ render(){
  const rect=this.box.getBoundingClientRect();this.W=Math.max(160,rect.width);this.H=Math.max(160,rect.height);const dpr=Math.min(devicePixelRatio||1,1.5,Math.sqrt(MAX_CANVAS_PIXELS/(this.W*this.H)));if(this.canvas.width!==Math.round(this.W*dpr)||this.canvas.height!==Math.round(this.H*dpr)){this.canvas.width=Math.round(this.W*dpr);this.canvas.height=Math.round(this.H*dpr)}const c=this.ctx;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#101722';c.fillRect(0,0,this.W,this.H);c.font=(this.mobileLayout?'12':'11')+'px system-ui';this.PW=this.W-(this.mobileLayout?76:100);this.PH=this.rsiOn?Math.min((this.H-28)*this.split,this.H-(this.mobileLayout?104:108)):this.H-28;
  this.q('[data-act=repair-gaps]').hidden=!this.visibleGaps().length;this.q('[data-act=repair-gaps]').disabled=this.busy;this.q('[data-act=undo]').disabled=!this.history.length;this.q('[data-act=redo]').disabled=!this.future.length;for(const [act,on] of [['ma',this.maOn],['vol',this.volOn],['rsi',this.rsiOn],['auto',this.view?.auto!==false]])this.q('[data-act='+act+']').classList.toggle('active',on);
  if(!this.view||!this.bars.length){this.label('차트 데이터를 불러오면 이곳에서 복기를 시작할 수 있어요',30,70);return}
- const first=this.barIndex(this.view.start),last=this.barIndex(this.view.end+1),viewBars=this.bars.slice(first,last);if(this.view.auto!==false){const vals=viewBars.length?viewBars:this.bars.slice(-100);let lo=Math.min(...vals.map(b=>b.l)),hi=Math.max(...vals.map(b=>b.h));for(const m of this.groupTradeMarkers()){if(m.t>=this.view.start&&m.t<=this.view.end){lo=Math.min(lo,m.p);hi=Math.max(hi,m.p)}}const gap=Math.max((hi-lo)*.1,hi*.001,1e-8);this.lo=lo-gap;this.hi=hi+gap}else{this.lo=this.view.lo;this.hi=this.view.hi}
+ const first=this.barIndex(this.view.start),last=this.barIndex(this.view.end+1),viewBars=this.bars.slice(first,last);if(this.view.auto!==false){const vals=viewBars.length?viewBars:this.bars.slice(-100);let lo=Math.min(...vals.map(b=>b.l)),hi=Math.max(...vals.map(b=>b.h));for(const m of this.groupTradeMarkers()){if(m.t>=this.view.start&&m.t<=this.view.end){lo=Math.min(lo,m.p);hi=Math.max(hi,m.p)}}const gap=Math.max((hi-lo)*.1,hi*.001,1e-8);const targetLo=lo-gap,targetHi=hi+gap,now=performance.now(),ease=finite(this.lo)&&finite(this.hi)&&now<(this.touchScaleUntil||0)&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if(ease){const blend=1-Math.exp(-Math.max(8,Math.min(64,now-(this.scaleAt||now-16)))/55);this.lo+=(targetLo-this.lo)*blend;this.hi+=(targetHi-this.hi)*blend;if(Math.max(Math.abs(this.lo-targetLo),Math.abs(this.hi-targetHi))>(targetHi-targetLo)*.0005)this.request();else{this.lo=targetLo;this.hi=targetHi}}else{this.lo=targetLo;this.hi=targetHi}this.scaleAt=now;
+ }else{this.lo=this.view.lo;this.hi=this.view.hi}
  if(this.mobileLayout){const labelWidth=Math.max(...[this.lo,this.hi,Number(this.trade.entry)].filter(finite).map(n=>c.measureText(this.price(n)).width));this.PW=this.W-clamp(Math.ceil(labelWidth)+28,64,112)}
  const pw=this.PW,ph=this.PH;this.placeInlineText();
  const priceTicks=clamp(Math.floor((ph-45)/36),2,6);
