@@ -232,3 +232,38 @@
 #review-studio .rv-quick[hidden],#review-studio .rv-quick [hidden],#review-studio .rv-object-dialog [hidden] {display:none}
 
 .rv-trade-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:7px 12px;border-bottom:1px solid #31473f;background:#152722;color:#9edac6}.rv-trade-group label{display:flex;align-items:center;gap:7px}.rv-trade-group select{max-width:min(360px,70vw)}.rv-trade-group small{color:#91b8aa}#review-studio.rv-chart-focus .rv-trade-group{display:none}@media(max-width:900px){.rv-trade-group{font-size:11px;padding:5px 8px;gap:3px 8px}.rv-trade-group [data-member-info]{display:none}.rv-trade-group small{font-size:9px}.rv-trade-group select{font-size:11px!important;padding:4px!important}}
+
+/* Indicator pane controls remain separate from the canvas gesture surface. */
+#review-studio .rv-pane-header{position:absolute;left:13px;height:24px;display:flex;align-items:center;gap:3px;z-index:2;pointer-events:none;max-width:calc(100% - 20px)}
+#review-studio .rv-pane-header[hidden]{display:none}
+#review-studio .rv-pane-header button{pointer-events:auto;height:24px;min-width:27px;padding:1px 5px;border:1px solid #354357;background:#111b29ed;border-radius:4px;line-height:20px;font-size:12px;touch-action:manipulation}
+#review-studio .rv-pane-header .rv-pane-title{min-width:0;flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;background:transparent;color:#a8bbcf;padding-left:2px}
+#review-studio .rv-pane-actions{display:flex;gap:2px;flex-shrink:0}
+#review-studio .rv-pane-title:hover{background:#203144;color:#e2edff}
+#review-studio .rv-indicator-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(470px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #41536c;border-radius:12px;background:#131c29;color:#dce6f2;box-shadow:0 18px 70px #0009;font:14px/1.5 system-ui}
+#review-studio .rv-indicator-dialog::backdrop{background:#0309129c}
+#review-studio .rv-indicator-dialog header,#review-studio .rv-indicator-dialog footer{display:flex;align-items:center;gap:8px;padding:13px 16px;background:#172331;border:0;position:sticky;z-index:1}
+#review-studio .rv-indicator-dialog header{top:0;border-bottom:1px solid #314054;justify-content:space-between}
+#review-studio .rv-indicator-dialog footer{bottom:0;border-top:1px solid #314054;justify-content:flex-end}
+#review-studio .rv-indicator-dialog h3{margin:0;font-size:18px}
+#review-studio .rv-indicator-body{padding:16px}
+#review-studio .rv-indicator-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#review-studio .rv-indicator-fields label{display:flex;flex-direction:column;gap:6px}
+#review-studio .rv-indicator-dialog input[type=number],#review-studio .rv-indicator-dialog select{width:100%;min-width:0;height:36px;border:1px solid #3a4b61;border-radius:6px;background:#0e1724;color:#e0e9f4;padding:5px 7px;font:inherit}
+#review-studio .rv-indicator-dialog input[type=color]{width:100%;min-width:0;height:36px;border:1px solid #3a4b61;border-radius:6px;padding:3px;background:#0e1724}
+#review-studio .rv-indicator-dialog input[type=checkbox]{accent-color:#54cbb0;width:18px;height:18px;flex-shrink:0}
+#review-studio .rv-indicator-dialog h4{margin:24px 0 10px;font-size:14px}
+#review-studio .rv-indicator-dialog h4 small{font-weight:normal;color:#8ea1b8;margin-left:8px}
+#review-studio .rv-rsi-level{display:grid;grid-template-columns:20px minmax(58px,1fr) 36px minmax(60px,1fr) 61px 28px;align-items:center;gap:7px;margin:9px 0}
+#review-studio .rv-rsi-level button{padding:4px;min-height:32px}
+#review-studio .rv-indicator-options{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+#review-studio .rv-indicator-options label{display:flex;align-items:center;gap:5px}
+#review-studio .rv-indicator-help{font-size:12px;color:#93a6bd;margin:16px 0 0}
+#review-studio [data-rsi-error]{color:#fa8596;min-height:0}
+#review-studio [data-rsi-error]:empty{display:none}
+#review-studio .rv-indicator-dialog .rv-confirm{background:#224e45;border-color:#4ea98e;color:#c7ffed}
+#review-studio [data-volume-details]{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.9;color:#d6f5e9}
+#review-studio.rv-mobile .rv-pane-header{height:28px}
+#review-studio.rv-mobile .rv-pane-header button{height:28px;min-width:30px;font-size:12px}
+#review-studio.rv-mobile .rv-pane-header .rv-pane-title{min-width:0}
+@media(max-width:420px){#review-studio .rv-rsi-level{gap:4px;grid-template-columns:18px minmax(48px,1fr) 30px minmax(52px,1fr) 52px 26px}#review-studio .rv-indicator-body{padding:12px}#review-studio .rv-rsi-level select{font-size:12px;padding:2px}}
