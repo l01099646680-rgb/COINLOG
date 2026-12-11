@@ -104,6 +104,7 @@ function geometry(d,transform){
  else if(tool==='cross'){segment(a,{x:a.x+1,y:a.y},{left:true,right:true});segment(a,{x:a.x,y:a.y+1},{left:true,right:true})}
  else if(tool==='rect'||tool==='measure'){
   const points=[a,{x:b.x,y:a.y},b,{x:a.x,y:b.y}];result.polygons.push(points);points.forEach((p,i)=>segment(p,points[(i+1)%4]));
+  if(tool==='rect'){result.rectBox={left:Math.min(a.x,b.x),top:Math.min(a.y,b.y),width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y)};result.handles=boxHandles(result.rectBox)}
   if(tool==='measure'){const dp=d.b.p-d.a.p,percent=d.a.p?dp/Math.abs(d.a.p)*100:0,bars=Math.round(Math.abs(d.b.t-d.a.t)/(transform.interval||1));result.labels.push({x:Math.min(a.x,b.x)+8,y:Math.min(a.y,b.y)+18,text:(percent>=0?'+':'')+percent.toFixed(2)+'% · '+(dp>=0?'+':'')+(transform.price||String)(dp)+' · '+bars+'봉'})}
  }else if(tool==='ellipse'){
   const center={x:(a.x+b.x)/2,y:(a.y+b.y)/2},rx=Math.abs(b.x-a.x)/2,ry=Math.abs(b.y-a.y)/2;

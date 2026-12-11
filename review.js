@@ -99,7 +99,7 @@ constructor(trade,options={}){
  const menu=(key,initial,label)=>{const tool=this.groupTools[key]||initial;return `<div class="rv-tool-split"><button type="button" data-group-tool="${key}" data-tool="${tool}" title="${G.names[tool]} · 바로 그리기" aria-label="${G.names[tool]}">${icon(tool)}</button><button type="button" class="rv-menu-trigger" data-menu="${key}" title="${label} · 종류 선택" aria-label="${label} 종류 선택" aria-expanded="false">›</button></div>`};
  const tool=(key,shortcut='',labeled=false)=>{const button=`<button type="button" data-tool="${key}" title="${G.names[key]}${shortcut}" aria-label="${G.names[key]}">${icon(key)}${labeled?'<span>'+G.names[key]+'</span>':''}</button>`;return DRAW_TOOLS.includes(key)?`<div class="rv-tool-single">${button}<button type="button" class="rv-single-star" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-pressed="false" title="즐겨찾기에 추가">☆</button></div>`:button};
  const menuTool=key=>`<div class="rv-menu-row" role="none"><button type="button" role="menuitem" data-tool="${key}">${icon(key)}<span>${G.names[key]}</span></button><button type="button" class="rv-tool-star" role="menuitemcheckbox" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-checked="false" title="즐겨찾기에 추가">☆</button></div>`;
- this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.10.7</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
+ this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.10.8</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
  <nav class="rv-mobile-bar" aria-label="모바일 차트 조작"><select data-mobile-tf aria-label="모바일 시간봉">${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><button data-act="out" aria-label="차트 축소">−</button><button data-act="in" aria-label="차트 확대">＋</button><button data-act="home">내 위치</button><button data-act="indicator-picker">지표</button><button data-act="mobile-tools" aria-expanded="false" aria-controls="rv-drawing-tools">작도</button><button data-act="mobile-settings" aria-expanded="false" aria-controls="rv-settings-sheet">설정</button></nav>
  <section class="rv-settings-strip" id="rv-settings-sheet" aria-label="차트와 작도 설정"><header class="rv-mobile-sheet-head"><strong>차트 · 작도 설정</strong><button data-act="mobile-settings" aria-label="차트 설정 닫기">닫기</button></header><h3 class="rv-mobile-heading">차트 · 지표</h3>
  <div class="rv-controls"><select aria-label="데이터 거래소" data-source><option value="okx">OKX 선물</option><option value="binance">Binance 현물</option></select><div class="rv-timeframes">${TF_BTNS.map(([tf,label])=>`<button data-frame="${tf}">${label}</button>`).join('')}</div><select aria-label="시간봉" data-tf>${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><span class="rv-divider"></span><button data-act="home">내 매매 위치</button><button data-act="mark-entry" title="진입한 캔들에 실제 진입가를 짧은 가로선으로 표시">진입가 표시</button><button data-act="set-stop">손절 설정</button><button data-act="auto">가격 자동</button><button data-act="out" title="축소">−</button><button data-act="in" title="확대">＋</button><button data-act="older">이전 캔들</button><button data-act="newer">이후 캔들</button><button data-act="indicator-picker" class="rv-indicator-button">▥ 지표</button><button data-act="ma" title="MA 빠른 표시·숨김">MA</button><button data-act="vol">거래량</button><button data-act="rsi">RSI</button><span class="rv-spacer"></span><button data-act="undo" title="Ctrl+Z">↶ 취소</button><button data-act="redo" title="Ctrl+Shift+Z">↷ 다시</button><button data-act="snapshot" title="현재 차트를 이 거래의 스크린샷에 추가">스크린샷 저장</button><button data-act="export">이미지 다운로드</button></div>
@@ -140,7 +140,7 @@ constructor(trade,options={}){
  <label class="rv-prop-check rv-object-lock"><input type="checkbox" data-prop="locked">작도 잠금</label></div><p class="rv-prop-message" data-prop-message aria-live="polite"></p>
  <footer><small data-prop-live>변경 즉시 반영 · 자동 저장</small><select data-prop-template aria-label="모양 템플릿" hidden><option value="">템플릿</option><option value="save">이 모양 저장</option><option value="load">저장한 모양 적용</option></select><button type="button" data-act="properties-close" data-prop-dismiss>닫기</button><button type="submit" data-prop-confirm hidden>확인</button></footer>
  </form></dialog></div>
- <aside class="rv-note"><button class="rv-note-close" data-act="notes" aria-label="복기 메모 닫기">닫기</button><h3>이 매매의 복기</h3><div data-summary></div><label>관찰 · 판단 · 다음 과제</label><textarea placeholder="어떤 흐름을 보고 진입했나?\n놓친 신호는?\n다음 매매에서 바꿀 행동은?"></textarea><div class="rv-help"><b>작도 사용법</b><p>‘스크린샷 저장’은 현재 차트를 이 거래의 첨부 목록에 추가합니다. ‘스크린샷 저장 후 닫기’는 이미지를 저장하고 닫습니다. ‘닫기’는 작도·메모만 자동 저장하고 스크린샷을 추가하지 않습니다. 같은 화면은 중복 추가하지 않습니다.</p><p>가격 차트와 RSI 영역 모두 같은 도구로 작도할 수 있어요. RSI의 선은 RSI 값 기준으로 저장됩니다.</p><p>짧은 가로선: 한 번 클릭 · 원 표시·사각형 표시: 한 모서리에서 반대 모서리까지 드래그 · 자석 무관<br>‘진입가 표시’로 진입 캔들에 실제 진입가를 표시할 수 있어요. 원 위·아래 손잡이는 높이만, 좌·우 손잡이는 너비만 바꿉니다. 모서리는 두 방향을 함께 조절합니다. 설정에서도 너비·높이를 따로 입력할 수 있어요.</p><p>왼쪽 작도 도구 또는 위쪽 표시 도구 선택 → 차트에 점 찍기<br>평행 채널·피보 확장: 3개 점<br>다른 선·도형·피보 되돌림: 2개 점<br>브러시: 누른 채 드래그<br>텍스트: 클릭 또는 상자를 그린 뒤 바로 입력 · 가운데 정렬<br>텍스트 모서리·테두리: 크기 조절 · 글자에 맞추기: 여백 줄이기</p><p>자석 M: 끔 → 약 → 강<br>Ctrl/⌘ 누른 동안 자석 임시 전환<br>V: 선택 · Esc: 진행 중 작도 취소<br>Delete: 선택 삭제<br>Ctrl+Z / Ctrl+Shift+Z: 취소 / 다시</p><p>작도를 한 번 클릭하면 빠른 편집 도구가 뜹니다. 더블클릭하면 모양·글자·좌표·보이는 주기를 설정할 수 있어요. 상단의 원 표시·사각형 표시는 자석과 무관하게 드래그해 그립니다. 클릭만 하면 생성되지 않습니다. 기준점을 드래그해 수정하고 선을 잡아 통째로 옮길 수 있어요.</p><p>선·채널·피보·도형은 모든 시간봉에 표시됩니다. 화살표·텍스트는 그린 시간봉에 남습니다. 세부 설정에서 각 작도의 표시 범위를 바꿀 수 있어요.</p></div></aside></div>
+ <aside class="rv-note"><button class="rv-note-close" data-act="notes" aria-label="복기 메모 닫기">닫기</button><h3>이 매매의 복기</h3><div data-summary></div><label>관찰 · 판단 · 다음 과제</label><textarea placeholder="어떤 흐름을 보고 진입했나?\n놓친 신호는?\n다음 매매에서 바꿀 행동은?"></textarea><div class="rv-help"><b>작도 사용법</b><p>‘스크린샷 저장’은 현재 차트를 이 거래의 첨부 목록에 추가합니다. ‘스크린샷 저장 후 닫기’는 이미지를 저장하고 닫습니다. ‘닫기’는 작도·메모만 자동 저장하고 스크린샷을 추가하지 않습니다. 같은 화면은 중복 추가하지 않습니다.</p><p>가격 차트와 RSI 영역 모두 같은 도구로 작도할 수 있어요. RSI의 선은 RSI 값 기준으로 저장됩니다.</p><p>짧은 가로선: 한 번 클릭 · 원 표시·사각형 표시: 한 모서리에서 반대 모서리까지 드래그 · 자석 무관<br>‘진입가 표시’로 진입 캔들에 실제 진입가를 표시할 수 있어요. 원·사각형의 위·아래 손잡이는 높이만, 좌·우 손잡이는 너비만 바꿉니다. 모서리는 두 방향을 함께 조절합니다. 설정에서도 너비·높이를 따로 입력할 수 있어요.</p><p>왼쪽 작도 도구 또는 위쪽 표시 도구 선택 → 차트에 점 찍기<br>평행 채널·피보 확장: 3개 점<br>다른 선·도형·피보 되돌림: 2개 점<br>브러시: 누른 채 드래그<br>텍스트: 클릭 또는 상자를 그린 뒤 바로 입력 · 가운데 정렬<br>텍스트 모서리·테두리: 크기 조절 · 글자에 맞추기: 여백 줄이기</p><p>자석 M: 끔 → 약 → 강<br>Ctrl/⌘ 누른 동안 자석 임시 전환<br>V: 선택 · Esc: 진행 중 작도 취소<br>Delete: 선택 삭제<br>Ctrl+Z / Ctrl+Shift+Z: 취소 / 다시</p><p>작도를 한 번 클릭하면 빠른 편집 도구가 뜹니다. 선택된 텍스트를 다시 한 번 클릭하면 차트 위에서 글자를 입력합니다. 더블클릭하면 모양·글자·좌표·보이는 주기를 설정할 수 있어요. 상단의 원 표시·사각형 표시는 자석과 무관하게 드래그해 그립니다. 클릭만 하면 생성되지 않습니다. 기준점을 드래그해 수정하고 선을 잡아 통째로 옮길 수 있어요.</p><p>선·채널·피보·도형은 모든 시간봉에 표시됩니다. 화살표·텍스트는 그린 시간봉에 남습니다. 세부 설정에서 각 작도의 표시 범위를 바꿀 수 있어요.</p></div></aside></div>
  <div class="rv-tool-menu" role="menu" hidden>${Object.entries({...groups,favorites:DRAW_TOOLS}).map(([key,items])=>`<div data-menu-group="${key}" hidden>${key==='favorites'?'<p class="rv-menu-heading">도구 즐겨찾기</p>':''}${items.map(menuTool).join('')}${key==='icons'?'<div class="rv-emoji-grid">'+Array.from('😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😍😘😎🤓🥳🤔😐🙄😢😭😤😡🤯😱😴💪👍👎👏🙏✌🤝👀💡🔥⭐❤🎯🚀💎💰📈📉🐂🐻🐶🐱🦊🐯🦁🐸🐵🐼🐨🐷👽👻🤖🎃🌞🌙☀⚡☁❄☂☕🍎🍔⚽🏀🎾🏆🏅🎮🎲🎸🎵✈🚗🏠⚑◆●★✓✕').map(x=>'<button type="button" data-emoji="'+x+'" aria-label="'+x+'">'+x+'</button>').join('')+'</div>':''}</div>`).join('')}</div>
  <div class="rv-color-palette" data-color-palette role="dialog" aria-label="색상 선택" hidden><div class="rv-palette-head"><span>색상</span><button type="button" data-act="color-close" aria-label="색상표 닫기">✕</button></div><div class="rv-palette-grid">${PALETTE.map(color=>`<button type="button" data-swatch="${color}" title="${color}" aria-label="${color}" style="background:${color}"></button>`).join('')}</div><div class="rv-palette-custom"><input data-palette-hex aria-label="색상 코드" maxlength="7" spellcheck="false"><button type="button" data-act="color-close">닫기</button><label title="사용자 색상">＋<input type="color" data-custom-color aria-label="사용자 색상 직접 선택"></label></div><label class="rv-palette-opacity">불투명도 <span data-palette-percent>100%</span><input type="range" min="0" max="100" value="100" data-palette-opacity></label><p data-palette-message role="status"></p></div>
  <dialog class="rv-indicator-dialog" aria-labelledby="rv-indicator-title"><form novalidate>
@@ -198,8 +198,8 @@ constructor(trade,options={}){
  this.on(document,'fullscreenchange',()=>{
   if(this.fullscreenOwned&&document.fullscreenElement!==this.el){this.fullscreenOwned=false;this.wantFullscreen=false;this.releaseOrientation();this.setChartFocus(false)}this.updateMobileLayout();
  });
- this.on(this.el,'click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.studyAdd){this.addStudy(b.dataset.studyAdd);return}if(b.dataset.studyEdit){this.openStudySettings(b.dataset.studyEdit);return}if(b.dataset.studyToggle){this.toggleStudy(b.dataset.studyToggle);return}if(b.dataset.studyRemove){this.removeStudy(b.dataset.studyRemove);return}if(b.dataset.paneMove){const [pane,step]=b.dataset.paneMove.split(':');this.moveIndicator(pane,Number(step));return}if(b.hasAttribute('data-rsi-remove')){b.closest('[data-rsi-level]').remove();this.q('[data-act=rsi-add-level]').disabled=false;return}if(b.dataset.quick){this.quickAction(b.dataset.quick);return}if(b.dataset.emoji){this.chosenEmoji=b.dataset.emoji;this.setTool('emoji');return}if(b.dataset.favorite){this.toggleFavorite(b.dataset.favorite);return}if(b.dataset.colorOpen)this.openColorPalette(b.dataset.colorOpen,b);if(b.dataset.swatch)this.chooseColor(b.dataset.swatch);if(b.dataset.menu)this.toggleMenu(b.dataset.menu,b);if(b.dataset.tool)this.setTool(b.dataset.tool);if(b.dataset.frame&&b.dataset.frame!==this.tf)this.changeMarket(b.dataset.frame,this.src);if(b.dataset.act){this.action(b.dataset.act);if(this.q('.rv-study-picker').open)this.renderStudyPicker()}});
- this.on(this.el,'pointerdown',e=>{if(this.inlineText&&!e.target.closest('.rv-inline-text-editor,[data-font-control]')&&!this.inlineText.composing)this.finishInlineText(true,{focus:false});if(!e.target.closest('.rv-tool-menu,.rv-menu-trigger'))this.hideMenu();if(!e.target.closest('[data-color-palette],[data-color-open]'))this.hideColorPalette()});
+ this.on(this.el,'click',e=>{const b=e.target.closest('button');if(!b)return;this.cancelPendingTextEdit();if(b.dataset.studyAdd){this.addStudy(b.dataset.studyAdd);return}if(b.dataset.studyEdit){this.openStudySettings(b.dataset.studyEdit);return}if(b.dataset.studyToggle){this.toggleStudy(b.dataset.studyToggle);return}if(b.dataset.studyRemove){this.removeStudy(b.dataset.studyRemove);return}if(b.dataset.paneMove){const [pane,step]=b.dataset.paneMove.split(':');this.moveIndicator(pane,Number(step));return}if(b.hasAttribute('data-rsi-remove')){b.closest('[data-rsi-level]').remove();this.q('[data-act=rsi-add-level]').disabled=false;return}if(b.dataset.quick){this.quickAction(b.dataset.quick);return}if(b.dataset.emoji){this.chosenEmoji=b.dataset.emoji;this.setTool('emoji');return}if(b.dataset.favorite){this.toggleFavorite(b.dataset.favorite);return}if(b.dataset.colorOpen)this.openColorPalette(b.dataset.colorOpen,b);if(b.dataset.swatch)this.chooseColor(b.dataset.swatch);if(b.dataset.menu)this.toggleMenu(b.dataset.menu,b);if(b.dataset.tool)this.setTool(b.dataset.tool);if(b.dataset.frame&&b.dataset.frame!==this.tf)this.changeMarket(b.dataset.frame,this.src);if(b.dataset.act){this.action(b.dataset.act);if(this.q('.rv-study-picker').open)this.renderStudyPicker()}});
+ this.on(this.el,'pointerdown',e=>{this.cancelPendingTextEdit();if(this.inlineText&&!e.target.closest('.rv-inline-text-editor,[data-font-control]')&&!this.inlineText.composing)this.finishInlineText(true,{focus:false});if(!e.target.closest('.rv-tool-menu,.rv-menu-trigger'))this.hideMenu();if(!e.target.closest('[data-color-palette],[data-color-open]'))this.hideColorPalette()});
  for(const type of ['copy','cut'])this.on(this.el,type,e=>{const field=e.target.closest?.('textarea,input');if(field&&field.selectionStart!==field.selectionEnd)this.copiedText=true});
  this.on(this.q('input[type=color]'),'change',e=>this.setStyle('color',e.target.value));this.on(this.q('[data-width]'),'change',e=>this.setStyle('width',Number(e.target.value)));this.on(this.q('[data-dash]'),'change',e=>this.setStyle('dash',e.target.value));
  this.on(this.q('[data-quick-width]'),'change',e=>this.setStyle('width',Number(e.target.value)));
@@ -237,7 +237,7 @@ constructor(trade,options={}){
  this.on(this.q('[data-prop-drag]'),'keydown',e=>{const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!delta||e.target.closest('button'))return;e.preventDefault();const r=this.q('.rv-properties').getBoundingClientRect(),box={left:0,top:0};this.placeProperties(r.left+delta[0],r.top+delta[1]);this.savePropertiesPosition()});
  this.on(this.q('[data-mobile-tf]'),'change',e=>this.changeMarket(e.target.value,this.src));
  this.on(this.q('[data-tf]'),'change',e=>this.changeMarket(e.target.value,this.src));this.on(this.q('[data-source]'),'change',e=>this.changeMarket(this.tf,e.target.value));
- this.on(this.canvas,'wheel',e=>{e.preventDefault();if(!this.view||!finite(e.deltaY))return;this.autoPages=0;const p=this.pos(e);if(p.x>this.PW+10){if(this.paneNameAt(p)!=='price')return;this.scalePrice(Math.exp(clamp(e.deltaY,-150,150)*.0015))}else this.zoom(Math.exp(clamp(e.deltaY,-150,150)*.003),p.x);this.changed();this.maybePage()},{passive:false});
+ this.on(this.canvas,'wheel',e=>{this.cancelPendingTextEdit();e.preventDefault();if(!this.view||!finite(e.deltaY))return;this.autoPages=0;const p=this.pos(e);if(p.x>this.PW+10){if(this.paneNameAt(p)!=='price')return;this.scalePrice(Math.exp(clamp(e.deltaY,-150,150)*.0015))}else this.zoom(Math.exp(clamp(e.deltaY,-150,150)*.003),p.x);this.changed();this.maybePage()},{passive:false});
  this.on(this.canvas,'pointerdown',e=>this.pointerDown(e));this.on(this.canvas,'pointermove',e=>this.pointerMove(e));this.on(this.canvas,'pointerup',e=>this.pointerUp(e));this.on(this.canvas,'pointercancel',e=>this.pointerUp(e,true));this.on(this.canvas,'lostpointercapture',e=>{if(this.touchPoints.has(e.pointerId))this.pointerUp(e,true)});this.on(this.canvas,'pointerleave',e=>{if(e.pointerType==='touch')return;if(!this.drag){this.mouse=null;this.snapTarget=null;this.request()}});
  this.on(this.canvas,'dblclick',e=>{
   if(e.button!==0||this.tool!=='select'||!this.view||this.pickingStop)return;
@@ -308,6 +308,7 @@ beginTouchPinch(){
  this.drag=null;this.quickTarget=null;this.lastDrawingTap=null;this.syncQuickBar();this.snapTarget=null;this.mouse=null;
 }
 pointerDown(e){
+ this.cancelPendingTextEdit();
  if(this.mobileLayout&&this.settingsOpen){this.setMobileSettings(false);return}
  if(e.pointerType==='touch'&&this.tool==='select'&&this.view){
   this.touchPoints.set(e.pointerId,this.pos(e));this.canvas.setPointerCapture?.(e.pointerId);
@@ -339,7 +340,7 @@ pointerUp(e,cancel=false){
   else {this.touchNavigation=false;this.pinch=null;this.drag=null;this.mouse=null;this.maybePage()}
   if(this.canvas.hasPointerCapture?.(e.pointerId))this.canvas.releasePointerCapture(e.pointerId);this.request();return;
  }
- if(cancel){this.lastDrawingTap=null;this.brushDraft=null;this.textDraft=null;this.markerDraft=null;this.drag=null;this.snapTarget=null;this.request();return}
+ if(cancel){this.cancelPendingTextEdit();this.lastDrawingTap=null;this.brushDraft=null;this.textDraft=null;this.markerDraft=null;this.drag=null;this.snapTarget=null;this.request();return}
  return this.up(e);
 }
 styleForTool(tool){
@@ -429,11 +430,22 @@ updatePointerCursor(){
   if(p.x>this.PW+10&&this.paneNameAt(p)==='price')cursor='ns-resize';
   else if(p.y>this.H-28)cursor='ew-resize';
   else if(this.paneBoundaryAt(p))cursor='ns-resize';
-  else {const index=this.hit(p),d=this.drawings[index];if(d){const grip=G.handleAt(G.geometry(d,this.transform(G.pane(d))),p);cursor=this.isLocked(d)?'not-allowed':grip?.cursor||'move'}}
+  else {const index=this.hit(p),d=this.drawings[index];if(d){const grip=G.handleAt(G.geometry(d,this.transform(G.pane(d))),p);cursor=this.isLocked(d)?'not-allowed':grip?.cursor||(index===this.selected&&G.kind(d)==='text'?'text':'move')}}
  }
  this.canvas.style.cursor=cursor;
 }
+cancelPendingTextEdit(){clearTimeout(this.textEditTimer);this.textEditTimer=null}
+scheduleTextEdit(drawing){
+ this.cancelPendingTextEdit();
+ // Keep the native double-click and touch double-tap window free for detailed settings.
+ this.textEditTimer=setTimeout(()=>{
+  this.textEditTimer=null;const index=this.drawings.indexOf(drawing);
+  if(this.closed||index<0||this.selected!==index||this.tool!=='select'||this.drag||this.touchNavigation||this.inlineText||this.propertiesVisible||this.fibDialog||this.isLocked(drawing)||!this.visible(drawing)||this.el.querySelector('dialog[open]'))return;
+  this.beginInlineText(copy(drawing),index);
+ },500);
+}
 beginInlineText(draft,index=-1,{autoSize=false}={}){
+ this.cancelPendingTextEdit();
  if(this.closed||!this.finishInlineText(true,{focus:false})||(index>=0&&this.isLocked(this.drawings[index])))return;
  this.setNotesVisible(false);this.closeProperties({focus:false});this.render();
  const form=document.createElement('form');form.className='rv-text-editor rv-inline-text-editor';form.setAttribute('role','group');form.setAttribute('aria-label','차트 위 텍스트 편집');form.noValidate=true;
@@ -504,6 +516,7 @@ startPropertiesDrag(e){
 movePropertiesDrag(e){if(!this.panelDrag)return;const drag=this.panelDrag;drag.next={x:e.clientX,y:e.clientY};if(!drag.raf)drag.raf=requestAnimationFrame(()=>{drag.raf=null;if(this.panelDrag!==drag)return;this.placeProperties(drag.next.x-drag.x,drag.next.y-drag.y)});e.preventDefault()}
 endPropertiesDrag(){const drag=this.panelDrag;if(!drag)return;cancelAnimationFrame(drag.raf);if(drag.next){this.placeProperties(drag.next.x-drag.x,drag.next.y-drag.y)}this.panelDrag=null;this.q('.rv-properties').classList.remove('dragging');this.savePropertiesPosition()}
 setTool(tool){
+ this.cancelPendingTextEdit();
  if(!G.names[tool]||!this.finishInlineText(true,{focus:false}))return;if(tool==='text')this.setNotesVisible(false);this.liveEdit=null;this.hideColorPalette();this.drag=null;this.tool=tool;this.pending=[];this.pendingPane=null;this.brushDraft=null;this.textDraft=null;this.markerDraft=null;this.snapTarget=null;this.previewPoint=null;this.quickTarget=null;this.lastDrawingTap=null;if(tool!=='select'){this.selected=-1;this.propertiesVisible=false}
  if(DRAW_TOOLS.includes(tool)){const style=this.styleForTool(tool);for(const key of COMMON_STYLE_KEYS)this[key]=style[key]}
  for(const [key,items] of Object.entries(this.groups))if(items.includes(tool)){this.groupTools[key]=tool;const button=this.q('[data-group-tool='+key+']');button.dataset.tool=tool;button.innerHTML=icon(tool);button.title=G.names[tool]+' · 바로 그리기';button.setAttribute('aria-label',G.names[tool]);try{localStorage.setItem('coinReviewGroupTools',JSON.stringify(this.groupTools))}catch(error){}}
@@ -568,6 +581,7 @@ showQuickBar(d,p){
  bar.style.top=clamp(top,4,Math.max(4,(this.box.clientHeight||this.H)-(bar.offsetHeight||38)-4))+'px';
 }
 openDrawingDetails(index,tab='style'){
+ this.cancelPendingTextEdit();
  const d=this.drawings[index];if(!d||this.propertiesVisible||this.fibDialog)return;
  this.selected=index;this.lastDrawingTap=null;this.quickTarget=d;this.showProperties({staged:true,tab});
 }
@@ -896,7 +910,7 @@ changed(){this.dirty=true;this.q('[data-save]').textContent='저장 중…';clea
 persist(){this.flushToolPreferences();clearTimeout(this.saveTimer);if(!this.dirty)return true;const t=trades.find(t=>t.id===this.id);if(!t){this.status('원래 매매 기록이 없어 저장하지 못했어요',true);return false}
  const state={version:6,magnet:this.magnet,keepDrawing:this.keepDrawing,color:this.color,width:this.width,dash:this.dash,opacity:this.opacity,fontSize:this.fontSize,updatedAt:new Date().toISOString(),tf:this.tf,src:this.src,drawings:copy(this.drawings),note:this.note,view:this.view?copy(this.view):null,rsiOn:this.rsiOn,volOn:this.volOn,maOn:this.maOn,split:this.split,rsiSettings:copy(this.rsiSettings),chartIndicators:copy(this.chartIndicators),paneOrder:[...this.paneOrder],volumePane:this.volumePane,paneSizes:{...this.paneSizes},...(this.lastScreenshot?{lastScreenshot:{...this.lastScreenshot}}:{})};
  const old=t.reviewStudio,oldAt=t.updatedAt;t.reviewStudio=state;t.updatedAt=new Date().toISOString();try{save();saveSyncMeta();scheduleAutoSync('review-studio');this.dirty=false;this.q('[data-save]').textContent='로컬 저장됨';return true}catch(e){t.reviewStudio=old;t.updatedAt=oldAt;this.q('[data-save]').textContent='저장 실패';this.status('저장 공간 또는 접근 권한을 확인해 주세요. 화면을 닫지 말고 백업하세요.',true);return false}}
-close(){if(this.savingShot||!this.finishInlineText(true,{focus:false})||!this.persist())return false;this.releaseTextFocus();this.endPropertiesDrag();this.endFavoritesDrag();this.cancelFibEditor?.();this.closeProperties({focus:false});this.closed=true;clearTimeout(this.viewMessageTimer);this.leaveFullscreen();this.touchPoints.clear();this.abort.abort();this.events.abort();this.resize.disconnect();this.cancelRender();clearTimeout(this.pageTimer);this.el.remove();document.body.style.overflow=this.oldOverflow;active=null;renderList();const card=document.getElementById('c-'+this.id)?.closest('.trade');this.recoverFocus(card?.querySelector('button')||document.querySelector('.tab.active'));return true}
+close(){this.cancelPendingTextEdit();if(this.savingShot||!this.finishInlineText(true,{focus:false})||!this.persist())return false;this.releaseTextFocus();this.endPropertiesDrag();this.endFavoritesDrag();this.cancelFibEditor?.();this.closeProperties({focus:false});this.closed=true;clearTimeout(this.viewMessageTimer);this.leaveFullscreen();this.touchPoints.clear();this.abort.abort();this.events.abort();this.resize.disconnect();this.cancelRender();clearTimeout(this.pageTimer);this.el.remove();document.body.style.overflow=this.oldOverflow;active=null;renderList();const card=document.getElementById('c-'+this.id)?.closest('.trade');this.recoverFocus(card?.querySelector('button')||document.querySelector('.tab.active'));return true}
 snapshotState(){
  // Compare the user's chart work, not renderer dimensions, fetched candles, selection, or memo text.
  const entry=Date.parse(this.trade.date),view=this.view||{start:shiftChartTime(entry,this.tf,-65,this.src),end:shiftChartTime(entry,this.tf,35,this.src),auto:true};
@@ -1180,10 +1194,10 @@ async down(e){
   if(this.pending.length&&pt.t===this.pending.at(-1).t&&pt.p===this.pending.at(-1).p)return;
   if(this.pending.length>=500){this.status('최대 500개 점 · Enter로 완료하세요',true);return}this.pending.push(pt);if(this.pending.length===G.required(tool))this.commit(this.newDrawing(tool,this.pending));else {this.refreshOptions();this.request()}return;
  }
- this.selected=this.hit(p);this.snapTarget=null;this.quickTarget=null;if(this.selected<0)this.lastDrawingTap=null;
+ const previouslySelected=this.drawings[this.selected];this.selected=this.hit(p);this.snapTarget=null;this.quickTarget=null;if(this.selected<0)this.lastDrawingTap=null;
  if(this.selected>=0){const d=this.drawings[this.selected];this.closeProperties({focus:false});this.refreshOptions();
   const shape=G.geometry(d,this.transform(pane)),grip=G.handleAt(shape,p),handle=grip?.name||null;
-  this.drag={kind:'drawing',p,pane,point:this.point(p,pane),original:copy(d),handle,resize:!!grip?.resize,box:shape.textBox||shape.markerBox||shape.circleBox,locked:this.isLocked(d),checkpointed:false};this.canvas.style.cursor=grip?.cursor||(handle?'move':'grabbing');
+  this.drag={kind:'drawing',p,pane,point:this.point(p,pane),original:copy(d),handle,resize:!!grip?.resize,box:shape.textBox||shape.markerBox||shape.circleBox||shape.rectBox,editText:previouslySelected===d&&G.kind(d)==='text'&&!handle,locked:this.isLocked(d),checkpointed:false};this.canvas.style.cursor=grip?.cursor||(handle?'move':'grabbing');
  }else this.drag={kind:'pan',p,pane,view:copy(this.view),lo:this.lo,hi:this.hi};
  this.refreshOptions();this.request();
 }
@@ -1201,6 +1215,15 @@ move(e){
    if(!d.checkpointed){if(Math.hypot(p.x-d.p.x,p.y-d.p.y)<3)return;if(!d.locked)this.checkpoint();d.checkpointed=true}if(d.locked)return;
    const obj=this.drawings[this.selected];if(!obj)return;
    if(d.resize&&G.kind(obj)==='text'){this.setTextRect(obj,G.resizeBox(d.box,d.handle,p,this.textBounds(d.pane),60,this.minimumTextHeight(obj)))}
+   else if(d.resize&&G.kind(obj)==='rect'){
+    const T=this.transform(d.pane),snap=this.chartPoint(p,e,d.pane),next=G.resizeBox(d.box,d.handle,{x:T.x(snap.t),y:T.y(snap.p)},{left:-Infinity,right:Infinity,top:d.pane==='rsi'?T.y(100):-Infinity,bottom:d.pane==='rsi'?T.y(0):Infinity},6,6);
+    const original=d.original,left=original.a.t<=original.b.t?'a':'b',right=left==='a'?'b':'a',top=T.y(original.a.p)<=T.y(original.b.p)?'a':'b',bottom=top==='a'?'b':'a';
+    obj.a={...original.a};obj.b={...original.b};
+    if(d.handle.includes('w'))obj[left].t=this.point({x:next.left,y:p.y},d.pane).t;
+    if(d.handle.includes('e'))obj[right].t=this.point({x:next.left+next.width,y:p.y},d.pane).t;
+    if(d.handle.includes('n'))obj[top].p=this.point({x:p.x,y:next.top},d.pane).p;
+    if(d.handle.includes('s'))obj[bottom].p=this.point({x:p.x,y:next.top+next.height},d.pane).p;
+   }
    else if(d.resize&&['circle','paintRect'].includes(G.kind(obj))){
     const box=d.box,right=box.left+box.width,bottom=box.top+box.height,limit=4096,bounds={left:right-limit,right:box.left+limit,top:bottom-limit,bottom:box.top+limit},next=G.resizeBox(box,d.handle,p,bounds,6,6);
     obj.markerWidth=/[ew]/.test(d.handle)?Math.round(next.width*100)/100:box.width;obj.markerHeight=/[ns]/.test(d.handle)?Math.round(next.height*100)/100:box.height;if(G.kind(obj)==='circle')obj.markerSize=Math.max(obj.markerWidth,obj.markerHeight);if(d.handle.includes('w'))next.left=right-obj.markerWidth;if(d.handle.includes('n'))next.top=bottom-obj.markerHeight;obj.a=this.point({x:next.left+obj.markerWidth/2,y:next.top+obj.markerHeight/2},d.pane);if(d.pane==='rsi')obj.a.p=clamp(obj.a.p,0,100);obj.b={...obj.a};
@@ -1235,9 +1258,11 @@ async up(e){
   if(e.pointerType==='touch'&&last?.touch&&last.drawing===drawing&&time-last.time<380&&Math.hypot(last.p.x-p.x,last.p.y-p.y)<18){this.openDrawingDetails(this.selected);return}
   this.lastDrawingTap={drawing,p,time,touch:e.pointerType==='touch'};
   this.showQuickBar(drawing,p);
+  if(drag.editText&&!drag.locked)this.scheduleTextEdit(drawing);
  }else this.lastDrawingTap=null;
 }
 key(e){
+ this.cancelPendingTextEdit();
  if(e.key==='Escape'&&!this.q('[data-color-palette]').hidden){e.preventDefault();this.hideColorPalette();this.paletteButton?.focus();return}
  if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName)||document.querySelector('dialog[open]'))return;
  if(e.key==='Escape'&&this.pickingStop){e.preventDefault();this.cancelStopPick();return}
@@ -1250,6 +1275,7 @@ key(e){
  if(key==='delete'||key==='backspace'){e.preventDefault();this.action('delete')}
 }
 action(a){
+ this.cancelPendingTextEdit();
  if(this.savingShot)return;
  if(!this.finishInlineText(true,{focus:false}))return;
  this.autoPages=0;if(!['color-close','color-hex'].includes(a))this.liveEdit=null;
