@@ -2,14 +2,14 @@
 !define APP_SOURCE "..\dist\win-unpacked"
 !endif
 !ifndef OUTPUT_FILE
-!define OUTPUT_FILE "..\dist\Coinlog-Review-Setup-0.10.9.exe"
+!define OUTPUT_FILE "..\dist\Coinlog-Review-Setup-0.11.0.exe"
 !endif
 Unicode true
 SetCompressor zlib
-VIProductVersion "0.10.9.0"
+VIProductVersion "0.11.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "Coinlog Review"
 VIAddVersionKey /LANG=1033 "FileDescription" "Coinlog Review Setup"
-VIAddVersionKey /LANG=1033 "FileVersion" "0.10.9"
+VIAddVersionKey /LANG=1033 "FileVersion" "0.11.0"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Coinlog"
 VIAddVersionKey /LANG=1033 "Comments" "Coinlog NSIS update protocol 1"
 !include "MUI2.nsh"
@@ -109,7 +109,7 @@ Section "Install"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  WriteRegStr HKCU "Software\CoinlogReview" "InstallDir" "$INSTDIR"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CoinlogReview" "DisplayName" "Coinlog Review"
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CoinlogReview" "DisplayVersion" "0.10.9"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CoinlogReview" "DisplayVersion" "0.11.0"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CoinlogReview" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CoinlogReview" "NoModify" 1
  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CoinlogReview" "NoRepair" 1

@@ -1,3 +1,9 @@
+# 0.11.0 — wheel navigation and up to four charts (2026-12-12)
+
+The review workspace supports six arrangements from one to four charts of the same reviewed trade. Each pane has its own timeframe, drawings, indicators and viewport. Optional time-range and crosshair-time links, selected-pane maximize, and composite screenshots are included. Wheel zoom is cursor anchored, eased and delta-mode aware; Shift/horizontal wheel pans and the price axis scales around the cursor.
+
+The primary review remains compatible at the top level. Bounded secondary states live in reviewStudio.multiChart and save atomically with the primary; collapsing the layout preserves hidden panels. Storage failure refuses closing/updating, and update preparation checks every pane. Keep the original application identity, storage keys, signing key and update origin. Retain the 0.10.5 manual-install recovery notice below.
+
 # Automatic updates resumed — 0.10.9 (2026-12-12)
 
 The owner explicitly requested resuming automatic updates after record recovery. The recovery hold below is historical and is resolved for the signed 0.10.9 release using the original trust key and fixed Site origin. Both public release feeds and all retained installer chunks must target the same verified EXE.

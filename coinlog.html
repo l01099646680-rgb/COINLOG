@@ -5,17 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>복기 노트 — 코인 트레이딩</title>
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./pwa-install.css">
+<script defer src="./pwa-install.js"></script>
+<script defer src="./mobile-link.js"></script>
+
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#13151b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="복기노트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="./icon-192.png">
 
-<link rel="stylesheet" href="./pwa-install.css">
-<script defer src="./pwa-install.js"></script>
-<script defer src="./mobile-link.js"></script>
+
+
+
+
 <meta name="theme-color" content="#13151b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -413,7 +418,8 @@
       <button class="tab active" data-view="log">기록</button>
       <button class="tab" data-view="list">거래</button>
       <button class="tab" data-view="stats">통계</button>
-    <button type="button" id="pwa-install" hidden>앱 설치</button></nav><div class="app-status-strip" aria-label="연결과 자동 작업 상태"><span class="sync-state" id="sync-status">동기화 확인 중</span><span id="background-compact" class="background-compact" hidden></span><button class="footer-link" id="sync-now">↻ 동기화</button><span id="okx-quick-status" class="sync-state okx-progress" role="status" aria-live="polite" hidden></span><button type="button" class="footer-link" id="okx-refresh" hidden>OKX 조회</button><button type="button" class="footer-link" id="okx-pending-open" hidden>보류 거래 비교</button><button type="button" class="footer-link" id="okx-show-results" hidden>조회 거래 보기</button></div></div>
+    <button type="button" id="pwa-install" hidden>앱 설치</button>
+    </nav><div class="app-status-strip" aria-label="연결과 자동 작업 상태"><span class="sync-state" id="sync-status">동기화 확인 중</span><span id="background-compact" class="background-compact" hidden></span><button class="footer-link" id="sync-now">↻ 동기화</button><span id="okx-quick-status" class="sync-state okx-progress" role="status" aria-live="polite" hidden></span><button type="button" class="footer-link" id="okx-refresh" hidden>OKX 조회</button><button type="button" class="footer-link" id="okx-pending-open" hidden>보류 거래 비교</button><button type="button" class="footer-link" id="okx-show-results" hidden>조회 거래 보기</button></div></div>
   </div>
 </header>
 
@@ -627,7 +633,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.10.9 · 거래량 작도·지표 묶음·복기 사진 구분 12/11</span>
+  <span>Coinlog Review 0.11.0 · 부드러운 휠 조작·최대 4분할 차트 12/12</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -2943,7 +2949,12 @@ function hasTradeContent(t){
   const hasTag=['setup','emo','mistake'].some(k=>Array.isArray(t[k])&&t[k].length);
   return hasNumber||(pnl!==null&&pnl!==0)||hasText||hasTag||t.plan==='yes'||t.plan==='no'||Boolean(t.exitDate);
 }
-function normalizeReviewStudio(raw){
+function normalizeReviewMultiChart(raw){
+  const value=raw&&typeof raw==='object'?raw:{},layouts=['single','columns-2','rows-2','columns-3','left-3','grid-4'];
+  const panels=(Array.isArray(value.panels)?value.panels:[]).slice(0,3).map(p=>normalizeReviewStudio(p,true)).filter(Boolean);
+  return {version:1,layout:layouts.includes(value.layout)?value.layout:'single',active:Number.isInteger(value.active)?Math.max(0,Math.min(3,value.active)):0,linkTime:value.linkTime===true,linkCursor:value.linkCursor!==false,panels};
+}
+function normalizeReviewStudio(raw,nested=false){
   if(!raw||typeof raw!=='object')return undefined;
   const point=p=>p&&Number.isFinite(p.t)&&Number.isFinite(p.p);
   // Advanced tools retain these base types; tool/c/levels/points/style fields are preserved below.
@@ -2952,7 +2963,8 @@ function normalizeReviewStudio(raw){
   let view=raw.view;
   if(!view||!Number.isFinite(view.start)||!Number.isFinite(view.end)||view.end<=view.start)view=null;
   else if(view.auto===false&&(!Number.isFinite(view.lo)||!Number.isFinite(view.hi)||view.hi<=view.lo))view={...view,auto:true};
-  return {...raw,...normalizeIndicatorLayout(raw),rsiSettings:normalizeRsiSettings(raw.rsiSettings),chartIndicators:normalizeChartIndicators(raw.chartIndicators,raw.maOn===true),drawings,view,note:typeof raw.note==='string'?raw.note:'',updatedAt:cleanDate(raw.updatedAt,'1970-01-01T00:00:00.000Z')};
+  const {multiChart,...base}=raw;
+  return {...base,...(nested?{tf:['1m','5m','15m','30m','1H','4H','1D','1W','1M'].includes(raw.tf)?raw.tf:'15m',src:['okx','binance'].includes(raw.src)?raw.src:'okx'}:{}),...normalizeIndicatorLayout(raw),rsiSettings:normalizeRsiSettings(raw.rsiSettings),chartIndicators:normalizeChartIndicators(raw.chartIndicators,raw.maOn===true),drawings,view,note:typeof raw.note==='string'?raw.note:'',updatedAt:cleanDate(raw.updatedAt,'1970-01-01T00:00:00.000Z'),...(!nested&&multiChart?{multiChart:normalizeReviewMultiChart(multiChart)}:{})};
 }
 function normalizeState(raw){
   const s=raw&&typeof raw==='object'?raw:{};
@@ -3794,7 +3806,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.9',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.11.0',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}
