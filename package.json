@@ -1,6 +1,6 @@
 {
   "name": "coinlog-review",
-  "version": "0.10.6",
+  "version": "0.10.7",
   "description": "Coinlog trading review workspace",
   "main": "desktop/main.cjs",
   "author": "Coinlog",
@@ -10,7 +10,7 @@
     "dist:win": "node scripts/build-desktop.cjs"
   },
   "devDependencies": {
-    "electron": "40.10.6",
+    "electron": "40.10.7",
     "electron-builder": "^26.0.0"
   },
   "build": {

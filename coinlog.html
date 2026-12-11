@@ -626,7 +626,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.10.6 · 기록 불러오기 수정 12/11</span>
+  <span>Coinlog Review 0.10.7 · 거래량 단위 선택 12/11</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -2088,7 +2088,7 @@ function updateInlineVolume(wrap,index){
   const data=inlineChartData.get(wrap),label=wrap.querySelector('[data-inline-volume]');if(!data?.view||!label)return;
   if(index!==undefined)data.hoverIndex=index;
   const position=Number.isInteger(data.hoverIndex)?data.hoverIndex:Math.min(data.candles.length-1,Math.ceil(data.view.start+data.view.count)-1),bar=data.candles[position];
-  const volume=candleVolume(bar,data.src||'okx',data.trade.symbol);label.innerHTML='<span>Volume</span> <strong style="color:'+volume.color+'">'+volume.compact+'</strong>';label.setAttribute('aria-label',volume.details);label.title=(bar?new Date(bar.t).toLocaleString('ko-KR')+' · ':'')+volume.details;
+  const volume=candleVolume(bar,data.src||'okx',data.trade.symbol);label.innerHTML='<span>Volume</span> <strong style="color:'+volume.color+'">'+volume.compact+' '+esc(volume.unit)+'</strong>';label.setAttribute('aria-label',volume.details);label.title=(bar?new Date(bar.t).toLocaleString('ko-KR')+' · ':'')+volume.details;
 }
 function bindInlineChartGestures(wrap){
   if(wrap.dataset.gestures)return;wrap.dataset.gestures='1';let gesture=null;
@@ -2309,15 +2309,31 @@ function compactVolume(value){
   if(!Number.isFinite(value)||value<0)return '—';
   const units=[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
   for(let i=0;i<units.length;i++){const [scale,unit]=units[i];if(value>=scale){const n=Math.round(value/scale*100)/100;if(n>=1000&&i>0)return (n/1000).toFixed(2)+units[i-1][1];return n.toFixed(2)+unit}}
-  return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value);
+  if(value>0&&value<1e-8)return value.toExponential(2);
+  return new Intl.NumberFormat('en-US',{maximumFractionDigits:value<1?8:2}).format(value);
 }
-function candleVolume(bar,source,symbol){
-  const exchange=source==='okx'?'OKX 선물':'Binance 현물',unit=source==='okx'?'계약':symbol;
-  const amount=bar&&Number.isFinite(bar.v)?volumeNumberFormat.format(bar.v):'—';
-  const details=[exchange+' · '+amount+' '+unit];
-  if(source==='okx'&&Number.isFinite(bar?.vBase))details.push(volumeNumberFormat.format(bar.vBase)+' '+symbol);
+function normalizeVolumeUnit(unit,source='okx'){return unit==='quote'?'quote':unit==='contracts'&&source==='okx'?'contracts':'base'}
+function chartVolumeUnit(source='okx'){try{return normalizeVolumeUnit(localStorage.getItem('coinVolumeUnit_v1'),source)}catch{return 'base'}}
+function volumeValue(bar,source,unit='base'){
+  unit=normalizeVolumeUnit(unit,source);
+  const value=unit==='quote'?bar?.vQuote:unit==='contracts'?bar?.v:source==='okx'?bar?.vBase:bar?.vBase??bar?.v;
+  return Number.isFinite(value)&&value>=0?value:null;
+}
+function setChartVolumeUnit(unit){
+  if(!['base','contracts','quote'].includes(unit))return;
+  localStorage.setItem('coinVolumeUnit_v1',unit);
+  window.dispatchEvent(new Event('coinlog-volume-unit'));
+}
+window.addEventListener('coinlog-volume-unit',()=>{for(const wrap of document.querySelectorAll('.trade-chart .chart-wrap'))if(inlineChartData.has(wrap))requestInlineChart(wrap)});
+function candleVolume(bar,source,symbol,mode=chartVolumeUnit(source)){
+  mode=normalizeVolumeUnit(mode,source);
+  const exchange=source==='okx'?'OKX 선물':'Binance 현물',unit=mode==='quote'?'USDT':mode==='contracts'?'계약':symbol;
+  const value=volumeValue(bar,source,mode),amount=value===null?'—':volumeNumberFormat.format(value),details=[exchange];
+  if(source==='okx'&&Number.isFinite(bar?.v))details.push(volumeNumberFormat.format(bar.v)+' 계약');
+  const base=volumeValue(bar,source,'base');if(base!==null)details.push(volumeNumberFormat.format(base)+' '+symbol);
   if(Number.isFinite(bar?.vQuote))details.push(volumeNumberFormat.format(bar.vQuote)+' USDT');
-  return {exchange,unit,text:amount+' '+unit,compact:compactVolume(bar?.v),color:bar?(bar.c>=bar.o?'#43c9a4':'#ec6a79'):'#8ea0b8',details:details.join(' · ')};
+  if(value===null)details.push(unit+' 수량 정보 없음');
+  return {exchange,unit,value,text:amount+' '+unit,compact:compactVolume(value),color:bar?(bar.c>=bar.o?'#43c9a4':'#ec6a79'):'#8ea0b8',details:details.join(' · ')};
 }
 function normalizeChartIndicators(raw,legacyMaOn=false){
   const items=Array.isArray(raw)?raw:legacyMaOn?[{id:'legacy-ma-20',type:'ma',period:20,color:'#e2b65f'},{id:'legacy-ma-60',type:'ma',period:60,color:'#b79cff'}]:[],ids=new Set();
@@ -2391,11 +2407,12 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
     const yo=Y(c.o),yc=Y(c.c),top=Math.min(yo,yc),hgt=Math.max(1,Math.abs(yo-yc));
     body+='<rect data-candle="'+c.t+'" x="'+(x-bw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" fill="'+col+'"/>';
   });
-  const vmax=Math.max(...candles.map(c=>c.v||0),1);
+  const volumeMode=chartVolumeUnit(size.src||'okx'),vmax=Math.max(0,...candles.map(c=>volumeValue(c,size.src||'okx',volumeMode)??0))||1;
   const volZone=(CH-padT-cPadB)*0.22, volBase=CH-cPadB;
   let vol='';
   candles.forEach((c,i)=>{
-    const h=(c.v||0)/vmax*volZone,x=X(i),col=c.c>=c.o?C.jade:C.red;
+    const value=volumeValue(c,size.src||'okx',volumeMode);if(value===null)return;
+    const h=value/vmax*volZone,x=X(i),col=c.c>=c.o?C.jade:C.red;
     vol+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+(volBase-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+'" fill="'+col+'" opacity="0.3"/>';
   });
   function plineY(p){
@@ -2459,7 +2476,7 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
   const svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="height:'+H+'px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="매매 차트와 RSI">'+scene+'</svg>';
   const volume=candleVolume(allCandles[Math.min(allCandles.length-1,Math.ceil(view.start+view.count)-1)],size.src||'okx',t.symbol);
   const legend=
-    '<span class="inline-volume" data-inline-volume title="'+esc(volume.details)+'" aria-label="'+esc(volume.details)+'">Volume <strong style="color:'+volume.color+'">'+volume.compact+'</strong></span>'+
+    '<span class="inline-volume" data-inline-volume title="'+esc(volume.details)+'" aria-label="'+esc(volume.details)+'">Volume <strong style="color:'+volume.color+'">'+volume.compact+' '+esc(volume.unit)+'</strong></span>'+
     '<span style="color:'+C.gold+'">○ 진입</span>'+
     (t.stop?'<span style="color:'+C.red+'">○ 손절</span>':'')+
     (t.exit&&exitMs?'<span style="color:'+exitColor+'">○ 청산</span>':'')+
@@ -3737,7 +3754,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.6',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.7',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}
