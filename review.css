@@ -240,6 +240,29 @@
 #review-studio .rv-pane-header .rv-pane-title{min-width:0;flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;background:transparent;color:#a8bbcf;padding-left:2px}
 #review-studio .rv-pane-actions{display:flex;gap:2px;flex-shrink:0}
 #review-studio .rv-pane-title:hover{background:#203144;color:#e2edff}
+#review-studio .rv-pane-title strong{font-weight:500;margin-left:4px}
+#review-studio .rv-indicator-button{border-color:#566987;color:#d7e7ff}
+#review-studio .rv-study-picker{width:min(540px,calc(100vw - 20px))}
+#review-studio [data-study-search]{width:100%;font:inherit;padding:12px;border:1px solid #43536c;border-radius:7px;color:#e2ecfa;background:#0d1623;margin-bottom:12px}
+#review-studio .rv-study-catalog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 10px;margin:4px 0;border:1px solid #314052;border-radius:6px;text-align:left;background:#182231;color:#e2ecfa;font-size:14px}
+#review-studio .rv-study-catalog-row small{display:block;margin-top:3px;color:#98abc2;font-size:12px}
+#review-studio .rv-study-catalog-row>span:last-child{white-space:nowrap;color:#6bd3b5}
+#review-studio .rv-study-list-row{display:flex;align-items:center;gap:5px;margin:7px 0}
+#review-studio .rv-study-list-row>button{min-height:36px;padding:7px 9px;font-size:13px}
+#review-studio .rv-study-list-row>button:first-child{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#review-studio .rv-study-list-row i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+#review-studio .rv-study-list-row [aria-pressed=false]{opacity:.5}
+#review-studio [data-study-feedback]{color:#6bd3b5;font-size:13px;min-height:20px}
+#review-studio [data-study-error]{color:#ff9d9d}
+#review-studio [data-study-bands][hidden]{display:none}
+#review-studio .rv-study-headers{position:absolute;left:13px;z-index:2;overflow:auto;scrollbar-width:thin;pointer-events:none}
+#review-studio .rv-study-headers[hidden]{display:none}
+#review-studio .rv-study-header{display:flex;align-items:center;gap:2px;height:22px;pointer-events:auto;width:max-content;max-width:100%}
+#review-studio .rv-study-header button{height:22px;min-width:22px;padding:1px 4px;border:0;border-radius:3px;font-size:12px;line-height:20px;background:#101722cc;touch-action:manipulation}
+#review-studio .rv-study-header .rv-study-title{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a8bbcf}
+#review-studio .rv-study-title strong{font-weight:500;margin-left:6px}
+#review-studio .rv-study-header>button:not(:first-child){opacity:.4}
+#review-studio .rv-study-header:hover>button,#review-studio .rv-study-header:focus-within>button,#review-studio.rv-mobile .rv-study-header>button{opacity:1}
 #review-studio .rv-indicator-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(470px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #41536c;border-radius:12px;background:#131c29;color:#dce6f2;box-shadow:0 18px 70px #0009;font:14px/1.5 system-ui}
 #review-studio .rv-indicator-dialog::backdrop{background:#0309129c}
 #review-studio .rv-indicator-dialog header,#review-studio .rv-indicator-dialog footer{display:flex;align-items:center;gap:8px;padding:13px 16px;background:#172331;border:0;position:sticky;z-index:1}

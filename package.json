@@ -1,0 +1,48 @@
+{
+  "name": "coinlog-review",
+  "version": "0.10.5",
+  "description": "Coinlog trading review workspace",
+  "main": "desktop/main.cjs",
+  "author": "Coinlog",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "node scripts/build-desktop.cjs"
+  },
+  "devDependencies": {
+    "electron": "40.10.6",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "local.coinlog.review",
+    "productName": "Coinlog Review",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "coinlog.html",
+      "desktop-update.js",
+      "review.js",
+      "review-geometry.js",
+      "review-fib.js",
+      "review.css",
+      "desktop/main.cjs",
+      "desktop/preload.cjs",
+      "desktop/okx.cjs",
+      "desktop/updater.cjs",
+      "desktop/update-public-key.pem",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "artifactName": "Coinlog-Review-Setup-${version}.${ext}"
+  }
+}

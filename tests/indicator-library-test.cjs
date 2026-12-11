@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict'),harness=require('./review-inline-harness.cjs');
+const near=(a,b)=>assert(Math.abs(a-b)<1e-7,`${a} != ${b}`),plain=x=>JSON.parse(JSON.stringify(x));let h;
+(async()=>{
+ h=await harness();const {w,q,api,click,open,persist,pointer}=h;
+ const norm=(type,extra={})=>w.normalizeChartIndicators([{id:'test',type,period:3,...extra}])[0],bars=[1,3,2,6,4,9].map((c,i)=>({t:i,o:c+2,h:c+4,l:c-2,c,v:2920}));
+ const ma=w.calculateChartIndicator(bars,norm('ma')),ema=w.calculateChartIndicator(bars,norm('ema')),bb=w.calculateChartIndicator(bars,norm('bb'));
+ assert.deepEqual(plain(ma.mid),[null,null,2,11/3,4,19/3]);assert.deepEqual(plain(ema.mid),[null,null,2,4,4,6.5]);near(bb.upper[2],2+2*Math.sqrt(2/3));near(bb.lower[2],2-2*Math.sqrt(2/3));
+ for(const type of ['ma','ema','bb']){const prefix=w.calculateChartIndicator(bars.slice(0,4),norm(type)),whole=w.calculateChartIndicator(bars,norm(type));assert.deepEqual(plain(prefix),Object.fromEntries(Object.entries(whole).map(([k,v])=>[k,plain(v.slice(0,4))])))}
+ near(w.calculateChartIndicator(bars,norm('ma',{source:'open'})).mid[2],4);near(w.calculateChartIndicator(bars,norm('ma',{source:'hl2'})).mid[2],3);
+ const gap=w.calculateChartIndicator(bars,norm('ema'),(a,b)=>b.t!==3);assert.deepEqual(plain(gap.mid),[null,null,2,null,null,19/3]);
+ const stable=w.calculateChartIndicator(bars.map(b=>({...b,c:1e9})),norm('bb'));near(stable.upper[5],1e9);near(stable.lower[5],1e9);
+ assert.equal(w.compactVolume(2920),'2.92K');assert.equal(w.compactVolume(1010),'1.01K');assert.equal(w.compactVolume(0),'0');assert.equal(w.compactVolume(undefined),'—');assert.equal(w.compactVolume(999999),'1.00M');assert.equal(w.compactVolume(1e9),'1.00B');
+ const migrated=w.normalizeChartIndicators(undefined,true);assert.deepEqual(plain(migrated.map(s=>s.period)),[20,60]);assert.equal(w.normalizeChartIndicators([],true).length,0);assert.equal(w.normalizeChartIndicators(undefined,false).length,0);
+ const invalid=w.normalizeChartIndicators([{type:'evil'},{type:'ema',period:-4,color:'red',width:Infinity,id:'<x>',fillOpacity:7}]);assert.equal(invalid.length,1);assert.equal(invalid[0].period,20);assert.equal(invalid[0].width,1.5);assert.equal(invalid[0].fillOpacity,.08);assert(/^[a-z0-9_-]+$/i.test(invalid[0].id));
+ const duplicate=w.normalizeChartIndicators(Array.from({length:12},()=>({id:'a'.repeat(80),type:'ema'})));assert.equal(new Set(duplicate.map(s=>s.id)).size,12);assert.deepEqual(plain(w.normalizeChartIndicators(duplicate)),plain(duplicate));
+ await open('one');let s=w.testStudio();const render=()=>{s.cancelRender();clearTimeout(s.pageTimer);s.render()};render();assert.equal(s.chartIndicators.length,0);assert(!s.maOn);
+ assert(!q('.rv-tools .rv-tool-single [data-tool=channel]'));assert(s.groups.trend.includes('channel'));
+ click('.rv-controls [data-act=indicator-picker]');assert(q('.rv-study-picker').open);q('[data-study-search]').value='볼린저';q('[data-study-search]').dispatchEvent(new w.Event('input'));assert.equal(q('[data-study-catalog]').querySelectorAll('button').length,1);assert(q('[data-study-add=bb]'));
+ q('[data-study-search]').value='';q('[data-study-search]').dispatchEvent(new w.Event('input'));
+ click('[data-study-add=ema]');click('[data-study-add=ema]');click('[data-study-add=ma]');click('[data-study-add=bb]');assert.equal(s.chartIndicators.length,4);assert.equal(new Set(s.chartIndicators.map(s=>s.id)).size,4);assert(s.maOn);
+ const first=s.chartIndicators[0],second=s.chartIndicators[1];click('[data-study-edit="'+first.id+'"]');assert(!q('.rv-study-picker').open);assert(q('.rv-study-settings').open);
+ q('[data-study=period]').value='50';q('[data-study=color]').value='#ff00aa';q('[data-study=width]').value='3';q('[data-study=dash]').value='dotted';q('.rv-study-settings form').requestSubmit();assert(!q('.rv-study-settings').open);assert.equal(s.chartIndicators[0].period,50);assert.equal(s.chartIndicators[1].period,20);
+ s.openStudySettings(second.id);q('[data-study=period]').value='0';assert(!s.saveStudySettings());assert(q('.rv-study-settings').open);q('[data-study=period]').value='7';click('[data-act=study-cancel]');assert.equal(s.chartIndicators[1].period,20);
+ const band=s.chartIndicators.find(i=>i.type==='bb');s.openStudySettings(band.id);q('[data-study=period]').value='10';q('[data-study=multiplier]').value='3';q('[data-study=basis]').value='ema';q('[data-study=upperColor]').value='#00ffaa';q('[data-study=lowerColor]').value='#ffaa00';q('[data-study=fillOpacity]').value='20';q('.rv-study-settings form').requestSubmit();assert.equal(s.chartIndicators.find(i=>i.id===band.id).multiplier,3);
+ render();const view={...s.view},originalRecords=api.records().map(t=>({id:t.id,entry:t.entry,exit:t.exit})),labels=[],lines=[],oldLine=s.line,oldLabel=s.label;
+ s.line=(...a)=>{lines.push(a);return oldLine.apply(s,a)};s.label=(...a)=>{labels.push(a);return oldLabel.apply(s,a)};s.snapshotCanvas();assert(lines.some(a=>a[2]==='#ff00aa'&&a[3]===3&&a[4].join(',')==='2,4'));assert(lines.some(a=>a[2]==='#00ffaa'));assert(labels.some(a=>a[0].startsWith('EMA 50')));s.line=oldLine;s.label=oldLabel;
+ const beforeKey=s.snapshotState();s.toggleStudy(first.id);render();assert(q('[data-study-value="'+first.id+'"]')===null);assert.notEqual(s.snapshotState(),beforeKey);s.toggleStudy(first.id);render();assert.deepEqual(plain(s.view),plain(view));
+ const series=s.studySeries.get(first.id),i=s.barIndex((s.view.start+s.view.end)/2),p={x:s.x(s.bars[i].t),y:s.y(series.mid[i])};assert(s.hitStudy(p));pointer('dblclick',p.x,p.y);assert(q('.rv-study-settings').open);click('[data-act=study-cancel]');
+ s.showCandleInfo(s.bars[i].t);assert(q('[data-study-value="'+first.id+'"]').textContent!=='—');s.showCandleInfo(s.bars.at(-1).t+900000*5);assert.equal(q('[data-study-value="'+first.id+'"]').textContent,'—');
+ s.removeStudy(second.id);render();assert.equal(s.chartIndicators.length,3);persist();const saved=h.state('one'),normalized=api.normalizeState({trades:[api.records()[0]]}).trades[0].reviewStudio;assert.deepEqual(plain(normalized.chartIndicators),plain(saved.chartIndicators));
+ click('[data-act=close-only]');await open('one');s=w.testStudio();render();assert.deepEqual(plain(s.chartIndicators),plain(saved.chartIndicators));assert.deepEqual(api.records().map(t=>({id:t.id,entry:t.entry,exit:t.exit})),originalRecords);
+ for(let i=0;i<15;i++)s.addStudy('ema');assert.equal(s.chartIndicators.length,12);
+ s.chartIndicators=s.chartIndicators.filter(study=>study.type!=='ma');s.syncStudyState();s.addStudy('ema');s.action('ma');assert.equal(s.chartIndicators.length,12);assert(!s.maOn);
+ assert.deepEqual(h.errors,[]);h.dom.window.close();console.log('PASS indicator library: known SMA/EMA/BB values, sources/gaps/no-lookahead, compact volume, legacy migration, search/add/multiple instances, validated settings/cancel, style rendering/snapshots, hit testing, visibility/removal, persistence/backup, default-off MA and duplicate channel removal');
+})().catch(e=>{h?.dom.window.close();console.error(e);process.exitCode=1});

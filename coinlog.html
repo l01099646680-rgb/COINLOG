@@ -626,7 +626,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.10.4 · 차트 화면 확대 12/11</span>
+  <span>Coinlog Review 0.10.5 · 지표 추가 · 거래량 표시 12/11</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -2067,7 +2067,7 @@ function updateInlineVolume(wrap,index){
   const data=inlineChartData.get(wrap),label=wrap.querySelector('[data-inline-volume]');if(!data?.view||!label)return;
   if(index!==undefined)data.hoverIndex=index;
   const position=Number.isInteger(data.hoverIndex)?data.hoverIndex:Math.min(data.candles.length-1,Math.ceil(data.view.start+data.view.count)-1),bar=data.candles[position];
-  const volume=candleVolume(bar,data.src||'okx',data.trade.symbol);label.textContent='거래량 · '+volume.details;label.title=(bar?new Date(bar.t).toLocaleString('ko-KR')+' · ':'')+volume.details;
+  const volume=candleVolume(bar,data.src||'okx',data.trade.symbol);label.innerHTML='<span>Volume</span> <strong style="color:'+volume.color+'">'+volume.compact+'</strong>';label.setAttribute('aria-label',volume.details);label.title=(bar?new Date(bar.t).toLocaleString('ko-KR')+' · ':'')+volume.details;
 }
 function bindInlineChartGestures(wrap){
   if(wrap.dataset.gestures)return;wrap.dataset.gestures='1';let gesture=null;
@@ -2284,13 +2284,44 @@ function marketCandle(row,source){
   return bar;
 }
 const volumeNumberFormat=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:8});
+function compactVolume(value){
+  if(!Number.isFinite(value)||value<0)return '—';
+  const units=[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+  for(let i=0;i<units.length;i++){const [scale,unit]=units[i];if(value>=scale){const n=Math.round(value/scale*100)/100;if(n>=1000&&i>0)return (n/1000).toFixed(2)+units[i-1][1];return n.toFixed(2)+unit}}
+  return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value);
+}
 function candleVolume(bar,source,symbol){
   const exchange=source==='okx'?'OKX 선물':'Binance 현물',unit=source==='okx'?'계약':symbol;
   const amount=bar&&Number.isFinite(bar.v)?volumeNumberFormat.format(bar.v):'—';
   const details=[exchange+' · '+amount+' '+unit];
   if(source==='okx'&&Number.isFinite(bar?.vBase))details.push(volumeNumberFormat.format(bar.vBase)+' '+symbol);
   if(Number.isFinite(bar?.vQuote))details.push(volumeNumberFormat.format(bar.vQuote)+' USDT');
-  return {exchange,unit,text:amount+' '+unit,details:details.join(' · ')};
+  return {exchange,unit,text:amount+' '+unit,compact:compactVolume(bar?.v),color:bar?(bar.c>=bar.o?'#43c9a4':'#ec6a79'):'#8ea0b8',details:details.join(' · ')};
+}
+const CHART_INDICATOR_TYPES={ma:{name:'MA · 단순 이동평균',description:'기간 동안의 평균 가격',color:'#e2b65f'},ema:{name:'EMA · 지수 이동평균',description:'최근 가격에 더 큰 비중을 둔 이동평균',color:'#ef6c83'},bb:{name:'BB · 볼린저밴드',description:'이동평균과 표준편차로 그리는 상·하단 밴드',color:'#5c9dff'}};
+function normalizeChartIndicators(raw,legacyMaOn=false){
+  const items=Array.isArray(raw)?raw:legacyMaOn?[{id:'legacy-ma-20',type:'ma',period:20,color:'#e2b65f'},{id:'legacy-ma-60',type:'ma',period:60,color:'#b79cff'}]:[],ids=new Set();
+  const color=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
+  return items.filter(r=>r&&Object.hasOwn(CHART_INDICATOR_TYPES,r.type)).slice(0,12).map((r,i)=>{
+    let id=typeof r.id==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(r.id)?r.id:'study-'+i;const base=id.slice(0,64);let suffix=0;while(ids.has(id))id=base+'_'+i+'_'+(++suffix);ids.add(id);
+    return {id,type:r.type,visible:r.visible!==false,period:Number.isInteger(r.period)&&r.period>=1&&r.period<=1000?r.period:20,source:['close','open','high','low','hl2','hlc3','ohlc4'].includes(r.source)?r.source:'close',color:color(r.color,CHART_INDICATOR_TYPES[r.type].color),width:Number.isFinite(r.width)&&r.width>=1&&r.width<=4?r.width:1.5,dash:['solid','dashed','dotted'].includes(r.dash)?r.dash:'solid',multiplier:Number.isFinite(r.multiplier)&&r.multiplier>=.1&&r.multiplier<=10?r.multiplier:2,basis:r.basis==='ema'?'ema':'ma',upperColor:color(r.upperColor,'#5c9dff'),lowerColor:color(r.lowerColor,'#5c9dff'),fillColor:color(r.fillColor,'#397fff'),fillOpacity:Number.isFinite(r.fillOpacity)&&r.fillOpacity>=0&&r.fillOpacity<=.5?r.fillOpacity:.08};
+  });
+}
+function calculateChartIndicator(bars,config,consecutive=()=>true){
+  const n=config.period,mid=new Array(bars.length).fill(null),upper=new Array(bars.length).fill(null),lower=new Array(bars.length).fill(null);
+  const value=b=>{switch(config.source){case 'open':return b.o;case 'high':return b.h;case 'low':return b.l;case 'hl2':return (b.h+b.l)/2;case 'hlc3':return (b.h+b.l+b.c)/3;case 'ohlc4':return (b.o+b.h+b.l+b.c)/4;default:return b.c}};
+  const exponential=config.type==='ema'||config.type==='bb'&&config.basis==='ema',alpha=2/(n+1);let queue=[],sum=0,ema=null;
+  for(let i=0;i<bars.length;i++){
+    const v=value(bars[i]);if(i&&!consecutive(bars[i-1],bars[i])){queue=[];sum=0;ema=null}
+    if(!Number.isFinite(v)){queue=[];sum=0;ema=null;continue}
+    queue.push(v);sum+=v;if(queue.length>n)sum-=queue.shift();if(queue.length<n)continue;
+    const mean=sum/n;ema=ema===null?mean:alpha*v+(1-alpha)*ema;mid[i]=exponential?ema:mean;
+    if(config.type==='bb'){
+      // Centered population variance avoids cancellation for small prices on large bases.
+      const variance=queue.reduce((s,x)=>s+(x-mean)**2,0)/n,spread=config.multiplier*Math.sqrt(Math.max(0,variance));upper[i]=mid[i]+spread;lower[i]=mid[i]-spread;
+    }
+  }
+  return {mid,upper,lower};
 }
 function normalizeRsiSettings(raw){
   const r=raw&&typeof raw==='object'?raw:{},color=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
@@ -2408,7 +2439,7 @@ function drawCandles(candles,t,entryMs,exitMs,size={}){
   const svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="height:'+H+'px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="매매 차트와 RSI">'+scene+'</svg>';
   const volume=candleVolume(allCandles[Math.min(allCandles.length-1,Math.ceil(view.start+view.count)-1)],size.src||'okx',t.symbol);
   const legend=
-    '<span class="inline-volume" data-inline-volume title="'+esc(volume.details)+'">거래량 · '+esc(volume.details)+'</span>'+
+    '<span class="inline-volume" data-inline-volume title="'+esc(volume.details)+'" aria-label="'+esc(volume.details)+'">Volume <strong style="color:'+volume.color+'">'+volume.compact+'</strong></span>'+
     '<span style="color:'+C.gold+'">○ 진입</span>'+
     (t.stop?'<span style="color:'+C.red+'">○ 손절</span>':'')+
     (t.exit&&exitMs?'<span style="color:'+exitColor+'">○ 청산</span>':'')+
@@ -2848,7 +2879,7 @@ function normalizeReviewStudio(raw){
   let view=raw.view;
   if(!view||!Number.isFinite(view.start)||!Number.isFinite(view.end)||view.end<=view.start)view=null;
   else if(view.auto===false&&(!Number.isFinite(view.lo)||!Number.isFinite(view.hi)||view.hi<=view.lo))view={...view,auto:true};
-  return {...raw,...normalizeIndicatorLayout(raw),rsiSettings:normalizeRsiSettings(raw.rsiSettings),drawings,view,note:typeof raw.note==='string'?raw.note:'',updatedAt:cleanDate(raw.updatedAt,'1970-01-01T00:00:00.000Z')};
+  return {...raw,...normalizeIndicatorLayout(raw),rsiSettings:normalizeRsiSettings(raw.rsiSettings),chartIndicators:normalizeChartIndicators(raw.chartIndicators,raw.maOn===true),drawings,view,note:typeof raw.note==='string'?raw.note:'',updatedAt:cleanDate(raw.updatedAt,'1970-01-01T00:00:00.000Z')};
 }
 function normalizeState(raw){
   const s=raw&&typeof raw==='object'?raw:{};
@@ -3673,7 +3704,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.4',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.10.5',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}
