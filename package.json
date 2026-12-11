@@ -1,6 +1,6 @@
 {
   "name": "coinlog-review",
-  "version": "0.10.5",
+  "version": "0.10.6",
   "description": "Coinlog trading review workspace",
   "main": "desktop/main.cjs",
   "author": "Coinlog",

@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "pwa-shell:" + scope + ":";
-const cacheName = cachePrefix + "2026-12-11-indicator-library-v5";
+const cacheName = cachePrefix + "2026-12-11-record-load-hotfix-v6";
 const entry = new URL("./coinlog.html", scope).href;
 const shell = new Set([entry, ...[
   "pwa-install.js",

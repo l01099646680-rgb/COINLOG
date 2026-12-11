@@ -31,6 +31,7 @@ function render(next){
  countdown=setInterval(()=>{if(used||deferred||composing){cancelCountdown();return}remaining--;by('desktop-update-notice-text').textContent='새 버전 '+next.latestVersion+' · '+remaining+'초 뒤 설치하고 다시 실행합니다.';if(remaining<=0){cancelCountdown();void installNow()}},1000);
 }
 async function prepare(){
+ if(typeof storageLoadError!=='undefined'&&storageLoadError)return {ok:false,reason:'기록을 불러오지 못해 원본 보호를 위해 앱 내 업데이트를 중지했습니다. 앱을 종료한 뒤 수정 설치파일을 직접 실행하세요.'};
  if(composing)return {ok:false,reason:'작성 중인 글자 입력을 마친 뒤 업데이트를 설치하세요.'};
  if(typeof importRunning!=='undefined'&&importRunning||typeof syncRunning!=='undefined'&&syncRunning||typeof okxManualRunning!=='undefined'&&okxManualRunning||typeof imageUploadsInProgress!=='undefined'&&imageUploadsInProgress)return {ok:false,reason:'기록 가져오기·동기화·조회·사진 저장을 마친 뒤 업데이트를 설치하세요.'};
  previousInert=document.body.inert;document.body.inert=true;preparing=true;
