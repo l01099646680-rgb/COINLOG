@@ -1,4 +1,10 @@
-# Recovery hold — 0.10.6 (2026-12-11)
+# Automatic updates resumed — 0.10.9 (2026-12-12)
+
+The owner explicitly requested resuming automatic updates after record recovery. The recovery hold below is historical and is resolved for the signed 0.10.9 release using the original trust key and fixed Site origin. Both public release feeds and all retained installer chunks must target the same verified EXE.
+
+Keep a visible manual-install notice for any remaining 0.10.5 users: fully close that app and run the latest installer directly. The old updater has no minimum source-version gate; its pre-install renderer save cannot be repaired by a newly downloaded installer. Current 0.10.9 retains the 0.10.6 storage-read and write protections. Automated tests do not establish a physical Windows upgrade result.
+
+# Historical recovery hold — 0.10.6 (2026-12-11)
 
 0.10.5 has a cold-start TDZ bug when saved reviews contain legacy MA-on or chart indicators. Its renderer can display zero records while original localStorage remains present. The old desktop-update.js calls save() before install, so publishing any newer automatic update can overwrite that surviving source with an empty list. Affected users must fully close 0.10.5, preserve their profile, and install 0.10.6 manually; do not instruct them to use the in-app update button.
 
