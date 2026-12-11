@@ -7,7 +7,7 @@ const finite=Number.isFinite,point=p=>p&&finite(p.t)&&finite(p.p),clamp=(n,a,b)=
 const legacyFibFrames=['1m','5m','15m','30m','1H','4H','1D'];
 function allFibFrames(settings){return settings?.timeframesAll===true||(settings?.timeframesAll===undefined&&Array.isArray(settings?.timeframes)&&legacyFibFrames.every(tf=>settings.timeframes.includes(tf)))}
 function kind(d){return names[d.tool]?d.tool:d.type}
-function pane(d){return d?.pane==='rsi'?'rsi':'price'}
+function pane(d){return ['rsi','volume'].includes(d?.pane)?d.pane:'price'}
 function shared(d){return d.scope==='all'||(d.scope!=='timeframe'&&!['arrow','text'].includes(kind(d)))}
 function onMarket(d,tf,src){return d.src===src&&(d.scope==='frames'?Array.isArray(d.timeframes)&&d.timeframes.includes(tf):shared(d)||d.tf===tf)&&(!['fib','fibExtension'].includes(kind(d))||!Array.isArray(d.fibSettings?.timeframes)||allFibFrames(d.fibSettings)||d.fibSettings.timeframes.includes(tf))}
 function baseType(tool){return ['horizontal','horizontalRay','shortLine'].includes(tool)?'horizontal':['rect','ellipse','circle','paintRect'].includes(tool)?'rect':['arrow','text'].includes(tool)?tool:'line'}
