@@ -4,11 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>복기 노트 — 코인 트레이딩</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./pwa-install.css">
-<script defer src="./pwa-install.js"></script>
-<script defer src="./mobile-link.js"></script>
 
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#13151b">
@@ -26,7 +21,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="복기노트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313151b'/%3E%3Crect x='11' y='30' width='7' height='17' rx='1.5' fill='%23e5594f'/%3E%3Cline x1='14.5' y1='25' x2='14.5' y2='51' stroke='%23e5594f' stroke-width='2.5'/%3E%3Crect x='24' y='22' width='7' height='20' rx='1.5' fill='%2343b581'/%3E%3Cline x1='27.5' y1='16' x2='27.5' y2='47' stroke='%2343b581' stroke-width='2.5'/%3E%3Crect x='37' y='33' width='7' height='13' rx='1.5' fill='%2343b581'/%3E%3Cline x1='40.5' y1='28' x2='40.5' y2='50' stroke='%2343b581' stroke-width='2.5'/%3E%3Cline x1='8' y1='27' x2='56' y2='27' stroke='%23d8a443' stroke-width='2' stroke-dasharray='4 3' opacity='.85'/%3E%3Ccircle cx='27.5' cy='27' r='6' fill='none' stroke='%23d8a443' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
   :root{
     --bg:#13151b;
@@ -394,6 +389,12 @@
 @media(max-width:600px){.inline-chart-nav button{min-height:40px;padding:8px 10px}.group-shots{padding:12px}.group-shot-grid{grid-template-columns:1fr}.group-shot-item{height:180px}}
 </style>
 <link rel="stylesheet" href="review.css">
+<link rel="stylesheet" href="practice.css">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./pwa-install.css">
+<script defer src="./pwa-install.js"></script>
+<script defer src="./mobile-link.js"></script>
 </head>
 <body>
 <header class="app-header">
@@ -417,8 +418,8 @@
     <div class="shell-nav"><nav class="tabs">
       <button class="tab active" data-view="log">기록</button>
       <button class="tab" data-view="list">거래</button>
+      <button class="tab" data-view="practice">연습 복기</button>
       <button class="tab" data-view="stats">통계</button>
-    <button type="button" id="pwa-install" hidden>앱 설치</button>
     </nav><div class="app-status-strip" aria-label="연결과 자동 작업 상태"><span class="sync-state" id="sync-status">동기화 확인 중</span><span id="background-compact" class="background-compact" hidden></span><button class="footer-link" id="sync-now">↻ 동기화</button><span id="okx-quick-status" class="sync-state okx-progress" role="status" aria-live="polite" hidden></span><button type="button" class="footer-link" id="okx-refresh" hidden>OKX 조회</button><button type="button" class="footer-link" id="okx-pending-open" hidden>보류 거래 비교</button><button type="button" class="footer-link" id="okx-show-results" hidden>조회 거래 보기</button></div></div>
   </div>
 </header>
@@ -624,6 +625,14 @@ SOL s 150.2 149.1"></textarea>
     </nav>
   </section>
 
+  <section class="view" id="view-practice" aria-labelledby="practice-heading">
+    <div class="practice-heading"><div><div class="eyebrow">연습 복기</div><h2 id="practice-heading">매매하지 않은 구간도 복기해 보세요</h2><p>차트에서 구간을 고르고, 진입 계획과 배운 점을 남겨보세요.</p></div><button type="button" class="btn-primary" id="practice-create" onclick="openPracticeDialog()">＋ 연습 복기</button></div>
+    <p class="practice-disclaimer">연습 기록은 실제 거래 수익률·승률 통계에 포함되지 않습니다.</p>
+    <div class="practice-filter"><input type="search" id="practice-search" placeholder="종목 / 제목 / 메모 검색" aria-label="연습 복기 검색"><span id="practice-count" class="hint" aria-live="polite"></span></div>
+    <div id="practice-list"></div>
+    <button type="button" id="practice-more" class="btn-ghost" hidden>더 보기</button>
+  </section>
+
   <!-- ================= 통계 ================= -->
   <section class="view" id="view-stats">
     <div class="eyebrow">통계 & 규율 점검</div><div class="period-controls"></div>
@@ -633,7 +642,7 @@ SOL s 150.2 149.1"></textarea>
 
 <footer class="app-foot">
   <div class="foot-main"><span>기기에 저장된 기록 · <span id="foot-count">0</span>건</span></div>
-  <span>Coinlog Review 0.11.0 · 부드러운 휠 조작·최대 4분할 차트 12/12</span>
+  <span>Coinlog Review 0.11.1 · 연습 복기·동기화 데이터 보호 12/12</span>
 </footer>
 
 <dialog id="app-settings" class="app-settings" aria-labelledby="app-settings-title">
@@ -721,6 +730,8 @@ SOL s 150.2 149.1"></textarea>
 
 <script>
 const KEY='coinReviewLog_v1';
+const PRACTICE_KEY='coinReviewPractice_v1';
+const STATE_EXTRAS_KEY='coinReviewStateExtras_v1';
 const DRAFT_KEY='coinTradeDraft_v1';
 const TRADE_TOMB_KEY='coinTradeTombstones_v2';
 const SHOT_TOMB_KEY='coinShotTombstones_v2';
@@ -732,7 +743,10 @@ const activityEvents=[];
 function recordActivity(stage,duration){activityEvents.push({stage,elapsedMs:Math.round(performance.now()),...(Number.isFinite(duration)?{durationMs:Math.round(duration)}:{})});if(activityEvents.length>120)activityEvents.shift()}
 const CHART_INDICATOR_TYPES={ma:{name:'MA · 단순 이동평균',description:'기간 동안의 평균 가격',color:'#e2b65f'},ema:{name:'EMA · 지수 이동평균',description:'최근 가격에 더 큰 비중을 둔 이동평균',color:'#ef6c83'},bb:{name:'BB · 볼린저밴드',description:'이동평균과 표준편차로 그리는 상·하단 밴드',color:'#5c9dff'}};
 let storageLoadError=null,storageLoadRaw=null;
+let practiceLoadRaw=null,practiceLoadError=null,stateExtrasLoadRaw=null,stateExtrasLoadError=null;
 let trades=load();
+let practiceReviews=loadPracticeReviews();
+let syncStateExtras=loadStateExtras();
 let tradeTombstones=loadObj(TRADE_TOMB_KEY);
 let shotTombstones=loadObj(SHOT_TOMB_KEY);
 let editId=null,editListReturnContext=null;
@@ -755,7 +769,35 @@ function load(){
   }catch(error){storageLoadError=error?.message||'기록을 불러오지 못했습니다.';automaticSyncAllowed=false;return []}
 }
 function assertStorageReady(){if(storageLoadError)throw new Error('기존 기록을 불러오지 못해 원본 보호를 위해 저장·동기화를 중지했습니다.')}
-function writeTradeRecords(records){assertStorageReady();localStorage.setItem(KEY,JSON.stringify(records))}
+function writeTradeRecords(records){assertStorageReady();if(records.some(record=>isPracticeReview(record)||record?.id?.startsWith('practice-')))throw Error('연습 복기는 실제 거래 목록에 저장할 수 없습니다.');localStorage.setItem(KEY,JSON.stringify(records))}
+function isPracticeReview(record){return record?.recordType==='practice'}
+function findReviewRecord(id){return trades.find(record=>record.id===id)||practiceReviews.find(record=>record.id===id)}
+function saveReviewRecords(record){return isPracticeReview(record)?savePracticeReviews():save()}
+function loadPracticeReviews(){
+  try{
+    practiceLoadRaw=localStorage.getItem(PRACTICE_KEY);
+    return practiceLoadRaw===null?[]:normalizePracticeReviews(JSON.parse(practiceLoadRaw));
+  }catch(error){practiceLoadError=error?.message||'연습 복기를 불러오지 못했습니다.';storageLoadError=storageLoadError||practiceLoadError;automaticSyncAllowed=false;return []}
+}
+function stateExtras(raw){const {app,version,trades,practiceReviews,shots,tradeTombstones,shotTombstones,...extra}=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};return extra}
+function loadStateExtras(){
+  try{
+    stateExtrasLoadRaw=localStorage.getItem(STATE_EXTRAS_KEY);
+    if(stateExtrasLoadRaw===null)return {};
+    const value=JSON.parse(stateExtrasLoadRaw);if(!value||typeof value!=='object'||Array.isArray(value))throw Error('동기화 보존 정보의 형식을 확인해야 합니다.');
+    syncStateSchema(value);return stateExtras(value);
+  }catch(error){stateExtrasLoadError=error?.message||'동기화 보존 정보를 불러오지 못했습니다.';storageLoadError=storageLoadError||stateExtrasLoadError;automaticSyncAllowed=false;return {}}
+}
+function savePracticeReviews(){
+  assertStorageReady();const next=normalizePracticeReviews(practiceReviews);
+  localStorage.setItem(PRACTICE_KEY,JSON.stringify(next));practiceReviews=next;return next;
+}
+function deletePracticeRecord(id){
+  assertStorageReady();const record=practiceReviews.find(item=>item.id===id);if(!record)return false;
+  const next=practiceReviews.filter(item=>item.id!==id),deletedAt=new Date(Math.max(Date.now(),timeMs(tradeStamp(record)))+1).toISOString(),tombs={...tradeTombstones,[id]:deletedAt};
+  writeStorageValues(new Map([[PRACTICE_KEY,JSON.stringify(next)],[TRADE_TOMB_KEY,JSON.stringify(tombs)]]));
+  practiceReviews=next;tradeTombstones=tombs;return true;
+}
 function showStorageLoadFailure(){
   if(!storageLoadError)return;
   const dialog=document.createElement('dialog');dialog.id='storage-recovery-dialog';dialog.setAttribute('aria-labelledby','storage-recovery-title');dialog.style.cssText='max-width:540px;width:calc(100vw - 32px);max-height:90dvh;overflow:auto;background:#172330;color:#e9edf5;border:1px solid #dbad55;border-radius:12px;padding:24px;line-height:1.7';
@@ -763,6 +805,11 @@ function showStorageLoadFailure(){
   dialog.querySelector('[data-storage-error]').textContent=storageLoadError;
   dialog.querySelector('#storage-raw-export').disabled=storageLoadRaw===null;
   dialog.querySelector('#storage-raw-export').onclick=()=>{const url=URL.createObjectURL(new Blob([storageLoadRaw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='coinlog-original-records-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+  for(const [kind,raw,error,label] of [['practice',practiceLoadRaw,practiceLoadError,'원본 연습 복기 파일 저장'],['state-extras',stateExtrasLoadRaw,stateExtrasLoadError,'원본 동기화 보존 정보 저장']]){
+    if(!error)continue;const button=document.createElement('button');button.type='button';button.dataset.rawExport=kind;button.textContent=label;button.disabled=raw===null;
+    button.onclick=()=>{const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='coinlog-original-'+kind+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+    dialog.querySelector('#storage-raw-export').parentElement.append(button);
+  }
   dialog.querySelector('#storage-retry').onclick=()=>location.reload();
   dialog.addEventListener('cancel',event=>event.preventDefault());document.body.append(dialog);dialog.showModal();
 }
@@ -848,6 +895,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.getElementById('view-'+t.dataset.view).classList.add('active');
   if(t.dataset.view==='list'){const context=editListReturnContext;editListReturnContext=null;if(context)void returnToTrade(context);else renderList()}
   if(t.dataset.view==='stats')renderStats();
+  if(t.dataset.view==='practice')renderPracticeReviews();
 });
 
 /* ---------- chip groups ---------- */
@@ -1899,6 +1947,7 @@ async function idbDel(id){try{const db=await idb();await new Promise(res=>{const
 
 function shotReviewMetadata(raw){
   if(!raw||typeof raw!=='object')return {};
+  if(raw.reviewScope==='practice')return {reviewScope:'practice'};
   if(raw.reviewScope==='trade')return {reviewScope:'trade'};
   if(raw.reviewScope==='group'&&isSafeRecordId(raw.reviewGroupId))return {reviewScope:'group',reviewGroupId:raw.reviewGroupId,...(typeof raw.reviewGroupName==='string'&&raw.reviewGroupName.trim()?{reviewGroupName:raw.reviewGroupName.trim().slice(0,80)}:{})};
   return {};
@@ -1920,29 +1969,44 @@ async function readShotGroups(records){
   });
 }
 async function getShotRecords(id){
-  const trade=trades.find(t=>t.id===id)||{id};return (await readShotGroups([trade]))[id]||[];
+  const trade=findReviewRecord(id)||{id};return (await readShotGroups([trade]))[id]||[];
 }
 function tradeTime(id){
-  const t=trades.find(x=>x.id===id);
+  const t=findReviewRecord(id);
   return (t&&(t.updatedAt||t.date))||'1970-01-01T00:00:00.000Z';
 }
 function saveShots(id,arr){return idbSet(id,arr)}
 const shotWriteQueue=new Map();
+async function appendShotRecord(id,data,metadata,requestedId){
+  assertStorageReady();const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('shots','readwrite'),store=tx.objectStore('shots');let result,failure;
+    const read=store.get(id);read.onsuccess=()=>{
+      try{
+        assertStorageReady();const owner=findReviewRecord(id);if(!owner)throw Error('원래 복기 기록이 없어 사진을 추가하지 못했어요');
+        const arr=storedShotRecords(read.result??legacyShotValue(id),tradeStamp(owner));let imgId=requestedId||uid();
+        const existing=requestedId&&arr.find(shot=>sameShotReviewScope(shot,metadata)&&(shot.id===imgId||shot.data===data));
+        if(existing){result={id:existing.id,added:false};return}
+        while(arr.some(shot=>shot.id===imgId))imgId=imgId.slice(0,90)+'-'+uid();
+        arr.push({id:imgId,data,updatedAt:new Date().toISOString(),...metadata});store.put(arr,id);result={id:imgId,added:true};
+      }catch(error){failure=error;tx.abort()}
+    };
+    tx.oncomplete=()=>{try{localStorage.removeItem('shot_'+id)}catch{}resolve(result)};
+    tx.onerror=()=>reject(failure||tx.error);tx.onabort=()=>reject(failure||tx.error||Error('사진 저장이 취소됐어요'));
+  });
+}
 function addShot(id,data,options={}){
   const pending=(shotWriteQueue.get(id)||Promise.resolve()).catch(()=>{}).then(async()=>{
-    if(!trades.some(trade=>trade.id===id))throw new Error('원래 매매 기록이 없어 사진을 추가하지 못했어요');
-    const metadata=shotReviewMetadata(options.reviewScope?options:{reviewScope:'trade'});
+    assertStorageReady();const owner=findReviewRecord(id);
+    if(!owner)throw new Error('원래 복기 기록이 없어 사진을 추가하지 못했어요');
+    const metadata=shotReviewMetadata(isPracticeReview(owner)?{reviewScope:'practice'}:options.reviewScope?options:{reviewScope:'trade'});
+    if(!isPracticeReview(owner)&&metadata.reviewScope==='practice')throw new Error('연습 복기 사진은 연습 기록에만 저장할 수 있어요');
     if(!metadata.reviewScope)throw new Error('스크린샷의 복기 구분을 확인하지 못했어요');
-    const arr=await getShotRecords(id);let imgId=options.id||uid();
-    const existing=options.id&&arr.find(shot=>sameShotReviewScope(shot,metadata)&&(shot.id===imgId||shot.data===data));
-    if(existing)return {id:existing.id,added:false};
-    // A legacy client may have stripped metadata from an existing ID. Keep that image intact.
-    while(arr.some(shot=>shot.id===imgId))imgId=imgId.slice(0,90)+'-'+uid();
-    arr.push({id:imgId,data,updatedAt:new Date().toISOString(),...metadata});
-    await saveShots(id,arr);
-    if(shotTombstones[id])delete shotTombstones[id][imgId];
+    // Read/append/write within one transaction so a concurrent sync photo is retained.
+    const result=await appendShotRecord(id,data,metadata,options.id);if(!result.added)return result;
+    if(shotTombstones[id])delete shotTombstones[id][result.id];
     saveSyncMeta();try{localStorage.removeItem('shot_'+id)}catch(e){}
-    refreshGroupShotsForTrade(id);scheduleAutoSync('shot-add');return {id:imgId,added:true};
+    refreshGroupShotsForTrade(id);scheduleAutoSync('shot-add');return result;
   });
   shotWriteQueue.set(id,pending);
   const cleanup=()=>{if(shotWriteQueue.get(id)===pending)shotWriteQueue.delete(id)};
@@ -1950,11 +2014,16 @@ function addShot(id,data,options={}){
 }
 async function addReviewShot(id,data,options={}){
   if(typeof data!=='string'||!/^data:image\/(png|webp);base64,/.test(data))throw new Error('차트 이미지를 만들지 못했어요');
-  const metadata=shotReviewMetadata(options.reviewScope?options:{reviewScope:'trade'});
+  const metadata=shotReviewMetadata(isPracticeReview(findReviewRecord(id))?{reviewScope:'practice'}:options.reviewScope?options:{reviewScope:'trade'});
   if(!metadata.reviewScope)throw new Error('스크린샷의 복기 구분을 확인하지 못했어요');
   return addShot(id,data,{...metadata,id:'review-'+await shaHex(metadata.reviewScope+'\0'+(metadata.reviewGroupId||'')+'\0'+data)});
 }
 async function showReviewScreenshot(id,groupId=null){
+  if(isPracticeReview(findReviewRecord(id))){
+    const tab=document.querySelector('.tab[data-view="practice"]');if(tab&&!tab.classList.contains('active'))tab.click();
+    if(typeof renderPracticeReviews==='function')renderPracticeReviews();activeShotId=id;
+    await renderShot(id);document.getElementById('c-'+id)?.scrollIntoView?.({block:'center',behavior:'smooth'});return;
+  }
   if(groupId){const gallery=[...document.querySelectorAll('[data-group-shots]')].find(el=>el.dataset.groupShots===groupId);if(gallery){await renderGroupShots(groupId);gallery.scrollIntoView?.({block:'center',behavior:'smooth'});return}}
   const panel=document.getElementById('c-'+id);if(!panel)return;
   panel.classList.add('show');activeShotId=id;
@@ -2509,6 +2578,7 @@ function pickShot(id){activeShotId=id;const f=document.getElementById('file-'+id
 function bindPaste(){
   document.addEventListener('paste',e=>{
     if(!activeShotId)return;
+    if(isPracticeReview(findReviewRecord(activeShotId))&&!document.getElementById('view-practice')?.classList.contains('active'))return;
     const el=document.getElementById('c-'+activeShotId);
     if(!el||!el.classList.contains('show'))return;
     const items=e.clipboardData&&e.clipboardData.items;if(!items)return;
@@ -2533,7 +2603,7 @@ function shotTradeLabel(trade){
   const shifted=new Date(Date.parse(trade.date)+9*3600000),date=Number.isFinite(shifted.getTime())?shifted.toISOString().slice(0,16).replace('T',' ')+' (한국 시간)':'진입 시간 미입력';
   return (trade.symbol||'종목 미입력')+' · '+(trade.dir==='short'?'숏':'롱')+' · '+date;
 }
-function shotScopeLabel(shot){const metadata=shotReviewMetadata(shot);return metadata.reviewScope==='group'?'전체 구간 복기'+(metadata.reviewGroupName?' · '+metadata.reviewGroupName:''):metadata.reviewScope==='trade'?'개별 매매 복기':'이전 스크린샷 · 구분 미지정'}
+function shotScopeLabel(shot){const metadata=shotReviewMetadata(shot);return metadata.reviewScope==='practice'?'연습 복기':metadata.reviewScope==='group'?'전체 구간 복기'+(metadata.reviewGroupName?' · '+metadata.reviewGroupName:''):metadata.reviewScope==='trade'?'개별 매매 복기':'이전 스크린샷 · 구분 미지정'}
 async function renderGroupShots(groupId,limit=3){
   const box=[...document.querySelectorAll('[data-group-shots]')].find(el=>el.dataset.groupShots===groupId);if(!box)return;
   const token={};box.shotRenderToken=token;
@@ -2577,7 +2647,7 @@ async function renderShot(id){
   let shots;try{shots=await getShotRecords(id)}catch(e){box.textContent='사진 불러오기 실패 · '+e.message;return}
   if(!box.isConnected)return;
   const token={};box.shotRenderToken=token;box.replaceChildren();const remote=[];
-  const image=data=>{const img=document.createElement('img');img.src=data;img.alt='거래 차트 스크린샷';img.loading='lazy';img.decoding='async';img.onclick=()=>lightbox(img.src);return img};
+  const image=data=>{const img=document.createElement('img');img.src=data;img.alt=isPracticeReview(findReviewRecord(id))?'연습 복기 차트 스크린샷':'거래 차트 스크린샷';img.loading='lazy';img.decoding='async';img.onclick=()=>lightbox(img.src);return img};
   if(shots.length){
     const grid=document.createElement('div');grid.className='shot-grid';box.append(grid);
     for(const shot of shots){
@@ -2598,6 +2668,7 @@ async function renderShot(id){
 function onShotPick(e,id){if(e.target.files[0])handleShotFile(e.target.files[0],id);e.target.value=''}
 let imageUploadsInProgress=0;
 function handleShotFile(file,id){
+  try{assertStorageReady();if(!findReviewRecord(id))throw Error('원래 복기 기록이 없어요')}catch(error){toast(error.message);return}
   if(!file.type.startsWith('image/')){toast('이미지 파일만 가능해요');return}
   imageUploadsInProgress++;let finished=false;const done=()=>{if(!finished){finished=true;imageUploadsInProgress--}};
   const reader=new FileReader();reader.onerror=()=>{done();toast('이미지 파일을 읽지 못했어요')};reader.onabort=done;
@@ -2610,7 +2681,9 @@ function handleShotFile(file,id){
       catch(e){
         const lo=scaleCanvas(img,1400).toDataURL('image/jpeg',0.78);
         try{
-          const arr=await getShots(id);arr.push({id:uid(),data:lo,updatedAt:new Date().toISOString(),reviewScope:'trade'});
+          assertStorageReady();if(!findReviewRecord(id))throw Error('원래 복기 기록이 없어요');
+          const arr=await getShots(id);arr.push({id:uid(),data:lo,updatedAt:new Date().toISOString(),reviewScope:isPracticeReview(findReviewRecord(id))?'practice':'trade'});
+          assertStorageReady();if(!findReviewRecord(id))throw Error('원래 복기 기록이 없어요');
           localStorage.setItem('shot_'+id,JSON.stringify(arr));renderShot(id);scheduleAutoSync('shot-add-fallback');toast('스크린샷 저장됨')
         }
         catch(e2){toast('저장 공간 부족 — 오래된 스크린샷을 지워보세요')}
@@ -2622,7 +2695,9 @@ function handleShotFile(file,id){
   try{reader.readAsDataURL(file)}catch(error){done();toast('이미지 파일을 읽지 못했어요')}
 }
 async function removeShot(id,imgId){
+  assertStorageReady();
   if(!await appConfirmDialog({title:'스크린샷 삭제',description:'이 스크린샷을 삭제할까요?',submitLabel:'삭제'}))return;
+  assertStorageReady();
   let arr=await getShotRecords(id);
   arr=arr.filter(s=>s.id!==imgId);
   if(!shotTombstones[id])shotTombstones[id]={};
@@ -2651,11 +2726,11 @@ function updateFootCount(){const e=document.getElementById('foot-count');if(e)e.
 async function buildBackupPayload(){
   assertStorageReady();
   const shots={};
-  for(const t of trades){
+  for(const t of [...trades,...practiceReviews]){
     const arr=await getShots(t.id);
     if(arr&&arr.length)shots[t.id]=arr;
   }
-  return JSON.parse(JSON.stringify({app:'coinlog',version:2,exportedAt:new Date().toISOString(),trades,shots,tradeTombstones,shotTombstones}));
+  return JSON.parse(JSON.stringify({...syncStateExtras,app:'coinlog',version:2,exportedAt:new Date().toISOString(),trades,practiceReviews,shots,tradeTombstones,shotTombstones}));
 }
 function downloadBackupPayload(payload,prefix='coinlog'){
   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
@@ -2681,10 +2756,14 @@ function validateBackupData(data){
   for(const t of raw.trades){
     if(!t||typeof t!=='object'||typeof t.id!=='string'||!t.id.trim())throw new Error('ID가 없는 거래 기록이 있어요');
     if(!isSafeRecordId(t.id))throw new Error('안전하지 않은 거래 ID가 있어요');
+    if(isPracticeReview(t)||t.id.startsWith('practice-'))throw new Error('연습 복기는 실제 거래 목록과 분리되어야 합니다.');
     if(typeof t.symbol!=='string'||!t.symbol.trim())throw new Error('종목이 없는 거래 기록이 있어요');
     if(t.dir!==undefined&&t.dir!=='long'&&t.dir!=='short')throw new Error('거래 방향이 올바르지 않은 기록이 있어요');
     if(ids.has(t.id))throw new Error('같은 ID의 거래가 백업에 중복되어 있어요');
     ids.add(t.id);
+  }
+  if(Object.prototype.hasOwnProperty.call(raw,'practiceReviews'))for(const record of normalizePracticeReviews(raw.practiceReviews)){
+    if(ids.has(record.id))throw Error('거래와 연습 복기의 ID가 중복되어 있어요');ids.add(record.id);
   }
   if(raw.shots!==undefined&&(raw.shots===null||typeof raw.shots!=='object'||Array.isArray(raw.shots)))throw new Error('스크린샷 형식이 올바르지 않아요');
   for(const arr of Object.values(raw.shots||{})){
@@ -2700,18 +2779,22 @@ function validateBackupData(data){
       if(typeof value!=='string'||!/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(value))throw new Error('읽을 수 없는 스크린샷이 있어요');
     }
   }
-  return normalizeState(raw);
+  const normalized=normalizeState(raw);
+  if(normalized.trades.length!==raw.trades.length)throw Error('내용이 손상되거나 중복된 거래 기록이 있어 가져오기를 중지했습니다.');
+  // A legacy backup omits this section; importing it must not delete later practice work.
+  if(!Object.prototype.hasOwnProperty.call(raw,'practiceReviews'))delete normalized.practiceReviews;
+  return normalized;
 }
 function importSummary(incoming){
-  const currentMap=new Map(trades.map(t=>[t.id,t]));
+  const currentMap=new Map([...trades,...practiceReviews].map(t=>[t.id,t]));
   let fresh=0,duplicate=0,changed=0,shots=0;
-  for(const t of incoming.trades){
+  for(const t of [...incoming.trades,...(incoming.practiceReviews||[])]){
     const old=currentMap.get(t.id);
     if(!old)fresh++;
     else{duplicate++;if(JSON.stringify(old)!==JSON.stringify(t))changed++}
   }
   for(const arr of Object.values(incoming.shots||{}))shots+=arr.length;
-  return {total:incoming.trades.length,current:trades.length,fresh,duplicate,changed,shots};
+  return {total:incoming.trades.length+(incoming.practiceReviews?.length||0),current:trades.length+practiceReviews.length,fresh,duplicate,changed,shots};
 }
 function showImportDialog(summary){
   const modal=document.getElementById('import-modal');
@@ -2735,14 +2818,20 @@ function showImportDialog(summary){
 }
 function makeOverwriteState(currentRaw,incomingRaw){
   const current=normalizeState(currentRaw),incoming=normalizeState(incomingRaw),now=new Date().toISOString();
-  const liveIds=new Set(incoming.trades.map(t=>t.id));
+  if(!Array.isArray(incomingRaw?.trades)||incoming.trades.length!==incomingRaw.trades.length)throw Error('내용이 손상된 거래 기록으로 덮어쓸 수 없습니다.');
+  const includesPractice=Object.prototype.hasOwnProperty.call(incomingRaw,'practiceReviews');
+  const nextPractice=includesPractice?incoming.practiceReviews.map(record=>({...record,updatedAt:now})):current.practiceReviews;
+  const liveIds=new Set([...incoming.trades,...nextPractice].map(t=>t.id));
   const tradeDeletes={...incoming.tradeTombstones};
-  for(const t of current.trades)if(!liveIds.has(t.id))tradeDeletes[t.id]=now;
+  for(const t of [...current.trades,...current.practiceReviews])if(!liveIds.has(t.id))tradeDeletes[t.id]=now;
+  if(!includesPractice)for(const [id,stamp] of Object.entries(current.tradeTombstones))if(id.startsWith('practice-'))tradeDeletes[id]=latestIso(tradeDeletes[id],stamp);
   const nextTrades=incoming.trades.map(t=>Object.assign({},t,{updatedAt:now,createdAt:t.createdAt||t.date||now}));
   const shots={},shotDeletes=normalizeShotTombs(incoming.shotTombstones);
-  for(const t of nextTrades){
-    const arr=(incoming.shots[t.id]||[]).map(s=>Object.assign({},s,{updatedAt:now}));
+  for(const t of [...nextTrades,...nextPractice]){
+    const retained=!includesPractice&&isPracticeReview(t);
+    const arr=retained?(current.shots[t.id]||[]):(incoming.shots[t.id]||[]).map(s=>Object.assign({},s,{updatedAt:now}));
     if(arr.length)shots[t.id]=arr;
+    if(retained&&current.shotTombstones[t.id])shotDeletes[t.id]=current.shotTombstones[t.id];
   }
   for(const [tradeId,arr] of Object.entries(current.shots||{})){
     const kept=new Set((shots[tradeId]||[]).map(s=>s.id));
@@ -2752,7 +2841,7 @@ function makeOverwriteState(currentRaw,incomingRaw){
       shotDeletes[tradeId][shot.id]=now;
     }
   }
-  return {app:'coinlog',version:2,restoredAt:now,trades:nextTrades,shots,tradeTombstones:tradeDeletes,shotTombstones:shotDeletes};
+  return {...stateExtras(current),...stateExtras(incoming),...syncSchemaFields(current,incoming),app:'coinlog',version:2,restoredAt:now,trades:nextTrades,practiceReviews:nextPractice,shots,tradeTombstones:tradeDeletes,shotTombstones:shotDeletes};
 }
 async function updateImportUndoUI(){
   const b=document.getElementById('import-undo');if(!b)return;
@@ -2966,11 +3055,38 @@ function normalizeReviewStudio(raw,nested=false){
   const {multiChart,...base}=raw;
   return {...base,...(nested?{tf:['1m','5m','15m','30m','1H','4H','1D','1W','1M'].includes(raw.tf)?raw.tf:'15m',src:['okx','binance'].includes(raw.src)?raw.src:'okx'}:{}),...normalizeIndicatorLayout(raw),rsiSettings:normalizeRsiSettings(raw.rsiSettings),chartIndicators:normalizeChartIndicators(raw.chartIndicators,raw.maOn===true),drawings,view,note:typeof raw.note==='string'?raw.note:'',updatedAt:cleanDate(raw.updatedAt,'1970-01-01T00:00:00.000Z'),...(!nested&&multiChart?{multiChart:normalizeReviewMultiChart(multiChart)}:{})};
 }
+function normalizePracticeReview(raw){
+  if(!raw||typeof raw!=='object'||!isPracticeReview(raw)||!isSafeRecordId(raw.id)||!raw.id.startsWith('practice-'))return undefined;
+  const start=typeof raw.rangeStart==='string'?Date.parse(raw.rangeStart):NaN,end=typeof raw.rangeEnd==='string'?Date.parse(raw.rangeEnd):NaN;
+  const symbol=typeof raw.symbol==='string'?raw.symbol.trim().toUpperCase():'';
+  if(!symbol||symbol.length>80||!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!['okx','binance'].includes(raw.src)||!['1m','5m','15m','30m','1H','4H','1D','1W','1M'].includes(raw.tf))return undefined;
+  const rangeStart=new Date(start).toISOString(),rangeEnd=new Date(end).toISOString(),createdAt=cleanDate(raw.createdAt,rangeStart),updatedAt=cleanDate(raw.updatedAt,createdAt);
+  const positive=value=>cleanNumber(value)>0?Number(value):null;
+  // Practice records never gain real execution, P&L or exchange matching fields.
+  const {exit,exitDate,pnl,realized,r,quantity,lev,source,okxId,okxHash,okxRaw,reviewGroup,listVisibility,...extra}=raw;
+  return {...extra,id:raw.id,recordType:'practice',title:typeof raw.title==='string'?raw.title.trim().slice(0,120):'',symbol,src:raw.src,tf:raw.tf,date:rangeStart,rangeStart,rangeEnd,
+    dir:raw.dir==='long'||raw.dir==='short'?raw.dir:null,entry:positive(raw.entry),stop:positive(raw.stop),target:positive(raw.target),entryDate:raw.entryDate?cleanDate(raw.entryDate,null):null,
+    createdAt,updatedAt,reviewStudio:normalizeReviewStudio(raw.reviewStudio),...(typeof raw.note==='string'?{note:raw.note}:{})};
+}
+function normalizePracticeReviews(raw){
+  if(!Array.isArray(raw))throw Error('연습 복기 목록의 형식을 확인해야 합니다.');
+  const seen=new Set();return raw.map(value=>{const record=normalizePracticeReview(value);if(!record)throw Error('기간·종목·차트 설정이 손상된 연습 복기가 있어요.');if(seen.has(record.id))throw Error('같은 ID의 연습 복기가 중복되어 있어요.');seen.add(record.id);return record});
+}
+function syncSchemaError(message){const error=new Error(message);error.code='COINLOG_SYNC_SCHEMA';return error}
+function syncStateSchema(state){
+  const marker=state?.syncSchema;
+  if(marker!==undefined&&marker!==2&&marker!==3)throw syncSchemaError('이 기록은 더 최신 동기화 형식이에요. 코인로그를 업데이트한 뒤 다시 시도하세요.');
+  const practiceIds=items=>items&&typeof items==='object'&&Object.keys(items).some(id=>id.startsWith('practice-'));
+  return marker===3||(Array.isArray(state?.practiceReviews)&&state.practiceReviews.length>0)||practiceIds(state?.tradeTombstones)||practiceIds(state?.shotTombstones)?3:2;
+}
+function syncSchemaFields(...states){return states.map(syncStateSchema).includes(3)?{syncSchema:3}:{}}
 function normalizeState(raw){
   const s=raw&&typeof raw==='object'?raw:{};
+  if(Object.prototype.hasOwnProperty.call(s,'trades')&&!Array.isArray(s.trades))throw Error('거래 기록 목록의 형식을 확인해야 합니다.');
   const list=Array.isArray(s.trades)?s.trades:[];
+  const cleanPractice=Object.prototype.hasOwnProperty.call(s,'practiceReviews')?normalizePracticeReviews(s.practiceReviews):[];
   const seenTrades=new Set();
-  const cleanTrades=list.filter(t=>t&&isSafeRecordId(t.id)&&!seenTrades.has(t.id)&&seenTrades.add(t.id)).map(t=>{
+  const cleanTrades=list.filter(t=>t&&!isPracticeReview(t)&&isSafeRecordId(t.id)&&!t.id.startsWith('practice-')&&!seenTrades.has(t.id)&&seenTrades.add(t.id)).map(t=>{
     const date=cleanDate(t.date,cleanDate(t.createdAt)),createdAt=cleanDate(t.createdAt,date),updatedAt=cleanDate(t.updatedAt,createdAt);
     return Object.assign({},t,{
       symbol:typeof t.symbol==='string'?t.symbol.trim().toUpperCase():'',
@@ -2988,7 +3104,7 @@ function normalizeState(raw){
   }).filter(hasTradeContent);
   const byTrade={};
   const rawShots=s.shots&&typeof s.shots==='object'?s.shots:{};
-  for(const t of cleanTrades){
+  for(const t of [...cleanTrades,...cleanPractice]){
     const a=Array.isArray(rawShots[t.id])?rawShots[t.id]:[];
     const seenShots=new Set();
     const clean=a.map((shot,i)=>typeof shot==='string'?{id:'legacy-'+i,data:shot,updatedAt:tradeStamp(t)}:shot)
@@ -2997,13 +3113,13 @@ function normalizeState(raw){
       .filter(shot=>isSafeRecordId(shot.id)&&!seenShots.has(shot.id)&&seenShots.add(shot.id));
     if(clean.length)byTrade[t.id]=clean;
   }
-  return {app:'coinlog',version:2,trades:cleanTrades,shots:byTrade,
+  return {...stateExtras(s),...syncSchemaFields(s),app:'coinlog',version:2,trades:cleanTrades,practiceReviews:cleanPractice,shots:byTrade,
     tradeTombstones:normalizeTombs(s.tradeTombstones),shotTombstones:normalizeShotTombs(s.shotTombstones)};
 }
 async function collectLocalState(){
   assertStorageReady();
-  const shots=await readShotGroups(trades.slice());
-  return normalizeState({trades,shots,tradeTombstones,shotTombstones});
+  const shots=await readShotGroups([...trades,...practiceReviews]);
+  return normalizeState({...syncStateExtras,trades,practiceReviews,shots,tradeTombstones,shotTombstones});
 }
 function mergeStates(localRaw,remoteRaw){
   const a=normalizeState(localRaw),b=normalizeState(remoteRaw);
@@ -3025,13 +3141,20 @@ function mergeStates(localRaw,remoteRaw){
     const deletedAt=tradeDeletes[t.id];
     if(!deletedAt||timeMs(tradeStamp(t))>timeMs(deletedAt))mergedTrades.push(t);
   }
+  const practiceMap=new Map(a.practiceReviews.map(record=>[record.id,record]));
+  for(const record of b.practiceReviews){
+    const old=practiceMap.get(record.id),chosen=!old||timeMs(tradeStamp(record))>=timeMs(tradeStamp(old))?record:old;
+    const review=!old?.reviewStudio?record.reviewStudio:!record.reviewStudio?old.reviewStudio:timeMs(record.reviewStudio.updatedAt)>=timeMs(old.reviewStudio.updatedAt)?record.reviewStudio:old.reviewStudio;
+    practiceMap.set(record.id,review?{...chosen,reviewStudio:review}:chosen);
+  }
+  const mergedPractice=[...practiceMap.values()].filter(record=>!tradeDeletes[record.id]||timeMs(tradeStamp(record))>timeMs(tradeDeletes[record.id]));
 
   const shotDeletes=normalizeShotTombs(a.shotTombstones);
   for(const [tradeId,items] of Object.entries(b.shotTombstones)){
     if(!shotDeletes[tradeId])shotDeletes[tradeId]={};
     for(const [id,ts] of Object.entries(items))shotDeletes[tradeId][id]=latestIso(shotDeletes[tradeId][id],ts);
   }
-  const liveIds=new Set(mergedTrades.map(t=>t.id)),shots={};
+  const liveIds=new Set([...mergedTrades,...mergedPractice].map(t=>t.id)),shots={};
   for(const tradeId of liveIds){
     const imageMap=new Map();
     for(const shot of (a.shots[tradeId]||[]))imageMap.set(shot.id,shot);
@@ -3051,7 +3174,7 @@ function mergeStates(localRaw,remoteRaw){
     }
     if(clean.length)shots[tradeId]=clean;
   }
-  return {app:'coinlog',version:2,mergedAt:new Date().toISOString(),trades:mergedTrades,shots,
+  return {...stateExtras(a),...stateExtras(b),...syncSchemaFields(a,b),app:'coinlog',version:2,mergedAt:new Date().toISOString(),trades:mergedTrades,practiceReviews:mergedPractice,shots,
     tradeTombstones:tradeDeletes,shotTombstones:shotDeletes};
 }
 function sameShotRecords(a,b){
@@ -3060,46 +3183,76 @@ function sameShotRecords(a,b){
   return a.every(shot=>{const peer=other.get(shot.id);return peer&&shot.data===peer.data&&shot.updatedAt===peer.updatedAt&&JSON.stringify(shotReviewMetadata(shot))===JSON.stringify(shotReviewMetadata(peer))});
 }
 function sameShotGroups(a,b){const ids=new Set([...Object.keys(a),...Object.keys(b)]);return [...ids].every(id=>sameShotRecords(a[id]||[],b[id]||[]))}
-async function persistShotGroups(state,preserveLocalChanges){
+async function persistShotGroups(state,preserveLocalChanges,beforeCommit=()=>{}){
   assertStorageReady();
   const db=await idb();
+  if(preserveLocalChanges){
+    // Records created while opening IndexedDB are live owners, never stale photos to delete.
+    const refreshed=mergeStates(state,{...syncStateExtras,trades,practiceReviews,tradeTombstones,shotTombstones});
+    if(JSON.stringify(refreshed.trades)!==JSON.stringify(state.trades)||JSON.stringify(refreshed.practiceReviews)!==JSON.stringify(state.practiceReviews)||JSON.stringify(refreshed.tradeTombstones)!==JSON.stringify(state.tradeTombstones))syncQueued=true;
+    Object.assign(state,refreshed);
+  }
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction('shots','readwrite'),store=tx.objectStore('shots'),live=new Map(state.trades.map(t=>[t.id,t]));
-    const ids=new Set([...trades.map(t=>t.id),...live.keys()]),legacyCleanup=new Set();
+    const tx=db.transaction('shots','readwrite'),store=tx.objectStore('shots'),live=new Map([...state.trades,...(state.practiceReviews||[])].map(t=>[t.id,t]));
+    const ids=new Set([...trades,...practiceReviews].map(t=>t.id).concat([...live.keys()])),legacyCleanup=new Set();let pending=ids.size,failure=null;
+    const abort=error=>{failure=error;try{tx.abort()}catch{}};
+    const commit=()=>{if(failure)return;try{beforeCommit()}catch(error){abort(error)}};
     for(const id of ids){
       const q=store.get(id);q.onsuccess=()=>{
+        try{
         const legacy=legacyShotValue(id),trade=live.get(id),current=storedShotRecords(q.result??legacy,trade?tradeStamp(trade):tradeTime(id));
         if(!trade){if(q.result!=null)store.delete(id);if(legacy!==null)legacyCleanup.add(id);return}
         const incoming=state.shots[id]||[];let next=incoming;
         if(preserveLocalChanges&&(current.length||incoming.length)){
-          next=mergeStates({trades:[trade],shots:{[id]:current},shotTombstones},
-            {trades:[trade],shots:{[id]:incoming},shotTombstones:state.shotTombstones}).shots[id]||[];
+          const owner=isPracticeReview(trade)?{trades:[],practiceReviews:[trade]}:{trades:[trade],practiceReviews:[]};
+          next=mergeStates({...owner,shots:{[id]:current},shotTombstones},
+            {...owner,shots:{[id]:incoming},shotTombstones:state.shotTombstones}).shots[id]||[];
           if(!sameShotRecords(next,incoming))syncQueued=true;
         }
         if(next.length){if(q.result==null||!sameShotRecords(next,current))store.put(next,id);state.shots[id]=next}
         else {if(q.result!=null)store.delete(id);delete state.shots[id]}
         if(legacy!==null)legacyCleanup.add(id);
+        }catch(error){abort(error)}finally{if(--pending===0)commit()}
       };
     }
+    if(!pending)commit();
     tx.oncomplete=()=>{for(const id of legacyCleanup){try{localStorage.removeItem('shot_'+id)}catch(e){}}resolve()};
-    tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('사진 저장이 취소됐어요'));
+    tx.onerror=()=>reject(failure||tx.error);tx.onabort=()=>reject(failure||tx.error||new Error('사진 저장이 취소됐어요'));
   });
 }
+function writeStorageValues(values){
+  assertStorageReady();
+  const before=new Map([...values.keys()].map(key=>[key,localStorage.getItem(key)])),written=[];
+  const rollback=()=>{let failed=false;for(const key of [...written].reverse()){const value=before.get(key);try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{failed=true}}if(failed){if(before.has(KEY))storageLoadRaw=before.get(KEY);if(before.has(PRACTICE_KEY))practiceLoadRaw=before.get(PRACTICE_KEY);practiceLoadError='저장 실패 후 연습 복기 원본 확인이 필요합니다.';storageLoadError='저장 실패 후 원본 기록 확인이 필요합니다.';automaticSyncAllowed=false;throw Error(storageLoadError)}};
+  try{for(const [key,value] of values)if(before.get(key)!==value){localStorage.setItem(key,value);written.push(key)}}catch(error){rollback();throw error}
+  return rollback;
+}
+function writeLocalRecordState(state){return writeStorageValues(new Map([[KEY,JSON.stringify(state.trades)],[PRACTICE_KEY,JSON.stringify(state.practiceReviews)],[TRADE_TOMB_KEY,JSON.stringify(state.tradeTombstones)],[SHOT_TOMB_KEY,JSON.stringify(state.shotTombstones)],[STATE_EXTRAS_KEY,JSON.stringify(stateExtras(state))]]))}
 async function persistState(raw,preserveLocalChanges=false){
   assertStorageReady();
-  let s=normalizeState(raw);
-  const localRecords=()=>({trades,tradeTombstones,shotTombstones});
-  if(preserveLocalChanges)s=mergeStates(s,localRecords());
-  await persistShotGroups(s,preserveLocalChanges);
-  // IndexedDB operations yield. Merge again immediately before committing records.
-  if(preserveLocalChanges){
-    const latest=mergeStates(s,localRecords());
-    if(JSON.stringify(latest.trades)!==JSON.stringify(s.trades)||
-       JSON.stringify(latest.tradeTombstones)!==JSON.stringify(s.tradeTombstones))syncQueued=true;
-    s=latest;
+  if(!raw||typeof raw!=='object'||!Array.isArray(raw.trades))throw Error('거래 기록 목록이 없는 상태는 저장할 수 없습니다.');
+  if(!Object.prototype.hasOwnProperty.call(raw||{},'practiceReviews')){
+    const retainedShots=await readShotGroups(practiceReviews.slice());
+    raw={...raw,practiceReviews,shots:{...raw?.shots,...retainedShots}};
   }
-  trades=s.trades;tradeTombstones=s.tradeTombstones;shotTombstones=s.shotTombstones;
-  save();saveSyncMeta();updateFootCount();renderList();renderStats();
+  let s=normalizeState({...syncStateExtras,...raw,...syncSchemaFields(syncStateExtras,raw,{practiceReviews,tradeTombstones,shotTombstones})});
+  if(s.trades.length!==raw.trades.length)throw Error('내용이 손상되거나 중복된 거래 기록은 저장할 수 없습니다.');
+  const localRecords=()=>({...syncStateExtras,trades,practiceReviews,tradeTombstones,shotTombstones});
+  if(preserveLocalChanges)s=mergeStates(s,localRecords());
+  let rollback=null;
+  try{
+    await persistShotGroups(s,preserveLocalChanges,()=>{
+      // Commit local records while the photo transaction can still be aborted.
+      if(preserveLocalChanges){
+        const latest=mergeStates(s,localRecords());
+        if(JSON.stringify(latest.trades)!==JSON.stringify(s.trades)||JSON.stringify(latest.practiceReviews)!==JSON.stringify(s.practiceReviews)||JSON.stringify(latest.tradeTombstones)!==JSON.stringify(s.tradeTombstones))syncQueued=true;
+        s=latest;
+      }
+      rollback=writeLocalRecordState(s);
+    });
+  }catch(error){if(rollback)rollback();throw error}
+  trades=s.trades;practiceReviews=s.practiceReviews;syncStateExtras=stateExtras(s);tradeTombstones=s.tradeTombstones;shotTombstones=s.shotTombstones;
+  updateFootCount();renderList();renderStats();if(typeof renderPracticeReviews==='function')renderPracticeReviews();
   return s;
 }
 
@@ -3119,11 +3272,16 @@ async function encryptionKey(passphrase,salt,iterations,usage){
   return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},material,{name:'AES-GCM',length:256},false,[usage]);
 }
 async function encryptState(state,passphrase){
+  if(state?.syncSchema!==undefined&&!Array.isArray(state?.trades))throw syncSchemaError('동기화 보호 정보를 저장할 거래 목록이 없어요. 원본 기록은 변경하지 않았어요.');
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   const key=await encryptionKey(passphrase,salt,SYNC_ITERATIONS,'encrypt');
-  const plain=new TextEncoder().encode(JSON.stringify(state));
-  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(SYNC_AAD)},key,plain);
-  return {format:'coinlog-encrypted',version:2,updatedAt:new Date().toISOString(),
+  // Keep image envelopes and the Worker transport compatible; only record payloads
+  // need a gate against clients that would discard practice records during merge.
+  const protectedState=Array.isArray(state?.trades)&&syncStateSchema(state)===3;
+  const payload=protectedState?{...state,syncSchema:3}:state,aad=protectedState?SYNC_AAD+':state-schema:3':SYNC_AAD;
+  const plain=new TextEncoder().encode(JSON.stringify(payload));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(aad)},key,plain);
+  return {format:'coinlog-encrypted',version:2,...(protectedState?{stateSchema:3}:{}),updatedAt:new Date().toISOString(),
     kdf:{name:'PBKDF2',hash:'SHA-256',iterations:SYNC_ITERATIONS,salt:bytesToB64(salt)},
     cipher:{name:'AES-GCM',iv:bytesToB64(iv)},ciphertext:bytesToB64(new Uint8Array(cipher))};
 }
@@ -3131,13 +3289,18 @@ async function decryptState(envelope,passphrase){return normalizeState(await dec
 async function decryptPayload(envelope,passphrase){
   try{
     if(!envelope||envelope.format!=='coinlog-encrypted'||envelope.version!==2)throw new Error('암호화 형식이 아닙니다');
+    if(envelope.stateSchema!==undefined&&envelope.stateSchema!==2&&envelope.stateSchema!==3)throw syncSchemaError('서버 기록은 더 최신 동기화 형식이에요. 코인로그를 업데이트한 뒤 다시 시도하세요.');
+    const protectedState=envelope.stateSchema===3,aad=protectedState?SYNC_AAD+':state-schema:3':SYNC_AAD;
     const iterations=Number(envelope.kdf&&envelope.kdf.iterations);
     if(iterations<100000||iterations>1000000)throw new Error('암호화 설정이 올바르지 않습니다');
     const salt=b64ToBytes(envelope.kdf.salt),iv=b64ToBytes(envelope.cipher.iv);
     const key=await encryptionKey(passphrase,salt,iterations,'decrypt');
-    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(SYNC_AAD)},key,b64ToBytes(envelope.ciphertext));
-    return JSON.parse(new TextDecoder().decode(plain));
-  }catch(e){throw new Error('비밀키가 다르거나 서버 데이터가 손상됐어요')}
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(aad)},key,b64ToBytes(envelope.ciphertext));
+    const payload=JSON.parse(new TextDecoder().decode(plain));
+    if(protectedState&&(!Array.isArray(payload?.trades)||payload.syncSchema!==3)||!protectedState&&payload?.syncSchema===3)throw syncSchemaError('서버 기록의 동기화 보호 정보가 맞지 않아요. 원본 기록을 유지하고 동기화를 중지했습니다.');
+    if(Array.isArray(payload?.trades))syncStateSchema(payload);
+    return payload;
+  }catch(e){if(e.code==='COINLOG_SYNC_SCHEMA')throw e;throw new Error('비밀키가 다르거나 서버 데이터가 손상됐어요')}
 }
 async function workerRequest(c,method,body,path='/data'){
   assertStorageReady();
@@ -3151,6 +3314,13 @@ async function workerRequest(c,method,body,path='/data'){
   if(r.status===401)throw new Error('비밀키가 서버에 등록된 키와 달라요');
   if(!r.ok||!d.ok){const err=new Error(String(d.error||'').includes('Update this COINLOG')?'앱을 최신 버전으로 다시 연 뒤 동기화해 주세요. 서버 기록은 변경하지 않았어요.':d.error||('서버 오류 '+r.status));err.status=r.status;throw err}
   return d;
+}
+async function requireProtectedSyncSupport(c,state,capabilities){
+  if(syncStateSchema(state)!==3)return capabilities;
+  let caps=capabilities;
+  if(!caps){try{caps=await workerRequest(c,'GET',undefined,'/capabilities')}catch(error){if(error.status!==404&&error.status!==405)throw error}}
+  if(caps?.recordProtocol!=='r2-cas-v1'||!Number.isInteger(caps.maxStateSchema)||caps.maxStateSchema<3)throw syncSchemaError('연습 기록을 보호하려면 동기화 서버 업데이트가 필요해요. 이 기기의 거래·연습·사진은 유지했고 서버 업로드는 중지했습니다.');
+  return caps;
 }
 function mobileRecoveryMarker(c){return 'coinMobileR2Ready:'+c.url}
 function mobileConnectionPendingKey(c){return 'coinMobileConnectionPending:'+c.url}
@@ -3208,10 +3378,11 @@ async function runSync(c){
     ensureSyncActive(c);recordActivity('sync:merge');
     let merged=mergeStates(local,remote);
     const usesR2=remoteReply.storageMode==='r2-shots-v1'||localStorage.getItem(r2ModeKey(c))==='1'||Object.values(merged.shots).flat().some(s=>r2Ref(s.data));
+    let caps=await requireProtectedSyncSupport(c,merged);
     if(usesR2){
-      const caps=await workerRequest(c,'GET',undefined,'/capabilities');
+      caps=caps||await workerRequest(c,'GET',undefined,'/capabilities');
       if(!caps.screenshots)throw new Error('R2 저장소 연결을 확인하세요');
-      merged=await prepareR2State(merged,c);
+      merged=await prepareR2State(merged,c,caps);
     }
     ensureSyncActive(c);recordActivity('sync:encrypt');
     const encrypted=await encryptState(merged,c.key);
@@ -3224,6 +3395,7 @@ async function runSync(c){
       const current=await collectLocalState();
       const updated=mergeStates(current,merged);
       if(JSON.stringify(updated.trades)!==JSON.stringify(merged.trades)||
+         JSON.stringify(updated.practiceReviews)!==JSON.stringify(merged.practiceReviews)||
          JSON.stringify(updated.tradeTombstones)!==JSON.stringify(merged.tradeTombstones)||
          !sameShotGroups(updated.shots,merged.shots)||JSON.stringify(updated.shotTombstones)!==JSON.stringify(merged.shotTombstones))syncQueued=true;
       ensureSyncActive(c);recordActivity('sync:persist');
@@ -3310,6 +3482,7 @@ document.getElementById('sync-key-change').onclick=async()=>{
     if(remoteReply.empty||!remoteReply.data)throw new Error('먼저 현재 비밀키로 동기화를 한 번 완료하세요');
     const remote=await decryptState(remoteReply.data,c.key);
     const merged=mergeStates(await collectLocalState(),remote);
+    await requireProtectedSyncSupport(c,merged);
     const encrypted=await encryptState(merged,nextKey);
     const newAuthToken=await syncAuthToken(nextKey);
     const upload=checkedSyncBody({data:encrypted,baseRevision:remoteReply.revision||null,newAuthToken});
@@ -3356,8 +3529,9 @@ async function hydrateShot(shot,c=syncCfg()){
 async function getShots(id){
   const result=[];for(const shot of await getShotRecords(id))result.push(await hydrateShot(shot));return result;
 }
-async function prepareR2State(state,c){
+async function prepareR2State(state,c,capabilities){
   const result=normalizeState(state),items=Object.values(result.shots).flat();let done=0;
+  await requireProtectedSyncSupport(c,result,capabilities);
   const token=await syncAuthToken(c.key),scope=await shaHex(c.url+'\0'+token);
   const verified=new Set();
   for(const shot of items){
@@ -3757,6 +3931,7 @@ showStorageLoadFailure();
 <script src="review-geometry.js"></script>
 <script src="review-fib.js"></script>
 <script src="review.js"></script>
+<script src="practice.js"></script>
 <script>
 // Keep configuration out of the working area. Opening this drawer never starts background work.
 (()=>{
@@ -3806,7 +3981,7 @@ if(window.coinlogDesktop){
     updateSyncUI();updateBackgroundStatus();
   };
   document.getElementById('diagnostics-save').onclick=async()=>{
-    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.11.0',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
+    try{const runtime=await window.coinlogDesktop.diagnostics();downloadBackupPayload({app:'coinlog-diagnostics',version:'0.11.1',runtime,tradeCount:trades.length,visibleTradeCount:document.querySelectorAll('#trade-list>.trade').length,background:{sync:automaticSyncAllowed,okx:okxAuto.checked},events:activityEvents.slice()},'coinlog-diagnostics');toast('진단 기록 저장 · 매매 내용과 API 키는 포함되지 않아요')}
     catch(error){toast('진단 기록을 저장하지 못했어요')}
   };
   if(typeof PerformanceObserver==='function'){try{const observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())recordActivity('ui:long-task',entry.duration)});observer.observe({type:'longtask',buffered:false})}catch(error){}}

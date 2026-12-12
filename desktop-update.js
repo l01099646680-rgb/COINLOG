@@ -33,6 +33,7 @@ function render(next){
 async function prepare(){
  if(typeof storageLoadError!=='undefined'&&storageLoadError)return {ok:false,reason:'기록을 불러오지 못해 원본 보호를 위해 앱 내 업데이트를 중지했습니다. 앱을 종료한 뒤 수정 설치파일을 직접 실행하세요.'};
  if(composing)return {ok:false,reason:'작성 중인 글자 입력을 마친 뒤 업데이트를 설치하세요.'};
+ if(document.querySelector('.practice-dialog[open]'))return {ok:false,reason:'작성 중인 연습 복기를 저장하거나 취소한 뒤 업데이트를 설치하세요.'};
  if(typeof importRunning!=='undefined'&&importRunning||typeof syncRunning!=='undefined'&&syncRunning||typeof okxManualRunning!=='undefined'&&okxManualRunning||typeof imageUploadsInProgress!=='undefined'&&imageUploadsInProgress)return {ok:false,reason:'기록 가져오기·동기화·조회·사진 저장을 마친 뒤 업데이트를 설치하세요.'};
  previousInert=document.body.inert;document.body.inert=true;preparing=true;
  try{

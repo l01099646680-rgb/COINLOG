@@ -1,13 +1,9 @@
 {
-  "name": "coinlog-mobile-sync-tests",
-  "private": true,
-  "scripts": {
-    "test": "node mobile-r2-recovery-test.cjs && node service-worker-test.cjs && node mobile-connection-test.cjs && node studio-stop-candles-test.cjs",
-    "test:groups": "cd .. && node tests/trade-groups-test.cjs"
+  "dependencies": {
+    "@napi-rs/canvas": "^1.1.1",
+    "jsdom": "^31.0.1"
   },
   "devDependencies": {
-    "jsdom": "31.0.1",
-    "fake-indexeddb": "6.2.8",
-    "@napi-rs/canvas": "1.1.1"
+    "fake-indexeddb": "^6.2.8"
   }
 }

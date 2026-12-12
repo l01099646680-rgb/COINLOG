@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const source=fs.readFileSync(path.join(__dirname,'../desktop/main.cjs'),'utf8'),opened=[],listeners={};let openWindow,software=false;
+const electron={app:{disableHardwareAcceleration(){software=true},requestSingleInstanceLock:()=>true,on(){},whenReady:()=>({then(fn){fn()}}),getPath:()=>'/synthetic-test-user-data'},ipcMain:{handle(){}},net:{},safeStorage:{},shell:{openExternal:async url=>opened.push(url)},BrowserWindow:class{constructor(options){assert(options.webPreferences.sandbox);assert(options.webPreferences.contextIsolation);assert.equal(options.webPreferences.nodeIntegration,false);this.webContents={setWindowOpenHandler(fn){openWindow=fn},on(name,fn){listeners[name]=fn}}}setMenuBarVisibility(){}maximize(){}loadFile(){}}};
+vm.runInNewContext(source,{require:name=>name==='electron'?electron:name==='./okx.cjs'?{OkxService:class{start(){}}}:require(name),__dirname:path.join(__dirname,'../desktop'),URL,AbortSignal,process});
+for(const url of ['https://coinlog-download.l01099646680.chatgpt.site/','https://coinlog-download.l01099646680.chatgpt.site/app/','https://coinlog-download.l01099646680.chatgpt.site/#guide-sync'])assert.equal(openWindow({url}).action,'deny');
+assert.equal(opened.length,3);
+for(const url of ['https://evil.invalid/','javascript:alert(1)','file:///private','https://coinlog-download.l01099646680.chatgpt.site.evil.invalid/','https://user:password@coinlog-download.l01099646680.chatgpt.site/','http://coinlog-download.l01099646680.chatgpt.site/'])openWindow({url});assert.equal(opened.length,3);
+let prevented=false;listeners['will-navigate']({preventDefault(){prevented=true}},'https://coinlog-download.l01099646680.chatgpt.site/#guide-sync');assert(prevented);assert.equal(opened.length,4);assert(software);
+console.log('PASS desktop links: only HTTPS project homepage/app/guide open externally; unrelated URLs and embedded credentials rejected; sandbox and software rendering retained');

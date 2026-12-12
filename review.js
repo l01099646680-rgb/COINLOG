@@ -64,8 +64,36 @@ const supportsFill=kind=>!!G.catalog?.[kind]||['rect','ellipse','circle','paintR
 const hasPriceLabel=tool=>['horizontal','horizontalRay','shortLine'].includes(tool);
 const drawingTextKey=tool=>tool==='text'||G.annotations.includes(tool)?'text':'caption';
 const koreaInput=t=>new Date(t+9*3600000).toISOString().slice(0,23);
+const RSI_PREFERENCE_KEY='coinReviewRsiPreferences';
+function lastConfirmedRsiSettings(fallback){
+ try{
+  const saved=JSON.parse(localStorage.getItem(RSI_PREFERENCE_KEY));
+  if(saved?.version===1&&saved.settings&&typeof saved.settings==='object'&&!Array.isArray(saved.settings)){
+   const settings=normalizeRsiSettings(saved.settings);
+   // A damaged preference must not silently replace an existing review with defaults.
+   if(snapshotJSON(settings)===snapshotJSON(saved.settings))return settings;
+  }
+ }catch(error){}
+ return normalizeRsiSettings(fallback);
+}
+function rememberConfirmedRsiSettings(settings){
+ assertStorageReady();
+ localStorage.setItem(RSI_PREFERENCE_KEY,JSON.stringify({version:1,settings:normalizeRsiSettings(settings)}));
+}
 let active=null;
-window.openReview=function(id,options={}){if(active&&!active.close())return;const trade=trades.find(t=>t.id===id);if(trade){active=new Studio(trade,options);new ReviewWorkspace(active,options)}};
+const practiceReview=record=>typeof isPracticeReview==='function'?isPracticeReview(record):record?.recordType==='practice';
+const reviewRecord=id=>typeof findReviewRecord==='function'?findReviewRecord(id):trades.find(t=>t.id===id);
+function saveStudioRecord(record){const result=typeof saveReviewRecords==='function'?saveReviewRecords(record):save();if(result===false)throw new Error('저장하지 못했어요. 저장 공간을 확인하세요.');scheduleAutoSync(practiceReview(record)?'practice-studio':'review-studio')}
+function returnToReviewRecord(record,studio){if(practiceReview(record)){if(typeof practiceGoToList==='function'&&!document.getElementById('view-practice')?.classList.contains('active'))practiceGoToList();else if(typeof renderPracticeReviews==='function')renderPracticeReviews();const card=document.getElementById('practice-'+record.id);studio.recoverFocus(card?.querySelector('button')||document.querySelector('.tab.active'))}else{renderList();const card=document.getElementById('c-'+record.id)?.closest('.trade');studio.recoverFocus(card?.querySelector('button')||document.querySelector('.tab.active'))}}
+const practicePlanFields=record=>Object.fromEntries(['title','rangeStart','rangeEnd','dir','entry','stop','target','entryDate'].map(key=>[key,record[key]??null]));
+function practicePlanError(plan){
+ const start=Date.parse(plan.rangeStart),end=Date.parse(plan.rangeEnd);if(!finite(start)||!finite(end)||end<=start)return '복기 끝 시각은 시작 시각보다 뒤여야 해요.';
+ if(plan.dir!==null&&!['long','short'].includes(plan.dir))return '방향을 선택하거나 미정으로 두세요.';
+ for(const [key,label] of [['entry','진입'],['stop','손절'],['target','목표']])if(plan[key]!==null&&(!finite(plan[key])||plan[key]<=0))return '가상 '+label+'가는 0보다 큰 숫자로 입력하거나 비워 두세요.';
+ if(plan.entry!==null&&plan.dir){const long=plan.dir==='long';if(plan.stop!==null&&(long?plan.stop>=plan.entry:plan.stop<=plan.entry))return long?'롱의 가상 손절가는 진입가보다 낮아야 해요.':'숏의 가상 손절가는 진입가보다 높아야 해요.';if(plan.target!==null&&(long?plan.target<=plan.entry:plan.target>=plan.entry))return long?'롱의 가상 목표가는 진입가보다 높아야 해요.':'숏의 가상 목표가는 진입가보다 낮아야 해요.'}
+ if(plan.entryDate!==null&&!finite(Date.parse(plan.entryDate)))return '가상 진입 시각을 확인하세요.';return '';
+}
+window.openReview=function(id,options={}){if(active&&!active.close())return;const trade=reviewRecord(id);if(trade){active=new Studio(trade,options);new ReviewWorkspace(active,options)}};
 window.prepareReviewForDesktopUpdate=()=>{
  if(!active)return {ok:true};
  if(active.workspace)return active.workspace.prepareUpdate();
@@ -80,11 +108,94 @@ class ReviewWorkspace{
   const saved=normalizeReviewMultiChart(primary.trade.reviewStudio?.multiChart);this.stored=saved.panels;this.layout=saved.layout;this.linkTime=saved.linkTime;this.linkCursor=saved.linkCursor;this.savedActive=saved.active;
   this.el=document.createElement('section');this.el.className='rv-workspace';this.el.setAttribute('aria-label','분할 차트 복기 작업실');
   this.el.innerHTML=`<header class="rv-workspace-header"><strong>COINLOG <span>복기 작업실</span></strong><span class="rv-spacer"></span><span data-workspace-save role="status">로컬 저장됨</span><button type="button" data-workspace-action="layout" aria-expanded="false" aria-controls="rv-layout-menu">▦ <span data-layout-label>차트 배치</span></button><button type="button" data-workspace-action="indicator">지표</button><button type="button" data-workspace-action="home">내 매매</button><button type="button" data-workspace-action="notes">메모</button><button type="button" data-workspace-action="restore" hidden>분할로 돌아가기</button><button type="button" data-workspace-action="snapshot">화면 저장</button><button type="button" data-workspace-action="close">닫기 ✕</button></header><div class="rv-layout-menu" id="rv-layout-menu" role="dialog" aria-label="차트 배치" hidden><strong>차트 배치</strong><div class="rv-layout-options">${REVIEW_LAYOUTS.map(([key,label,count])=>`<button type="button" data-layout-choice="${key}" aria-pressed="false"><span class="rv-layout-icon" data-layout-icon="${key}">${'<i></i>'.repeat(count)}</span><span>${label}</span></button>`).join('')}</div><label><input type="checkbox" data-link="cursor"> 십자선 시간 연결</label><label><input type="checkbox" data-link="time"> 표시 시간 구간 연결</label><p>같은 매매를 다른 시간봉으로 비교합니다.<br>작도·지표는 각 차트에 따로 저장합니다.</p></div><div class="rv-workspace-grid"></div>`;
-  this.grid=this.el.querySelector('.rv-workspace-grid');document.body.append(this.el);this.attach(primary);this.applyLayout(this.layout,false);this.select(Math.min(this.savedActive,this.visibleCount()-1),false);this.ready=true;this.primary.openingSnapshotState=this.primary.snapshotState();
+  const framesBar=document.createElement('div');framesBar.className='rv-workspace-timeframes';framesBar.setAttribute('role','group');framesBar.setAttribute('aria-label','선택한 차트 시간봉');framesBar.innerHTML=`<span data-workspace-pane-label></span>${TF_BTNS.map(([tf,label])=>`<button type="button" data-workspace-frame="${tf}" aria-pressed="false" title="선택한 차트를 ${label}으로 변경">${label}</button>`).join('')}`;this.el.querySelector('.rv-workspace-header>strong').after(framesBar);
+  this.grid=this.el.querySelector('.rv-workspace-grid');document.body.append(this.el);this.attach(primary);this.applyLayout(this.layout,false);this.select(Math.min(this.savedActive,this.visibleCount()-1),false);this.refreshTimeframes();this.ready=true;this.primary.openingSnapshotState=this.primary.snapshotState();
   this.el.querySelector('[data-link=cursor]').checked=this.linkCursor;this.el.querySelector('[data-link=time]').checked=this.linkTime;
-  this.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.layoutChoice){this.applyLayout(b.dataset.layoutChoice);this.toggleMenu(false);return}const a=b.dataset.workspaceAction;if(!a)return;if(a==='layout')this.toggleMenu();if(a==='indicator')this.selectedPane.openStudyPicker();if(a==='home'){this.selectedPane.home();this.selectedPane.changed()}if(a==='notes')this.selectedPane.action('notes');if(a==='restore')this.maximize(null);if(a==='snapshot')this.primary.saveScreenshot();if(a==='close')this.close()},{signal:this.events.signal});
+  this.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.workspaceFrame){this.changeTimeframe(b.dataset.workspaceFrame);return}if(b.dataset.layoutChoice){this.applyLayout(b.dataset.layoutChoice);this.toggleMenu(false);return}const a=b.dataset.workspaceAction;if(!a)return;if(a==='layout')this.toggleMenu();if(a==='indicator')this.selectedPane.openStudyPicker();if(a==='home'){this.selectedPane.home();this.selectedPane.changed()}if(a==='notes')this.selectedPane.action('notes');if(a==='restore')this.maximize(null);if(a==='snapshot')this.primary.saveScreenshot();if(a==='close')this.close()},{signal:this.events.signal});
   this.el.addEventListener('change',e=>{if(!e.target.dataset.link)return;this[e.target.dataset.link==='time'?'linkTime':'linkCursor']=e.target.checked;if(this.linkTime)this.syncViewport(this.selectedPane);if(!this.linkCursor)this.clearCursor();this.changed()},{signal:this.events.signal});
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.rv-layout-menu,[data-workspace-action=layout]'))this.toggleMenu(false)},{signal:this.events.signal});
+  if(practiceReview(primary.trade))this.setupPractice();
+ }
+ setupPractice(){
+  this.el.classList.add('rv-practice-workspace');this.el.setAttribute('aria-label','연습 복기 작업실');
+  const bar=document.createElement('div');bar.className='rv-practice-bar';bar.innerHTML='<strong>연습 복기</strong><span data-practice-title></span><span class="rv-spacer"></span><button type="button" data-practice-action="plan">구간·매매 계획</button><button type="button" data-practice-action="range">구간 지정</button><button type="button" data-practice-action="entry">가상 진입</button><button type="button" data-practice-action="stop">가상 손절</button><button type="button" data-practice-action="target">가상 목표</button><span data-practice-rr></span><span class="rv-practice-message" data-practice-message role="status">실제 매매와 별도로 저장됩니다.</span><button type="button" data-practice-action="cancel-pick" hidden>선택 취소</button>';
+  this.el.querySelector('.rv-workspace-header').after(bar);this.practiceBar=bar;
+  const dialog=document.createElement('dialog');dialog.className='rv-practice-dialog';dialog.setAttribute('aria-labelledby','rv-practice-plan-title');dialog.innerHTML=`<form novalidate><header><h3 id="rv-practice-plan-title">연습 구간 · 가상 매매 계획</h3><button type="button" data-practice-dialog-cancel aria-label="계획 설정 닫기">✕</button></header><div class="rv-practice-fields"><label class="rv-practice-wide">제목<input name="title" maxlength="120" autocomplete="off"></label><label>시작 시각 (한국)<input name="rangeStart" type="datetime-local" step="1" required></label><label>끝 시각 (한국)<input name="rangeEnd" type="datetime-local" step="1" required></label><label>방향<select name="dir"><option value="">미정</option><option value="long">롱</option><option value="short">숏</option></select></label><label>가상 진입가 · 선택<input name="entry" type="number" min="0" step="any" inputmode="decimal" placeholder="비워 두어도 됩니다"></label><label>가상 손절가 · 선택<input name="stop" type="number" min="0" step="any" inputmode="decimal" placeholder="비워 두어도 됩니다"></label><label>가상 목표가 · 선택<input name="target" type="number" min="0" step="any" inputmode="decimal" placeholder="비워 두어도 됩니다"></label><label class="rv-practice-wide">가상 진입 시각 · 선택 (한국)<input name="entryDate" type="datetime-local" step="1"></label></div><p class="rv-practice-help">가격과 방향은 나중에 정해도 됩니다. 차트에서는 ‘구간 지정’으로 시작과 끝을, 가상 가격 버튼으로 가격을 선택할 수 있어요. 실제 손익이나 승률에는 포함되지 않습니다.</p><p data-practice-error role="alert"></p><footer><button type="button" data-practice-dialog-cancel>취소</button><button type="submit">계획 저장</button></footer></form>`;
+  this.el.append(dialog);this.practiceDialog=dialog;
+  bar.addEventListener('click',e=>{const action=e.target.closest('[data-practice-action]')?.dataset.practiceAction;if(!action)return;if(action==='plan')this.openPracticePlan();else if(action==='cancel-pick')this.cancelPracticePick();else this.beginPracticePick(action)},{signal:this.events.signal});
+  dialog.addEventListener('click',e=>{if(e.target.closest('[data-practice-dialog-cancel]'))dialog.close()},{signal:this.events.signal});
+  dialog.addEventListener('submit',e=>{e.preventDefault();if(e.isComposing||this.practiceComposing)return;this.savePracticePlan()},{signal:this.events.signal});
+  dialog.addEventListener('compositionstart',()=>{this.practiceComposing=true},{signal:this.events.signal});dialog.addEventListener('compositionend',()=>{this.practiceComposing=false},{signal:this.events.signal});
+  dialog.addEventListener('cancel',e=>{if(this.practiceComposing)e.preventDefault()},{signal:this.events.signal});
+  dialog.addEventListener('close',()=>{this.practiceComposing=false;this.selectedPane.recoverFocus(this.selectedPane.canvas)},{signal:this.events.signal});
+  this.refreshPractice();
+ }
+ refreshPractice(){
+  if(!this.practiceBar)return;const record=reviewRecord(this.primary.id)||this.primary.trade;this.el.querySelector('.rv-workspace-header>strong').textContent='연습 복기 · '+record.symbol;
+  this.practiceBar.querySelector('[data-practice-title]').textContent=record.title||record.symbol+' 구간 복기';this.el.querySelector('[data-workspace-action=home]').textContent='복기 구간';
+  const complete=record.dir&&['entry','stop','target'].every(key=>finite(record[key])&&record[key]>0)&&!practicePlanError(practicePlanFields(record));
+  this.practiceBar.querySelector('[data-practice-rr]').textContent=complete?'가상 손익비 1 : '+(Math.abs(record.target-record.entry)/Math.abs(record.entry-record.stop)).toFixed(2):'가상 손익비 미정';
+  this.el.querySelector('[data-workspace-action=snapshot]').title='보이는 차트를 이 연습 복기의 스크린샷으로 저장';
+  for(const pane of this.panes){
+   pane.trade=record;pane.q('.rv-header strong').textContent='연습 복기 · '+(record.title||record.symbol);pane.q('[data-summary]').textContent=hoverTimeFormat.format(new Date(record.rangeStart))+' ~ '+hoverTimeFormat.format(new Date(record.rangeEnd))+' · 실제 매매 아님';pane.q('.rv-note h3').textContent='이 구간의 연습 복기';pane.el.querySelectorAll('[data-act=home]').forEach(button=>button.textContent='복기 구간');pane.q('[data-act=mark-entry]').textContent='가상 진입';pane.q('[data-act=mark-entry]').title='차트에서 가상 진입 가격 선택';pane.q('[data-act=set-stop]').textContent='가상 손절';
+   pane.el.querySelectorAll('[data-act=snapshot]').forEach(button=>button.title='현재 차트를 이 연습 복기의 스크린샷에 추가');pane.el.querySelectorAll('[data-act=close]').forEach(button=>button.title='현재 차트를 이 연습 복기의 스크린샷에 저장하고 닫기');
+   pane.q('.rv-note textarea').placeholder='관찰한 가격 흐름은?\n어느 구간에서 어떤 판단을 했나?\n다음에 확인할 신호는?';const help=pane.q('.rv-help');help.querySelectorAll('p').forEach(p=>{if(p.textContent.includes('이 거래의 첨부 목록'))p.textContent=p.textContent.replace('이 거래의 첨부 목록','이 연습 복기의 첨부 목록');if(p.textContent.includes('실제 진입가'))p.innerHTML=p.innerHTML.replace('‘진입가 표시’로 진입 캔들에 실제 진입가를 표시할 수 있어요.','‘가상 진입’으로 가격 차트에서 가상 진입가와 시각을 선택할 수 있어요.')});pane.request();
+  }
+ }
+ practiceMessage(text,error=false){if(!this.practiceBar)return;const node=this.practiceBar.querySelector('[data-practice-message]');node.textContent=text;node.classList.toggle('error',error)}
+ practiceBusy(){return this.panes.some(p=>p.savingShot||p.inlineText?.composing||p.drag||p.pending.length||p.brushDraft||p.textDraft||p.el.querySelector('dialog[open]'))}
+ openPracticePlan(field){
+  if(!this.practiceDialog||this.practiceDialog.open||this.practiceBusy())return this.practiceMessage('진행 중인 작도·글자 입력·설정을 마친 뒤 계획을 열어주세요.',true);
+  if(!this.selectedPane.finishInlineText(true,{focus:false}))return;this.cancelPracticePick(false);this.toggleMenu(false);this.selectedPane.setMobileSettings(false);
+  const record=reviewRecord(this.primary.id);if(!record)return;this.practiceOriginalPlan=practicePlanFields(record);
+  for(const key of ['title','rangeStart','rangeEnd','dir','entry','stop','target','entryDate']){const value=record[key];this.practiceDialog.querySelector('[name='+key+']').value=['rangeStart','rangeEnd','entryDate'].includes(key)?(value&&finite(Date.parse(value))?koreaInput(Date.parse(value)).slice(0,19):''):value??''}
+  this.practiceDialog.querySelector('[data-practice-error]').textContent='';this.practiceDialog.showModal();this.selectedPane.recoverFocus(this.practiceDialog.querySelector('[name='+(field||'title')+']'));
+ }
+ savePracticePlan(){
+  const form=this.practiceDialog.querySelector('form'),value=name=>form.elements.namedItem(name),date=name=>{const entered=value(name).value,original=this.practiceOriginalPlan?.[name];if(original&&entered===koreaInput(Date.parse(original)).slice(0,19))return original;return entered?new Date(entered+'+09:00').toISOString():null};let next;
+  try{if([...form.querySelectorAll('input[type=number]')].some(input=>input.validity.badInput))throw Error('가격에 올바른 숫자를 입력하세요.');next={title:value('title').value.trim().slice(0,120)||this.primary.trade.symbol+' 구간 복기',rangeStart:date('rangeStart'),rangeEnd:date('rangeEnd'),dir:value('dir').value||null,entryDate:date('entryDate')};for(const key of ['entry','stop','target'])next[key]=value(key).value===''?null:Number(value(key).value)}catch(error){this.practiceDialog.querySelector('[data-practice-error]').textContent='시각과 가격을 올바르게 입력하세요.';return false}
+  const error=practicePlanError(next);if(error){this.practiceDialog.querySelector('[data-practice-error]').textContent=error;return false}
+  if(!this.commitPracticePlan(next,this.practiceOriginalPlan)){this.practiceDialog.querySelector('[data-practice-error]').textContent=this.practiceBar.querySelector('[data-practice-message]').textContent;return false}
+  this.practiceDialog.close();return true;
+ }
+ commitPracticePlan(next,expected){
+  if(this.panes.some(p=>p.savingShot))return false;let record=reviewRecord(this.primary.id);if(!record||!practiceReview(record)){this.practiceMessage('연습 복기 기록을 찾지 못했어요.',true);return false}
+  if(expected&&snapshotJSON(expected)!==snapshotJSON(practicePlanFields(record))){this.practiceMessage('다른 곳에서 계획이 변경됐어요. 닫고 다시 확인하세요.',true);return false}
+  const plan={...practicePlanFields(record),...next},error=practicePlanError(plan);if(error){this.practiceMessage(error,true);return false}if(!this.persist()){this.practiceMessage('복기 저장에 실패했어요. 화면을 닫지 말고 저장 공간을 확인하세요.',true);return false}
+  record=reviewRecord(this.primary.id);const previous={...record},rangeChanged=record.rangeStart!==plan.rangeStart||record.rangeEnd!==plan.rangeEnd;Object.assign(record,plan,{date:plan.rangeStart,updatedAt:new Date().toISOString()});
+  try{saveStudioRecord(record)}catch(error){for(const key of Object.keys(record))delete record[key];Object.assign(record,previous);this.practiceMessage('계획을 저장하지 못했어요. 저장 공간을 확인하고 다시 시도하세요.',true);return false}
+  for(const pane of this.panes)pane.trade=reviewRecord(this.primary.id);this.refreshPractice();if(rangeChanged){const pane=this.selectedPane;pane.home();pane.changed();if(!pane.bars.length||pane.view.end<pane.bars[0].t||pane.view.start>pane.bars.at(-1).t)pane.changeMarket(pane.tf,pane.src);else pane.maybePage()}
+  this.practiceMessage('연습 구간과 가상 매매 계획을 저장했어요.');return true;
+ }
+ beginPracticePick(kind){
+  if(!this.practiceBar||!['range','entry','stop','target'].includes(kind))return false;
+  if(this.practiceDialog?.open||this.practiceBusy()){this.practiceMessage('진행 중인 작도·설정·사진 저장을 먼저 마쳐주세요.',true);return false}
+  const pane=this.selectedPane;if(!pane.view||!pane.bars.length){this.practiceMessage('차트가 표시된 뒤 선택해 주세요.',true);return false}if(!pane.finishInlineText(true,{focus:false}))return false;
+  this.cancelPracticePick(false);pane.cancelWheelMotion();pane.setMobileSettings(false);pane.setTool('select');pane.selected=-1;pane.syncQuickBar();this.practicePick={kind,pane,stage:0};
+  this.practiceBar.querySelector('[data-practice-action=cancel-pick]').hidden=false;this.practiceBar.querySelector('[data-practice-action='+kind+']').setAttribute('aria-pressed','true');
+  this.practiceMessage(kind==='range'?'가격 차트에서 시작 → 끝을 클릭하거나 드래그하세요. Esc 취소.':'가격 차트에서 가상 '+{entry:'진입',stop:'손절',target:'목표'}[kind]+' 가격을 클릭하세요. Esc 취소.');pane.canvas.style.cursor='crosshair';pane.recoverFocus(pane.canvas);return true;
+ }
+ cancelPracticePick(announce=true){
+  const picking=this.practicePick;this.practicePick=null;if(!this.practiceBar)return;this.practiceBar.querySelector('[data-practice-action=cancel-pick]').hidden=true;this.practiceBar.querySelectorAll('[aria-pressed]').forEach(button=>button.setAttribute('aria-pressed','false'));
+  if(picking){const canvas=picking.pane.canvas,id=picking.down?.pointerId;if(id!=null&&canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);picking.pane.request();if(announce)this.practiceMessage('차트 선택을 취소했어요. 기존 계획은 유지됩니다.')}
+ }
+ practicePointer(pane,event,phase,cancel=false){
+  const pick=this.practicePick;if(!pick||pick.pane!==pane)return false;event.preventDefault();if(cancel){this.cancelPracticePick();return true}
+  const p=pane.pos(event);if(phase==='move'){pane.mouse=p;if(pick.down||pick.stage===1)pick.preview=pane.point({x:clamp(p.x,10,pane.PW+10),y:p.y}).t;pane.request();return true}
+  if(phase==='down'){
+   if(event.isPrimary===false||pick.down&&pick.down.pointerId!==event.pointerId){this.cancelPracticePick();return true}
+   if(event.button>0||pane.paneAt(p)!=='price'||p.x<10||p.x>pane.PW+10){this.practiceMessage('가격 차트 안에서 선택해 주세요.',true);return true}
+   pick.down={p,time:pane.point(p).t,pointerId:event.pointerId};pick.preview=pick.down.time;pane.canvas.setPointerCapture?.(event.pointerId);return true;
+  }
+  if(!pick.down||pick.down.pointerId!==event.pointerId)return true;const down=pick.down;pick.down=null;
+  if(pane.canvas.hasPointerCapture?.(event.pointerId))pane.canvas.releasePointerCapture(event.pointerId);
+  if(pane.paneAt(p)!=='price'||p.x<10||p.x>pane.PW+10){this.practiceMessage('가격 차트 안에서 선택을 마쳐주세요.',true);return true}
+  const point=pane.point(p),roundTime=t=>Math.round(t),plan=practicePlanFields(pane.trade);let patch;
+  if(pick.kind==='range'){
+   let from,to;if(Math.abs(p.x-down.p.x)>=6){from=pick.stage===1?pick.start:down.time;to=point.t}else if(pick.stage===0){pick.start=down.time;pick.stage=1;pick.preview=down.time;this.practiceMessage('이제 구간 끝을 클릭하세요. Esc 취소.');pane.request();return true}else{from=pick.start;to=point.t}
+   if(!finite(from)||!finite(to)||Math.abs(to-from)<1000){this.practiceMessage('시작과 다른 시각을 끝으로 선택해 주세요.',true);return true}patch={rangeStart:new Date(roundTime(Math.min(from,to))).toISOString(),rangeEnd:new Date(roundTime(Math.max(from,to))).toISOString()};
+  }else{const price=Number(point.p.toPrecision(12));patch={[pick.kind]:price};if(pick.kind==='entry')patch.entryDate=new Date(roundTime(point.t)).toISOString()}
+  if(this.commitPracticePlan(patch,plan))this.cancelPracticePick(false);pane.request();return true;
  }
  visibleCount(){return REVIEW_LAYOUTS.find(x=>x[0]===this.layout)?.[2]||1}
  visiblePanes(){return this.panes.filter(p=>!p.el.hidden)}
@@ -107,17 +218,28 @@ class ReviewWorkspace{
  }
  select(index,save=true){
   const pane=this.panes[index];if(!pane||pane.el.hidden||pane===this.selectedPane&&pane.el.classList.contains('rv-pane-active'))return;
-  const previous=this.selectedPane;if(previous!==pane&&!previous.finishInlineText(true,{focus:false}))return;
+  const previous=this.selectedPane;if(previous!==pane&&!previous.finishInlineText(true,{focus:false}))return;if(previous!==pane)this.cancelPracticePick(false);
   this.selectedPane=pane;this.timeKey=null;for(const p of this.panes){p.el.classList.toggle('rv-pane-active',p===pane);p.el.dataset.active=String(p===pane)}
+  this.refreshTimeframes();
   if(save)this.changed();
+ }
+ refreshTimeframes(){
+  const pane=this.selectedPane;if(!pane)return;const bar=this.el.querySelector('.rv-workspace-timeframes');bar.querySelector('[data-workspace-pane-label]').textContent='차트 '+(pane.paneIndex+1);bar.setAttribute('aria-label','차트 '+(pane.paneIndex+1)+' 시간봉 바로 선택');
+  bar.querySelectorAll('[data-workspace-frame]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.workspaceFrame===pane.tf)));
+  const selected=bar.querySelector('[aria-pressed=true]');if(selected){const area=bar.getBoundingClientRect(),button=selected.getBoundingClientRect();if(button.left<area.left)bar.scrollLeft+=button.left-area.left;else if(button.right>area.right)bar.scrollLeft+=button.right-area.right}
+ }
+ changeTimeframe(tf){
+  const pane=this.selectedPane;if(!pane||pane.el.hidden||!TF_BTNS.some(frame=>frame[0]===tf)||tf===pane.tf)return false;
+  if(pane.savingShot||pane.inlineText?.composing||pane.el.querySelector('dialog[open]')||!pane.finishInlineText(true,{focus:false}))return false;
+  pane.changeMarket(tf,pane.src);return true;
  }
  toggleMenu(on){this.el.style.setProperty('--rv-workspace-menu-top',(this.el.querySelector('.rv-workspace-header').getBoundingClientRect().height+5)+'px');const menu=this.el.querySelector('.rv-layout-menu');menu.hidden=on===undefined?!menu.hidden:!on;this.el.querySelector('[data-workspace-action=layout]').setAttribute('aria-expanded',String(!menu.hidden))}
  applyLayout(layout,save=true){
   if(!REVIEW_LAYOUTS.some(x=>x[0]===layout)||this.panes.some(p=>p.savingShot||p.inlineText?.composing))return false;
   for(const p of this.panes)if(!p.finishInlineText(true,{focus:false}))return false;
-  this.layout=layout;this.maximized=null;this.ensurePane(this.visibleCount()-1);if(layout!=='single')for(const p of this.panes){p.setNotesVisible(false);p.setMobileSettings(false)}this.refreshLayout();this.select(Math.min(this.selectedPane.paneIndex,this.visibleCount()-1),false);if(save)this.changed();return true;
+  this.cancelPracticePick(false);this.layout=layout;this.maximized=null;this.ensurePane(this.visibleCount()-1);if(layout!=='single')for(const p of this.panes){p.setNotesVisible(false);p.setMobileSettings(false)}this.refreshLayout();this.select(Math.min(this.selectedPane.paneIndex,this.visibleCount()-1),false);this.refreshPractice();if(save)this.changed();return true;
  }
- maximize(index){this.maximized=index;this.refreshLayout();if(index!==null)this.select(index,false)}
+ maximize(index){this.cancelPracticePick(false);this.maximized=index;this.refreshLayout();if(index!==null)this.select(index,false)}
  refreshLayout(){
   const effective=this.maximized==null?this.layout:'single';this.el.dataset.layout=effective;this.grid.dataset.layout=effective;this.el.dataset.split=String(this.layout!=='single');this.el.querySelector('[data-workspace-action=restore]').hidden=this.maximized==null;
   this.el.querySelector('[data-layout-label]').textContent=REVIEW_LAYOUTS.find(x=>x[0]===this.layout)[1];this.el.querySelectorAll('[data-layout-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layoutChoice===this.layout)));
@@ -126,19 +248,21 @@ class ReviewWorkspace{
  changed(){this.primary.dirty=true;this.primary.changed()}
  persist(){
   if(this.closed)return true;for(const p of this.panes){p.cancelWheelMotion?.(true);p.flushToolPreferences();clearTimeout(p.saveTimer)}if(!this.panes.some(p=>p.dirty))return true;
-  const t=trades.find(t=>t.id===this.primary.id);if(!t){this.primary.status('원래 매매 기록이 없어 저장하지 못했어요',true);return false}
+  const t=reviewRecord(this.primary.id);if(!t){this.primary.status('원래 매매 기록이 없어 저장하지 못했어요',true);return false}
   const panels=this.stored.slice(0,3);for(let i=1;i<this.panes.length;i++)panels[i-1]=this.panes[i].serializeState();
   const state={...this.primary.serializeState(),multiChart:{version:1,layout:this.layout,active:this.selectedPane.paneIndex,linkTime:this.linkTime,linkCursor:this.linkCursor,panels}};
   const old=t.reviewStudio,oldAt=t.updatedAt;t.reviewStudio=state;t.updatedAt=new Date().toISOString();
-  try{save();saveSyncMeta();scheduleAutoSync('review-studio');this.el.querySelector('[data-workspace-save]').textContent='로컬 저장됨';for(const p of this.panes){p.dirty=false;p.q('[data-save]').textContent='로컬 저장됨'}return true}catch(error){t.reviewStudio=old;t.updatedAt=oldAt;this.primary.q('[data-save]').textContent='저장 실패';this.el.querySelector('[data-workspace-save]').textContent='저장 실패';this.primary.status('분할 차트를 저장하지 못했어요. 화면을 닫지 말고 저장 공간을 확인하세요.',true);return false}
+  try{saveStudioRecord(t);for(const pane of this.panes)pane.trade=reviewRecord(this.primary.id);this.el.querySelector('[data-workspace-save]').textContent='로컬 저장됨';this.el.querySelector('[data-workspace-save]').dataset.error='false';for(const p of this.panes){p.dirty=false;p.q('[data-save]').textContent='로컬 저장됨'}return true}catch(error){t.reviewStudio=old;t.updatedAt=oldAt;this.primary.q('[data-save]').textContent='저장 실패';this.el.querySelector('[data-workspace-save]').textContent='저장 실패';this.el.querySelector('[data-workspace-save]').dataset.error='true';this.primary.status('분할 차트를 저장하지 못했어요. 화면을 닫지 말고 저장 공간을 확인하세요.',true);return false}
  }
  prepareUpdate(){
+  if(this.practicePick||this.practiceDialog?.open)return {ok:false,reason:'연습 구간·매매 계획 선택을 저장하거나 취소한 뒤 업데이트하세요.'};
   for(const p of this.panes){if(p.inlineText?.composing||p.el.querySelector('dialog[open]')||p.propertyPreview||p.drag||p.pending.length||p.brushDraft||p.savingShot)return {ok:false,reason:'모든 차트의 작도·설정·사진 저장을 마친 뒤 업데이트하세요.'};if(!p.finishInlineText(true,{focus:false}))return {ok:false,reason:'차트의 글자 입력을 마친 뒤 업데이트하세요.'}}
   return this.persist()?{ok:true}:{ok:false,reason:'분할 차트 저장에 실패했어요. 저장 공간을 확인하세요.'};
  }
  close(){
+  if(this.practiceDialog?.open){this.practiceMessage('계획 설정을 저장하거나 취소한 뒤 닫아주세요.',true);return false}
   if(this.panes.some(p=>p.savingShot)||this.panes.some(p=>!p.finishInlineText(true,{focus:false}))||!this.persist())return false;
-  this.closing=true;for(const p of this.panes)p.close();this.closed=true;this.events.abort();this.el.remove();document.body.style.overflow=this.primary.oldOverflow;active=null;renderList();const card=document.getElementById('c-'+this.primary.id)?.closest('.trade');this.primary.recoverFocus(card?.querySelector('button')||document.querySelector('.tab.active'));return true;
+  this.cancelPracticePick(false);this.closing=true;for(const p of this.panes)p.close();this.closed=true;this.events.abort();this.el.remove();document.body.style.overflow=this.primary.oldOverflow;active=null;returnToReviewRecord(this.primary.trade,this.primary);return true;
  }
  syncViewport(source){
   if(this.syncing||!this.linkTime||source!==this.selectedPane||!source.view)return;
@@ -158,11 +282,11 @@ class ReviewWorkspace{
 class Studio{
 constructor(trade,options={}){
  this.workspace=options.workspace||null;this.paneIndex=options.paneIndex||0;
- this.reviewGroupId=options.groupId||null;this.groupTrades=this.reviewGroupId?groupMembers(this.reviewGroupId):[];this.groupName=this.groupTrades.length?groupTitle(this.groupTrades):'';
+ this.reviewGroupId=practiceReview(trade)?null:options.groupId||null;this.groupTrades=this.reviewGroupId?groupMembers(this.reviewGroupId):[];this.groupName=this.groupTrades.length?groupTitle(this.groupTrades):'';
  this.lastPaint=-Infinity;this.autoPages=0;this.id=trade.id;this.trade=trade;this.closed=false;this.abort=new AbortController();this.events=new AbortController();this.bars=[];this.tool='select';this.selected=-1;this.history=[];this.future=[];this.pending=[];this.drag=null;this.mouse=null;this.busy=false;this.dirty=false;this.pageEnds={};this.gapChecks=new Map();this.snapTarget=null;this.touchPoints=new Map();this.chartFocus=false;this.toolsOpen=false;this.settingsOpen=false;this.landscapeLocked=false;this.fullscreenOwned=false;
  const state=options.state||trade.reviewStudio||{};
- this.tf=frames[state.tf]?state.tf:(frames[trade.tf]?trade.tf:'15m');this.src=state.src||localStorage.getItem('coinChartSrc')||'okx';this.drawings=Array.isArray(state.drawings)?copy(state.drawings):[];this.note=state.note||'';this.rsiOn=state.rsiOn!==false;this.volOn=state.volOn!==false;this.maOn=state.maOn===true;this.split=clamp(state.split||.77,.45,.9);this.view=state.view&&finite(state.view.start)&&finite(state.view.end)&&state.view.end>state.view.start?copy(state.view):null;
- this.chartIndicators=normalizeChartIndicators(state.chartIndicators,state.maOn===true);this.maOn=this.chartIndicators.some(s=>s.type==='ma'&&s.visible);this.studySeries=new Map();this.rsiSettings=normalizeRsiSettings(state.rsiSettings);Object.assign(this,normalizeIndicatorLayout(state));
+ this.tf=frames[state.tf]?state.tf:(frames[trade.tf]?trade.tf:'15m');this.src=state.src||(practiceReview(trade)?trade.src:null)||localStorage.getItem('coinChartSrc')||'okx';this.drawings=Array.isArray(state.drawings)?copy(state.drawings):[];this.note=state.note||'';this.rsiOn=state.rsiOn!==false;this.volOn=state.volOn!==false;this.maOn=state.maOn===true;this.split=clamp(state.split||.77,.45,.9);this.view=state.view&&finite(state.view.start)&&finite(state.view.end)&&state.view.end>state.view.start?copy(state.view):null;
+ this.chartIndicators=normalizeChartIndicators(state.chartIndicators,state.maOn===true);this.maOn=this.chartIndicators.some(s=>s.type==='ma'&&s.visible);this.studySeries=new Map();this.rsiSettings=lastConfirmedRsiSettings(state.rsiSettings);Object.assign(this,normalizeIndicatorLayout(state));
  if(this.groupTrades.length&&!this.paneIndex){this.view=options.view?copy(options.view):null;if(frames[options.tf])this.tf=options.tf;if(['okx','binance'].includes(options.src))this.src=options.src;}
  this.lastScreenshot=state.lastScreenshot&&/^[a-f0-9]{64}$/.test(state.lastScreenshot.key)&&isSafeRecordId(state.lastScreenshot.id)?{key:state.lastScreenshot.key,id:state.lastScreenshot.id}:null;this.openingSnapshotState=this.snapshotState();
  this.color=/^#[0-9a-f]{6}$/i.test(state.color)?state.color:'#ffffff';this.width=[1,2,3,4].includes(state.width)?state.width:1;this.dash=state.dash||'solid';this.fill=.08;this.opacity=finite(state.opacity)?clamp(state.opacity,0,1):1;this.fontSize=FONT_SIZES.includes(state.fontSize)?state.fontSize:16;this.textLayouts=new WeakMap();this.keepDrawing=!!state.keepDrawing;this.hideDrawings=false;this.lockAll=false;
@@ -183,7 +307,7 @@ constructor(trade,options={}){
  const menu=(key,initial,label)=>{const tool=this.groupTools[key]||initial;return `<div class="rv-tool-split"><button type="button" data-group-tool="${key}" data-tool="${tool}" title="${G.names[tool]} · 바로 그리기" aria-label="${G.names[tool]}">${icon(tool)}</button><button type="button" class="rv-menu-trigger" data-menu="${key}" title="${label} · 종류 선택" aria-label="${label} 종류 선택" aria-expanded="false">›</button></div>`};
  const tool=(key,shortcut='',labeled=false)=>{const button=`<button type="button" data-tool="${key}" title="${G.names[key]}${shortcut}" aria-label="${G.names[key]}">${icon(key)}${labeled?'<span>'+G.names[key]+'</span>':''}</button>`;return DRAW_TOOLS.includes(key)?`<div class="rv-tool-single">${button}<button type="button" class="rv-single-star" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-pressed="false" title="즐겨찾기에 추가">☆</button></div>`:button};
  const menuTool=key=>`<div class="rv-menu-row" role="none"><button type="button" role="menuitem" data-tool="${key}">${icon(key)}<span>${G.names[key]}</span></button><button type="button" class="rv-tool-star" role="menuitemcheckbox" data-favorite="${key}" aria-label="${G.names[key]} 즐겨찾기" aria-checked="false" title="즐겨찾기에 추가">☆</button></div>`;
- this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.11.0</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
+ this.el.innerHTML=`<header class="rv-header"><span class="rv-brand">COINLOG / REVIEW</span><strong></strong><span class="rv-badge">복기 작업실 · 0.11.1</span><span class="rv-spacer"></span><span data-save>저장됨</span><button data-act="chart-focus" class="rv-view-button" aria-pressed="false">차트만</button><button data-act="landscape" class="rv-view-button" aria-pressed="false">가로보기</button><button data-act="notes" aria-expanded="true">복기 메모</button><button data-act="close" title="현재 차트를 스크린샷에 저장하고 닫기">스크린샷 저장 후 닫기</button><button data-act="close-only" title="작도·메모만 자동 저장하고 스크린샷 추가 없이 닫기">닫기 ✕</button></header>
  <nav class="rv-mobile-bar" aria-label="모바일 차트 조작"><select data-mobile-tf aria-label="모바일 시간봉">${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><button data-act="out" aria-label="차트 축소">−</button><button data-act="in" aria-label="차트 확대">＋</button><button data-act="home">내 위치</button><button data-act="indicator-picker">지표</button><button data-act="mobile-tools" aria-expanded="false" aria-controls="rv-drawing-tools">작도</button><button data-act="mobile-settings" aria-expanded="false" aria-controls="rv-settings-sheet">설정</button></nav>
  <section class="rv-settings-strip" id="rv-settings-sheet" aria-label="차트와 작도 설정"><header class="rv-mobile-sheet-head"><strong>차트 · 작도 설정</strong><button data-act="mobile-settings" aria-label="차트 설정 닫기">닫기</button></header><h3 class="rv-mobile-heading">차트 · 지표</h3>
  <div class="rv-controls"><select aria-label="데이터 거래소" data-source><option value="okx">OKX 선물</option><option value="binance">Binance 현물</option></select><div class="rv-timeframes">${TF_BTNS.map(([tf,label])=>`<button data-frame="${tf}">${label}</button>`).join('')}</div><select aria-label="시간봉" data-tf>${TF_BTNS.map(([tf,label])=>`<option value="${tf}">${label}</option>`).join('')}</select><span class="rv-divider"></span><button data-act="home">내 매매 위치</button><button data-act="mark-entry" title="진입한 캔들에 실제 진입가를 짧은 가로선으로 표시">진입가 표시</button><button data-act="set-stop">손절 설정</button><button data-act="auto">가격 자동</button><button data-act="out" title="축소">−</button><button data-act="in" title="확대">＋</button><button data-act="older">이전 캔들</button><button data-act="newer">이후 캔들</button><button data-act="indicator-picker" class="rv-indicator-button">▥ 지표</button><button data-act="vol">거래량</button><button data-act="rsi">RSI</button><span class="rv-spacer"></span><button data-act="undo" title="Ctrl+Z">↶ 취소</button><button data-act="redo" title="Ctrl+Shift+Z">↷ 다시</button><button data-act="snapshot" title="현재 차트를 이 거래의 스크린샷에 추가">스크린샷 저장</button><button data-act="export">이미지 다운로드</button></div>
@@ -236,7 +360,7 @@ constructor(trade,options={}){
  <label>선 모양<select data-rsi="dash"><option value="solid">실선</option><option value="dashed">파선</option><option value="dotted">점선</option></select></label></div>
  <h4>기준선 <small>0~100 · 최대 8개</small></h4><div data-rsi-levels></div>
  <div class="rv-indicator-options"><button type="button" data-act="rsi-add-level">＋ 기준선 추가</button><label><input type="checkbox" data-rsi="showLabels">축에 기준선 숫자 표시</label></div>
- <p data-rsi-error role="alert"></p><p class="rv-indicator-help">확인하면 이 거래의 복기에 저장됩니다. 기준선을 꺼도 그려 둔 작도는 유지됩니다.</p></div>
+ <p data-rsi-error role="alert"></p><p class="rv-indicator-help">확인한 RSI 설정은 이 기기에서 다음에 여는 복기와 새 분할 차트에도 이어집니다. 이미 열려 있는 다른 차트와 그려 둔 작도는 유지됩니다.</p></div>
  <footer><button type="button" data-act="rsi-defaults">기본값</button><span class="rv-spacer"></span><button type="button" data-act="rsi-cancel">취소</button><button type="submit" class="rv-confirm">확인</button></footer>
  </form></dialog>
  <dialog class="rv-volume-dialog rv-indicator-dialog" aria-labelledby="rv-volume-title"><header><h3 id="rv-volume-title">캔들 거래량</h3><button type="button" data-act="volume-close" aria-label="거래량 창 닫기">✕</button></header><div class="rv-indicator-body"><label>거래량 표시 단위<select data-volume-unit><option value="base">코인 수량 (BTC 등)</option><option value="contracts">계약 수 (OKX 선물)</option><option value="quote">거래대금 (USDT)</option></select></label><p data-volume-time></p><p data-volume-selected></p><p data-volume-details></p><p data-volume-missing hidden>이 캔들에는 선택한 단위의 수량이 저장되어 있지 않아요. 계약 수를 코인 수량으로 바꾸어 표시하지 않습니다.</p><p class="rv-indicator-help">선택한 거래소가 제공한 값입니다. 커서를 올리거나 차트를 터치하면 해당 캔들의 거래량을 볼 수 있어요.</p></div><footer><button type="button" data-act="volume-close">닫기</button></footer></dialog>
@@ -393,6 +517,7 @@ beginTouchPinch(){
  this.drag=null;this.quickTarget=null;this.lastDrawingTap=null;this.syncQuickBar();this.snapTarget=null;this.mouse=null;
 }
 pointerDown(e){
+ if(this.workspace?.practicePointer(this,e,'down'))return;
  this.cancelWheelMotion();
  this.cancelPendingTextEdit();
  if(this.mobileLayout&&this.settingsOpen){this.setMobileSettings(false);return}
@@ -404,6 +529,7 @@ pointerDown(e){
  return this.down(e);
 }
 pointerMove(e){
+ if(this.workspace?.practicePointer(this,e,'move'))return;
  if(this.touchPoints.has(e.pointerId)){this.touchPoints.set(e.pointerId,this.pos(e));this.touchScaleUntil=performance.now()+220}
  if(this.touchPinching){
   if(this.touchPoints.size===2&&this.pinch&&this.PW){
@@ -416,6 +542,7 @@ pointerMove(e){
  return this.move(e);
 }
 pointerUp(e,cancel=false){
+ if(this.workspace?.practicePointer(this,e,'up',cancel))return;
  const wasTouch=this.touchPoints.has(e.pointerId);
  this.touchPoints.delete(e.pointerId);
  if(cancel&&wasTouch){this.touchPoints.clear();this.touchPinching=false;this.touchNavigation=false;this.pinch=null}
@@ -509,7 +636,7 @@ fitSelectedText(){
  this.status('글자에 맞춰 텍스트 상자의 여백을 줄였어요 · Ctrl+Z 취소');
 }
 updatePointerCursor(){
- if(this.pickingStop){this.canvas.style.cursor='crosshair';return}
+ if(this.pickingStop||this.workspace?.practicePick?.pane===this){this.canvas.style.cursor='crosshair';return}
  if(this.drag){const kind=this.drag.kind;if(kind==='pan')this.canvas.style.cursor='grabbing';else if(['price','split'].includes(kind))this.canvas.style.cursor='ns-resize';else if(kind==='time')this.canvas.style.cursor='ew-resize';return}
  let cursor=this.tool==='eraser'?'cell':'crosshair';const p=this.mouse;
  if(this.tool==='select'&&p){
@@ -602,6 +729,7 @@ startPropertiesDrag(e){
 movePropertiesDrag(e){if(!this.panelDrag)return;const drag=this.panelDrag;drag.next={x:e.clientX,y:e.clientY};if(!drag.raf)drag.raf=requestAnimationFrame(()=>{drag.raf=null;if(this.panelDrag!==drag)return;this.placeProperties(drag.next.x-drag.x,drag.next.y-drag.y)});e.preventDefault()}
 endPropertiesDrag(){const drag=this.panelDrag;if(!drag)return;cancelAnimationFrame(drag.raf);if(drag.next){this.placeProperties(drag.next.x-drag.x,drag.next.y-drag.y)}this.panelDrag=null;this.q('.rv-properties').classList.remove('dragging');this.savePropertiesPosition()}
 setTool(tool){
+ if(this.workspace?.practicePick)this.workspace.cancelPracticePick(false);
  this.cancelPendingTextEdit();
  if(!G.names[tool]||!this.finishInlineText(true,{focus:false}))return;if(tool==='text')this.setNotesVisible(false);this.liveEdit=null;this.hideColorPalette();this.drag=null;this.tool=tool;this.pending=[];this.pendingPane=null;this.brushDraft=null;this.textDraft=null;this.markerDraft=null;this.snapTarget=null;this.previewPoint=null;this.quickTarget=null;this.lastDrawingTap=null;if(tool!=='select'){this.selected=-1;this.propertiesVisible=false}
  if(DRAW_TOOLS.includes(tool)){const style=this.styleForTool(tool);for(const key of COMMON_STYLE_KEYS)this[key]=style[key]}
@@ -636,6 +764,7 @@ refreshOptions({preserveProperties=false}={}){
  for(const [act,on] of [['magnet',this.magnet!=='off'],['keep',this.keepDrawing],['hide',this.hideDrawings],['lock-all',this.lockAll]]){const button=this.q('[data-act='+act+']');button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on))}
  this.q('[data-magnet-mode]').textContent={off:'끔',weak:'약',strong:'강'}[this.magnet];
  this.el.querySelectorAll('[data-frame]').forEach(button=>button.classList.toggle('active',button.dataset.frame===this.tf));
+ if(this.workspace?.selectedPane===this)this.workspace.refreshTimeframes();
  const count=G.required(this.tool);if(['path','polyline'].includes(this.tool)){this.q('[data-hint]').textContent='클릭으로 점 추가 · Enter로 완료 · Esc 취소';return}this.q('[data-hint]').textContent=this.tool==='select'?'클릭 빠른 편집 · 더블클릭 상세 설정':['circle','paintRect'].includes(this.tool)?G.names[this.tool]+' · 한 모서리에서 반대 모서리까지 드래그 · 자석 무관':['brush','text'].includes(this.tool)?(this.tool==='text'?'텍스트 상자 · ':'')+'누른 채 드래그 · Esc 취소':this.tool==='eraser'?'지울 작도를 클릭 · 잠긴 작도는 보호됩니다':G.names[this.tool]+' · '+(this.pending.length+1)+' / '+count+'번째 점'+(['longPosition','shortPosition'].includes(this.tool)?' · 진입 → 손절 → 목표':['barsPattern','ghostFeed'].includes(this.tool)?' · 구간 시작 → 구간 끝 → 복사 위치':this.tool==='table'?' · 내용 수정: 열은 |, 행은 줄바꿈':this.tool==='post'?' · URL과 설명을 적는 로컬 메모':this.tool==='regression'?' · 선택 구간 종가 선형회귀 ±2σ':this.tool.startsWith('gann')?' · 두 기준점의 시간·가격 비율 기준':' · Ctrl/⌘ 자석 임시 전환');
 }
 quickAction(action){
@@ -878,9 +1007,15 @@ addRsiLevel(level={value:50,enabled:true,color:'#536077',width:1,dash:'dashed'})
 }
 saveRsiSettings(){
  const form=this.q('.rv-indicator-dialog form');if(!form.checkValidity()){this.q('[data-rsi-error]').textContent='기간은 2~200의 정수, 기준선은 0~100 사이 숫자로 입력하세요.';form.reportValidity();return false}
+ try{assertStorageReady()}catch(error){this.q('[data-rsi-error]').textContent='기존 기록을 불러오지 못해 RSI 설정을 저장하지 않았어요. 기록 복구 후 다시 시도하세요.';return false}
  const read=(root,kind,key)=>root.querySelector('[data-'+kind+'='+key+']');const levels=[...this.el.querySelectorAll('[data-rsi-level]')].map(row=>({value:+read(row,'level','value').value,enabled:read(row,'level','enabled').checked,color:read(row,'level','color').value,dash:read(row,'level','dash').value,width:+read(row,'level','width').value}));
  const settings=normalizeRsiSettings({period:+this.q('[data-rsi=period]').value,color:this.q('[data-rsi=color]').value,width:+this.q('[data-rsi=width]').value,dash:this.q('[data-rsi=dash]').value,showLabels:this.q('[data-rsi=showLabels]').checked,levels});
+ const previous=this.rsiSettings,wasDirty=this.dirty;
  if(JSON.stringify(settings)!==JSON.stringify(this.rsiSettings)){this.rsiSettings=settings;this.indicators();this.changed()}
+ if(!this.persist()){
+  this.rsiSettings=previous;this.dirty=wasDirty;this.indicators();this.request();this.q('[data-rsi-error]').textContent='복기를 저장하지 못해 최근 RSI 설정도 바꾸지 않았어요. 저장 공간을 확인하고 다시 시도하세요.';return false;
+ }
+ try{rememberConfirmedRsiSettings(settings)}catch(error){this.q('[data-rsi-error]').textContent='현재 복기의 RSI는 저장했지만 다음 복기에 쓸 설정을 저장하지 못했어요. 저장 공간을 확인하고 다시 확인을 눌러 주세요.';return false}
  this.closeRsiSettings();this.render();return true;
 }
 updateVolumeInfo(){
@@ -1000,6 +1135,7 @@ preview(){
 }
 editFibLevels(){window.CoinlogFibEditor(this)}
 markEntry(){
+ if(practiceReview(this.trade)){this.workspace?.beginPracticePick('entry');return}
  const price=Number(this.trade.entry),time=Date.parse(this.trade.date);if(!finite(price)||price<=0||!finite(time)){this.status('기록에 진입 가격과 시간을 먼저 입력하세요.',true);return}
  const index=this.barIndex(time+1)-1,bar=this.bars[index],inBar=bar&&time>=bar.t&&time<shiftChartTime(bar.t,this.tf,1,this.src),a={t:inBar?bar.t:time,p:price};
  const existing=this.drawings.find(d=>d.entryMarker&&G.kind(d)==='shortLine'&&G.pane(d)==='price'&&d.src===this.src);
@@ -1009,18 +1145,18 @@ markEntry(){
 }
 checkpoint(){this.liveEdit=null;this.history.push(copy(this.drawings));if(this.history.length>80)this.history.shift();this.future=[]}
 changed(){this.dirty=true;if(this.workspace)this.workspace.el.querySelector('[data-workspace-save]').textContent='저장 중…';this.q('[data-save]').textContent='저장 중…';clearTimeout(this.saveTimer);this.saveTimer=setTimeout(()=>this.persist(),350);this.request()}
-persist(){if(this.workspace)return this.workspace.persist();this.cancelWheelMotion(true);this.flushToolPreferences();clearTimeout(this.saveTimer);if(!this.dirty)return true;const t=trades.find(t=>t.id===this.id);if(!t){this.status('원래 매매 기록이 없어 저장하지 못했어요',true);return false}
+persist(){if(this.workspace)return this.workspace.persist();this.cancelWheelMotion(true);this.flushToolPreferences();clearTimeout(this.saveTimer);if(!this.dirty)return true;const t=reviewRecord(this.id);if(!t){this.status('원래 매매 기록이 없어 저장하지 못했어요',true);return false}
  const state=this.serializeState();
- const old=t.reviewStudio,oldAt=t.updatedAt;t.reviewStudio=state;t.updatedAt=new Date().toISOString();try{save();saveSyncMeta();scheduleAutoSync('review-studio');this.dirty=false;this.q('[data-save]').textContent='로컬 저장됨';return true}catch(e){t.reviewStudio=old;t.updatedAt=oldAt;this.q('[data-save]').textContent='저장 실패';this.status('저장 공간 또는 접근 권한을 확인해 주세요. 화면을 닫지 말고 백업하세요.',true);return false}}
+ const old=t.reviewStudio,oldAt=t.updatedAt;t.reviewStudio=state;t.updatedAt=new Date().toISOString();try{saveStudioRecord(t);this.trade=reviewRecord(this.id);this.dirty=false;this.q('[data-save]').textContent='로컬 저장됨';return true}catch(e){t.reviewStudio=old;t.updatedAt=oldAt;this.q('[data-save]').textContent='저장 실패';this.status('저장 공간 또는 접근 권한을 확인해 주세요. 화면을 닫지 말고 백업하세요.',true);return false}}
 serializeState(){this.cancelWheelMotion(true);return {version:6,magnet:this.magnet,keepDrawing:this.keepDrawing,color:this.color,width:this.width,dash:this.dash,opacity:this.opacity,fontSize:this.fontSize,updatedAt:new Date().toISOString(),tf:this.tf,src:this.src,drawings:copy(this.drawings),note:this.note,view:this.view?copy(this.view):null,rsiOn:this.rsiOn,volOn:this.volOn,maOn:this.maOn,split:this.split,rsiSettings:copy(this.rsiSettings),chartIndicators:copy(this.chartIndicators),paneOrder:[...this.paneOrder],volumePane:this.volumePane,paneSizes:{...this.paneSizes},...(this.lastScreenshot?{lastScreenshot:{...this.lastScreenshot}}:{})}}
-close(){if(this.workspace&&!this.workspace.closing)return this.workspace.close();this.cancelWheelMotion();this.cancelPendingTextEdit();if(this.savingShot||!this.finishInlineText(true,{focus:false})||!this.persist())return false;this.releaseTextFocus();this.endPropertiesDrag();this.endFavoritesDrag();this.cancelFibEditor?.();this.closeProperties({focus:false});this.closed=true;clearTimeout(this.viewMessageTimer);this.leaveFullscreen();this.touchPoints.clear();this.abort.abort();this.events.abort();this.resize.disconnect();this.cancelRender();clearTimeout(this.pageTimer);this.el.remove();if(this.workspace?.closing)return true;document.body.style.overflow=this.oldOverflow;active=null;renderList();const card=document.getElementById('c-'+this.id)?.closest('.trade');this.recoverFocus(card?.querySelector('button')||document.querySelector('.tab.active'));return true}
+close(){if(this.workspace&&!this.workspace.closing)return this.workspace.close();this.cancelWheelMotion();this.cancelPendingTextEdit();if(this.savingShot||!this.finishInlineText(true,{focus:false})||!this.persist())return false;this.releaseTextFocus();this.endPropertiesDrag();this.endFavoritesDrag();this.cancelFibEditor?.();this.closeProperties({focus:false});this.closed=true;clearTimeout(this.viewMessageTimer);this.leaveFullscreen();this.touchPoints.clear();this.abort.abort();this.events.abort();this.resize.disconnect();this.cancelRender();clearTimeout(this.pageTimer);this.el.remove();if(this.workspace?.closing)return true;document.body.style.overflow=this.oldOverflow;active=null;returnToReviewRecord(this.trade,this);return true}
 snapshotState(){
  if(this.workspace?.ready&&this===this.workspace.primary&&!this.workspace.capturing&&(this.workspace.visiblePanes().length>1||this.workspace.visiblePanes()[0]!==this))return this.workspace.snapshotState();
  this.cancelWheelMotion(true);
  // Compare the user's chart work, not renderer dimensions, fetched candles, selection, or memo text.
  const entry=Date.parse(this.trade.date),view=this.view||{start:shiftChartTime(entry,this.tf,-65,this.src),end:shiftChartTime(entry,this.tf,35,this.src),auto:true};
  const drawings=this.drawings.filter(d=>!d.hidden&&this.drawingPaneVisible(d)&&G.onMarket(d,this.tf,this.src)).map(d=>{const {locked,...drawing}=d;return {...drawing,text:typeof d.text==='string'?d.text:''}});
- return snapshotJSON({version:1,...(this.groupTrades.length?{group:{id:this.reviewGroupId,name:this.groupName,selected:this.id,markers:this.groupTradeMarkers()}}:{}),...(drawings.some(d=>G.kind(d)==='text'&&G.point(d.b))?{textLayout:2}:{}),tf:this.tf,src:this.src,drawings,view:{start:view.start,end:view.end,auto:view.auto!==false,...(view.auto===false?{lo:view.lo,hi:view.hi}:{})},rsi:this.rsiOn,volume:this.volOn,volumeUnit:chartVolumeUnit(this.src),ma:this.maOn,split:this.split,rsiSettings:this.rsiSettings,chartIndicators:this.chartIndicators,paneOrder:this.paneOrder,volumePane:this.volumePane,paneSizes:this.paneSizes,trade:{symbol:this.trade.symbol,dir:this.trade.dir,date:this.trade.date,entry:this.trade.entry,exit:this.trade.exit,stop:this.trade.stop}});
+ return snapshotJSON({version:1,...(this.groupTrades.length?{group:{id:this.reviewGroupId,name:this.groupName,selected:this.id,markers:this.groupTradeMarkers()}}:{}),...(drawings.some(d=>G.kind(d)==='text'&&G.point(d.b))?{textLayout:2}:{}),tf:this.tf,src:this.src,drawings,view:{start:view.start,end:view.end,auto:view.auto!==false,...(view.auto===false?{lo:view.lo,hi:view.hi}:{})},rsi:this.rsiOn,volume:this.volOn,volumeUnit:chartVolumeUnit(this.src),ma:this.maOn,split:this.split,rsiSettings:this.rsiSettings,chartIndicators:this.chartIndicators,paneOrder:this.paneOrder,volumePane:this.volumePane,paneSizes:this.paneSizes,trade:{symbol:this.trade.symbol,dir:this.trade.dir,date:this.trade.date,entry:this.trade.entry,exit:this.trade.exit,stop:this.trade.stop,...(practiceReview(this.trade)?{recordType:'practice',...practicePlanFields(this.trade)}:{})}});
 }
 snapshotCanvas(){
  if(this.workspace?.ready&&this===this.workspace.primary&&!this.workspace.capturing&&(this.workspace.visiblePanes().length>1||this.workspace.visiblePanes()[0]!==this))return this.workspace.snapshotCanvas();
@@ -1029,6 +1165,7 @@ snapshotCanvas(){
 
  if(!this.view||!this.bars.length)throw new Error('차트가 표시된 뒤 다시 저장하세요');
  if(!this.pageEnds.older&&this.autoPages<MAX_AUTO_PAGES&&this.chartIndicators.some(s=>s.visible&&this.barIndex(this.view.start)<s.period-1))throw new Error('지표 계산용 캔들을 불러오는 중이에요. 완료된 뒤 다시 저장하세요.');
+ if(this.workspace?.practicePick||this.workspace?.practiceDialog?.open)throw new Error('연습 구간·매매 계획을 저장하거나 취소한 뒤 스크린샷을 저장하세요');
  if(this.pending.length||this.drag||this.brushDraft||this.textDraft)throw new Error('진행 중인 작도를 마치거나 Esc로 취소한 뒤 저장하세요');
  const previous={mouse:this.mouse,snapTarget:this.snapTarget,selected:this.selected,previewPoint:this.previewPoint,capturingSnapshot:this.capturingSnapshot};
  try{
@@ -1037,38 +1174,40 @@ snapshotCanvas(){
   output.width=Math.max(1,Math.round(this.canvas.width*scale));const chartHeight=Math.max(1,Math.round(this.canvas.height*scale));output.height=chartHeight+44;
   const context=output.getContext('2d');if(!context)throw new Error('이미지 저장을 지원하지 않는 환경이에요');
   context.fillStyle='#101722';context.fillRect(0,0,output.width,output.height);context.font='14px system-ui';context.fillStyle='#e3edf7';
-  const title=(this.groupTrades.length?this.groupName+' · '+this.groupTrades.length+'건 · ':'')+String(this.trade.symbol).slice(0,30)+' / '+(this.trade.dir==='short'?'SHORT':'LONG')+' · '+(this.src==='okx'?'OKX 선물':'Binance 현물')+' · '+this.tf;
-  context.fillText(title,12,18,Math.max(1,output.width-24));context.font='11px system-ui';context.fillStyle='#92a8c0';context.fillText('진입 '+hoverTimeFormat.format(new Date(this.trade.date))+' · 작도 복기',12,35,Math.max(1,output.width-24));
+  const title=practiceReview(this.trade)?'연습 복기 · '+String(this.trade.title||this.trade.symbol).slice(0,70)+' · '+this.trade.symbol+' · '+(this.src==='okx'?'OKX 선물':'Binance 현물')+' · '+this.tf:(this.groupTrades.length?this.groupName+' · '+this.groupTrades.length+'건 · ':'')+String(this.trade.symbol).slice(0,30)+' / '+(this.trade.dir==='short'?'SHORT':'LONG')+' · '+(this.src==='okx'?'OKX 선물':'Binance 현물')+' · '+this.tf;
+  context.fillText(title,12,18,Math.max(1,output.width-24));context.font='11px system-ui';context.fillStyle='#92a8c0';context.fillText(practiceReview(this.trade)?hoverTimeFormat.format(new Date(this.trade.rangeStart))+' ~ '+hoverTimeFormat.format(new Date(this.trade.rangeEnd))+' · 실제 매매 아님':'진입 '+hoverTimeFormat.format(new Date(this.trade.date))+' · 작도 복기',12,35,Math.max(1,output.width-24));
   context.drawImage(this.canvas,0,44,output.width,chartHeight);return output;
  }finally{Object.assign(this,previous);this.request()}
 }
 async saveScreenshot(closeAfter=false){
  if(this.workspace&&this!==this.workspace.primary)return this.workspace.primary.saveScreenshot(closeAfter);
+ if(this.workspace?.practicePick||this.workspace?.practiceDialog?.open){this.status('연습 구간·매매 계획을 저장하거나 취소한 뒤 스크린샷을 저장하세요.',true);return false}
  if(this.workspace&&this.workspace.panes.some(p=>!p.finishInlineText(true,{focus:false})))return false;
  if(this.closed||this.savingShot||!this.finishInlineText(true,{focus:false})||!this.persist())return false;
  const button=this.q('[data-act=snapshot]'),closeButton=this.q('[data-act=close]');
- const plainClose=this.q('[data-act=close-only]');
+ const plainClose=this.q('[data-act=close-only]'),focusPane=this.workspace?.selectedPane||this;
  try{
   this.releaseTextFocus();this.savingShot=true;this.el.inert=true;if(this.workspace)this.workspace.el.inert=true;button.disabled=true;closeButton.disabled=true;plainClose.disabled=true;button.textContent='스크린샷 확인 중…';
   const state=this.snapshotState(),key=await shaHex(state),shots=await getShotRecords(this.id);
-  const scope=this.groupTrades.length?{reviewScope:'group',reviewGroupId:this.reviewGroupId,reviewGroupName:this.groupName}:{reviewScope:'trade'};
+  const scope=practiceReview(this.trade)?{reviewScope:'practice'}:this.groupTrades.length?{reviewScope:'group',reviewGroupId:this.reviewGroupId,reviewGroupName:this.groupName}:{reviewScope:'trade'};
   // Never reuse an image from a different review scope, including unclassified legacy images.
   const sameScope=shot=>shot.reviewScope===scope.reviewScope&&(scope.reviewScope!=='group'||shot.reviewGroupId===scope.reviewGroupId);
   const existing=(this.lastScreenshot?.key===key?shots.find(shot=>shot.id===this.lastScreenshot.id&&sameScope(shot)):!this.lastScreenshot&&(!this.workspace||this.workspace.layout==='single')&&state===this.openingSnapshotState&&!this.drawings.some(d=>G.kind(d)==='text'&&G.point(d.b)&&this.visible(d))?[...shots].reverse().find(shot=>/^review-[a-f0-9]{64}$/.test(shot.id)&&sameScope(shot)):null);
   let result=existing?{id:existing.id,added:false}:null;
-  if(!result){const image=this.snapshotCanvas().toDataURL('image/webp',.94);button.textContent='스크린샷 저장 중…';this.status((scope.reviewScope==='group'?'전체 구간':'개별 매매')+' 복기 스크린샷을 저장하고 있어요…');result=await addReviewShot(this.id,image,scope)}
+  if(!result){const image=this.snapshotCanvas().toDataURL('image/webp',.94);button.textContent='스크린샷 저장 중…';this.status((scope.reviewScope==='practice'?'연습 구간':scope.reviewScope==='group'?'전체 구간':'개별 매매')+' 복기 스크린샷을 저장하고 있어요…');result=await addReviewShot(this.id,image,scope)}
   this.lastScreenshot={key,id:result.id};this.dirty=true;if(!this.persist())throw new Error('저장 확인 정보를 보관하지 못했어요. 화면을 닫지 말고 다시 시도하세요');
-  this.status(result.added?(scope.reviewScope==='group'?'전체 구간':'개별 매매')+' 복기 스크린샷으로 저장했어요.':'이미 저장한 복기 화면이에요. 중복으로 추가하지 않았어요.');
+  this.status(result.added?(scope.reviewScope==='practice'?'연습 구간':scope.reviewScope==='group'?'전체 구간':'개별 매매')+' 복기 스크린샷으로 저장했어요.':'이미 저장한 복기 화면이에요. 중복으로 추가하지 않았어요.');
   this.savingShot=false;this.el.inert=false;if(this.workspace)this.workspace.el.inert=false;
-  if(closeAfter&&this.close()){await showReviewScreenshot(this.id,this.reviewGroupId);toast(result.added?'작도 화면을 스크린샷에 저장했어요':'변경이 없어 기존 스크린샷을 열었어요')}
+  if(closeAfter&&this.close()){if(!practiceReview(this.trade))await showReviewScreenshot(this.id,this.reviewGroupId);toast(result.added?'작도 화면을 스크린샷에 저장했어요':'변경이 없어 기존 스크린샷을 열었어요')}
   return true;
  }catch(error){
   this.status('스크린샷 저장 실패 · '+(error.message||'저장 공간을 확인하세요')+' · 작도는 별도로 저장되어 있어요.',true);
   return false;
- }finally{this.savingShot=false;this.el.inert=false;if(this.workspace)this.workspace.el.inert=false;button.disabled=false;closeButton.disabled=false;plainClose.disabled=false;button.textContent='스크린샷 저장';if(!this.closed)this.recoverFocus(this.canvas)}
+ }finally{this.savingShot=false;this.el.inert=false;if(this.workspace)this.workspace.el.inert=false;button.disabled=false;closeButton.disabled=false;plainClose.disabled=false;button.textContent='스크린샷 저장';if(!this.closed)focusPane.recoverFocus(focusPane.canvas)}
 }
 openStopDialog(value){
- const current=trades.find(t=>t.id===this.id);if(!current){this.status('거래 기록을 찾지 못했어요.',true);return}
+ if(practiceReview(this.trade)){this.workspace?.openPracticePlan('stop');return}
+ const current=reviewRecord(this.id);if(!current){this.status('거래 기록을 찾지 못했어요.',true);return}
  this.trade=current;this.stopOriginal=current.stop;this.stopEntryOriginal=current.entry;this.stopDirOriginal=current.dir;
  this.pickingStop=false;this.q('.rv-stop-pick-notice').hidden=true;this.setMobileSettings(false);this.hideMenu();this.closeProperties({focus:false});
  const dialog=this.q('.rv-stop-dialog');this.q('[data-stop-price]').value=value===undefined?(current.stop??''):value;
@@ -1083,13 +1222,15 @@ validateStopInput(){
  this.q('[data-stop-error]').textContent=error;this.q('.rv-stop-confirm').disabled=!!error;return error;
 }
 pickStop(){
+ if(practiceReview(this.trade)){this.workspace?.beginPracticePick('stop');return}
  this.q('.rv-stop-dialog').close();this.pickingStop=true;this.pending=[];this.drag=null;this.selected=-1;this.setTool('select');this.q('.rv-stop-pick-notice').hidden=false;
  this.recoverFocus(this.canvas);this.request();
 }
 cancelStopPick(){this.pickingStop=false;this.q('.rv-stop-pick-notice').hidden=true;this.request()}
 saveStop(){
+ if(practiceReview(this.trade))return false;
  if(this.validateStopInput())return false;
- const t=trades.find(t=>t.id===this.id);if(!t){this.q('[data-stop-error]').textContent='거래 기록을 찾지 못했어요.';return false}
+ const t=reviewRecord(this.id);if(!t){this.q('[data-stop-error]').textContent='거래 기록을 찾지 못했어요.';return false}
  if(t.stop!==this.stopOriginal||t.entry!==this.stopEntryOriginal||t.dir!==this.stopDirOriginal){this.q('[data-stop-error]').textContent='다른 곳에서 거래가 변경됐어요. 창을 닫고 다시 확인하세요.';return false}
  if(!this.persist()){this.q('[data-stop-error]').textContent='복기 저장에 실패했어요. 저장 공간을 확인하세요.';return false}
  const previous={...t},field=this.q('[data-stop-price]');
@@ -1127,12 +1268,12 @@ showCandleInfo(time){
  info.title=date+' · '+values+' · '+change+' · 직전 캔들 종가 대비';
 }
 cacheKey(){return 'review-bars:'+this.src+':'+this.trade.symbol+':'+this.tf}
-async changeMarket(tf,src){this.cancelWheelMotion();this.touchPoints.clear();this.touchPinching=false;this.touchNavigation=false;this.pinch=null;this.drag=null;this.touchScaleUntil=0;this.abort.abort();this.abort=new AbortController();this.busy=false;this.autoPages=0;this.tf=tf;this.src=src;this.pageEnds={};this.gapChecks=new Map();this.bars=[];this.selected=-1;this.pending=[];this.pendingPane=null;this.previewPoint=null;this.pointerPane='price';this.brushDraft=null;this.snapTarget=null;this.view=null;this.q('[data-tf]').value=tf;this.q('[data-mobile-tf]').value=tf;this.q('[data-source]').value=src;if(this.q('[data-pane-tf]'))this.q('[data-pane-tf]').value=tf;this.refreshOptions();this.changed();await this.load(true)}
+async changeMarket(tf,src){this.workspace?.cancelPracticePick(false);this.cancelWheelMotion();this.touchPoints.clear();this.touchPinching=false;this.touchNavigation=false;this.pinch=null;this.drag=null;this.touchScaleUntil=0;this.abort.abort();this.abort=new AbortController();this.busy=false;this.autoPages=0;this.tf=tf;this.src=src;this.pageEnds={};this.gapChecks=new Map();this.bars=[];this.selected=-1;this.pending=[];this.pendingPane=null;this.previewPoint=null;this.pointerPane='price';this.brushDraft=null;this.snapTarget=null;this.view=null;this.q('[data-tf]').value=tf;this.q('[data-mobile-tf]').value=tf;this.q('[data-source]').value=src;if(this.q('[data-pane-tf]'))this.q('[data-pane-tf]').value=tf;this.refreshOptions();this.changed();await this.load(true)}
 async fetchBars(end,signal){let url;if(this.src==='okx')url='https://www.okx.com/api/v5/market/history-candles?instId='+encodeURIComponent(this.trade.symbol+'-USDT-SWAP')+'&bar='+this.tf+'&after='+Math.floor(end)+'&limit=100';else url='https://api.binance.com/api/v3/klines?symbol='+encodeURIComponent(this.trade.symbol+'USDT')+'&interval='+TF_BINANCE[this.tf]+'&endTime='+Math.floor(end-1)+'&limit=100';
  const proxy=localStorage.getItem('coinProxy')||'';if(proxy)url=proxy.includes('{url}')?proxy.replace('{url}',encodeURIComponent(url)):proxy+url;
  const timeout=AbortSignal.timeout(15000);const r=window.coinlogDesktop&&!proxy?await window.coinlogDesktop.fetchMarket(url):await fetch(url,{signal:AbortSignal.any([signal,timeout])});if(!r.ok)throw new Error('HTTP '+r.status);const data=r.data??await r.json();if(data.code&&data.code!=='0')throw new Error(data.msg||data.code);const rows=this.src==='okx'?data.data:data;if(!Array.isArray(rows))throw new Error('잘못된 캔들 응답');return rows.map(k=>marketCandle(k,this.src)).filter(b=>Object.values(b).every(finite)&&b.h>=b.l).sort((a,b)=>a.t-b.t)}
 async load(initial=false,dir='older',gap=null){
- if(initial&&this.groupTrades.length&&!this.view)this.home();
+ if(initial&&(this.groupTrades.length||practiceReview(this.trade))&&!this.view)this.home();
  if(this.busy||this.closed)return;this.busy=true;const signal=this.abort.signal,key=this.cacheKey();this.status(dir==='gap'?'빈 구간 캔들 확인 중…':'캔들 불러오는 중…');
  try{if(initial){const cached=await idbGet(key);if(signal.aborted)return;if(cached&&Array.isArray(cached.bars)){this.bars=cached.bars;if(!this.view)this.home();this.trimBars();this.indicators();this.request()}}
  const entry=Date.parse(this.trade.date),shift=(time,count)=>shiftChartTime(time,this.tf,count,this.src);let end;
@@ -1156,7 +1297,7 @@ indicators(){
 }
 barIndex(t){let lo=0,hi=this.bars.length;while(lo<hi){const mid=(lo+hi)>>>1;if(this.bars[mid].t<t)lo=mid+1;else hi=mid}return lo}
 trimBars(){if(this.bars.length<=MAX_BARS)return;const center=this.view?(this.view.start+this.view.end)/2:Date.parse(this.trade.date),start=clamp(this.barIndex(center)-MAX_BARS/2,0,this.bars.length-MAX_BARS);this.bars=this.bars.slice(start,start+MAX_BARS)}
-home(){this.cancelWheelMotion();this.autoPages=0;const entry=Date.parse(this.trade.date),intervals=this.groupTrades.map(tradeInterval),start=intervals.length?Math.min(...intervals.map(i=>i.start)):entry,end=intervals.length?Math.max(...intervals.map(i=>i.end)):entry;this.view={start:shiftChartTime(start,this.tf,intervals.length?-20:-65,this.src),end:shiftChartTime(end,this.tf,intervals.length?20:35,this.src),auto:true};this.request()}
+home(){this.cancelWheelMotion();this.autoPages=0;if(practiceReview(this.trade)){const start=Date.parse(this.trade.rangeStart),end=Date.parse(this.trade.rangeEnd),margin=Math.max(frames[this.tf]*5,(end-start)*.08);this.view={start:start-margin,end:end+margin,auto:true};this.request();return}const entry=Date.parse(this.trade.date),intervals=this.groupTrades.map(tradeInterval),start=intervals.length?Math.min(...intervals.map(i=>i.start)):entry,end=intervals.length?Math.max(...intervals.map(i=>i.end)):entry;this.view={start:shiftChartTime(start,this.tf,intervals.length?-20:-65,this.src),end:shiftChartTime(end,this.tf,intervals.length?20:35,this.src),auto:true};this.request()}
 maybePage(){if(!this.bars.length||!this.view||this.busy||this.closed||this.el.hidden||document.hidden)return;const gap=this.visibleGaps().find(g=>!this.gapChecks.has(g.key));let dir;if(gap)dir='gap';else if((this.view.start<shiftChartTime(this.bars[0].t,this.tf,8,this.src)||this.barIndex(this.view.start)<Math.max(8,this.rsiOn?this.rsiSettings.period:0,...this.chartIndicators.filter(s=>s.visible).map(s=>s.period-1)))&&!this.pageEnds.older)dir='older';else if(this.view.end>shiftChartTime(this.bars.at(-1).t,this.tf,-8,this.src)&&!this.pageEnds.newer)dir='newer';if(!dir)return;if(this.autoPages>=MAX_AUTO_PAGES){this.status('추가 조회를 잠시 멈췄어요 · 이전/이후 캔들 버튼으로 이어서 불러오세요');return}this.autoPages++;this.load(false,dir,gap)}
 cancelWheelMotion(finish=false){
  const motion=this.wheelMotion;cancelAnimationFrame(this.wheelFrame);this.wheelFrame=null;this.wheelMotion=null;
@@ -1238,9 +1379,10 @@ render(){
  for(const b of viewBars){const x=this.x(b.t),color=b.c>=b.o?'#43c9a4':'#ec6a79';if(this.volOn&&!this.volumePane&&volumeValue(b,this.src,volumeMode)!==null){c.globalAlpha=.23;c.fillStyle=color;const h=volumeValue(b,this.src,volumeMode)/vmax*(ph-pt-12)*.2;c.fillRect(x-width/2,ph-h,width,h);c.globalAlpha=1}this.line({x,y:this.y(b.h)},{x,y:this.y(b.l)},color);c.fillStyle=color;c.fillRect(x-width/2,Math.min(this.y(b.o),this.y(b.c)),width,Math.max(1,Math.abs(this.y(b.o)-this.y(b.c))))}
  this.drawStudies(first,last);
  const tradeMarks=new Map();
- for(const [key,title,col] of [['entry','진입','#edbe60'],['stop','손절','#eb7182'],['exit','청산','#4ecba9']]){const price=Number(this.trade[key]);if(!finite(price)||price<=0)continue;const mark=tradeMarks.get(price);if(mark)mark.title+=' · '+title;else tradeMarks.set(price,{title,col})}
+ const markKinds=practiceReview(this.trade)?[['entry','가상 진입','#edbe60'],['stop','가상 손절','#eb7182'],['target','가상 목표','#4ecba9']]:[['entry','진입','#edbe60'],['stop','손절','#eb7182'],['exit','청산','#4ecba9']];
+ for(const [key,title,col] of markKinds){const price=Number(this.trade[key]);if(!finite(price)||price<=0)continue;const mark=tradeMarks.get(price);if(mark)mark.title+=' · '+title;else tradeMarks.set(price,{title,col})}
  for(const [price,{title,col}] of tradeMarks){const y=this.y(price);this.line({x:10,y},{x:pw+10,y},col,1,[5,5]);this.label(title+' '+this.price(price),15,y-5,col)}
- const entryX=this.x(Date.parse(this.trade.date));this.line({x:entryX,y:pt+2},{x:entryX,y:ph},'#e2b65f',1,[3,5]);this.label('진입 시점',entryX+5,ph-8,'#e2b65f');
+ if(practiceReview(this.trade))this.drawPracticeRange();else{const entryX=this.x(Date.parse(this.trade.date));this.line({x:entryX,y:pt+2},{x:entryX,y:ph},'#e2b65f',1,[3,5]);this.label('진입 시점',entryX+5,ph-8,'#e2b65f')}
  this.drawGroupTrades();this.drawPaneObjects('price');c.restore();
  for(const name of this.visiblePanes.slice(1)){const y=this.panes[name].top;this.line({x:10,y},{x:pw+10,y},'#546278',1)}
  const dash=value=>value==='dashed'?[6,4]:value==='dotted'?[2,4]:[];
@@ -1259,6 +1401,13 @@ render(){
  }
  if(this.mouse&&this.mouse.x<pw+10){const p=this.mouse;this.line({x:p.x,y:28},{x:p.x,y:this.H-28},'#8ca0bc',1,[3,4]);this.line({x:10,y:p.y},{x:pw+10,y:p.y},'#8ca0bc',1,[3,4]);const pane=this.paneAt(p);if(pane&&pane!=='volume')this.label(pane==='rsi'?'RSI '+clamp(this.point(p,'rsi').p,0,100).toFixed(2):this.price(this.point(p).p),pw+20,p.y-3,'#e4ecf7');this.showCandleInfo(this.point(p).t)}else if(!this.capturingSnapshot&&finite(this.linkedCursorTime)){const x=this.x(this.linkedCursorTime);if(x>=10&&x<=pw+10)this.line({x,y:28},{x,y:this.H-28},'#8ca0bc',1,[3,4]);this.showCandleInfo(this.linkedCursorTime)}else this.showCandleInfo(null);
  this.drawPriceLabels();this.updatePointerCursor();
+}
+drawPracticeRange(){
+ if(!practiceReview(this.trade)||!this.view)return;const c=this.ctx,top=this.priceTop,bottom=this.priceBottom,pick=this.workspace?.practicePick;
+ const preview=pick?.pane===this&&pick.kind==='range'&&(pick.down||pick.stage===1),a=preview?(pick.start??pick.down.time):Date.parse(this.trade.rangeStart),b=preview?(pick.preview??a):Date.parse(this.trade.rangeEnd),start=Math.min(a,b),end=Math.max(a,b),left=this.x(start),right=this.x(end);
+ c.fillStyle=preview?'#7fafff20':'#5b8ce310';c.fillRect(Math.max(10,left),top,Math.max(0,Math.min(this.PW+10,right)-Math.max(10,left)),bottom-top);
+ const color=preview?'#9bbcff':'#7399cf';for(const [x,label,align] of [[left,preview?'시작 선택':'복기 시작',false],[right,preview?'끝 선택':'복기 끝',true]]){if(x<10||x>this.PW+10)continue;this.line({x,y:top},{x,y:bottom},color,1,[4,4]);const width=c.measureText(label).width+10,labelX=clamp(align?x-width-3:x+3,12,Math.max(12,this.PW-width));c.fillStyle='#1e2c41';c.fillRect(labelX,bottom-20,width,18);this.label(label,labelX+5,bottom-7,color)}
+ const entry=Date.parse(this.trade.entryDate);if(this.trade.entryDate&&finite(entry)){const x=this.x(entry);this.line({x,y:top},{x,y:bottom-24},'#e2b65f',1,[2,5]);if(x>=10&&x<=this.PW+10)this.label('가상 진입 시점',clamp(x+5,12,Math.max(12,this.PW-83)),bottom-28,'#e2b65f')}
 }
 groupTradeMarkers(){
  return this.groupTrades.flatMap((t,i)=>{
@@ -1418,6 +1567,7 @@ async up(e){
 key(e){
  if(this.workspace&&(this.workspace.selectedPane!==this||this.el.hidden))return;
  this.cancelPendingTextEdit();
+ if(e.key==='Escape'&&this.workspace?.practicePick){e.preventDefault();this.workspace.cancelPracticePick();return}
  if(e.key==='Escape'&&!this.q('[data-color-palette]').hidden){e.preventDefault();this.hideColorPalette();this.paletteButton?.focus();return}
  if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName)||document.querySelector('dialog[open]'))return;
  if(e.key==='Escape'&&this.pickingStop){e.preventDefault();this.cancelStopPick();return}

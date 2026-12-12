@@ -1,3 +1,23 @@
+# 0.11.1 — practice reviews and sync protection (2026-12-12)
+
+The owner explicitly resumed automatic-update release after completing data protection. The earlier development hold is resolved for this release. Keep the existing application identity, userData location, storage keys, update origin and Ed25519 trust key. The 0.10.5 manual-install recovery notice below remains applicable to that historical broken version.
+
+This release includes the separate **연습 복기** tab: create a review without an actual execution, select an exchange/USDT symbol/Korean-time range, choose the interval by two clicks or drag, and optionally add virtual direction, entry, stop, target and planned reward/risk. Notes, drawings, indicators, four-pane layouts and practice-labeled screenshots are retained. Actual trades, statistics and OKX matching remain separate. Replay/future-candle hiding is a later phase.
+
+RSI uses the last explicitly confirmed configuration on this device for reopened reviews and new panes; opened sibling panes stay independent. The common top timeframe row targets the selected chart in all layouts and preserves pending text, dialogs and captures.
+
+Practice records use coinReviewPractice_v1 and practice- IDs. Backups, encrypted sync, R2 photos, tombstones and rollback include them. Legacy backups that omit practiceReviews retain local practice records; an explicit practiceReviews:[] can replace them. Unknown top-level state fields are preserved. Malformed source data blocks unsafe writes and provides an exact raw export.
+
+## Sync release requirements
+
+Practice-capable state must be protected from clients that do not understand its schema. The new client requires server capabilities `recordProtocol: r2-cas-v1` and `maxStateSchema >= 3` before practice sync. A legacy server may continue legacy trade-only sync; it must not receive an unguarded practice-state replacement. An unsupported server leaves local records and screenshots intact and provides an update-required explanation.
+
+Protected records keep transport version 2 but add envelope `stateSchema: 3` and schema-bound authenticated AES-GCM additional data. Inner `syncSchema: 3` is monotonic across merges, practice deletion, overwrite imports and restarts. A legacy client that lacks the additional data cannot decrypt and then re-upload a partial state. Unknown or tampered schema must fail without a legacy fallback. Image/R2 encryption envelopes remain unchanged. Server capability checks cover protected state uploads, R2 preparation and passphrase rotation; protected reads/restores remain possible.
+
+The server implementation uses R2 conditional writes for atomic revision replacement; a KV-based read/check/write alone is insufficient to protect a transition from an already-running legacy upload. Schema protection must remain sticky after practice deletion or importing an older backup. Old-client and stale-revision tests must establish that they cannot replace a protected record or delete its referenced photos. Do not describe a user's server as updated until its deployment and capabilities have actually been verified.
+
+Before publishing, complete the protocol, restart, backup/import, rollback, R2 and race tests listed in VALIDATION-0.11.1.md. Installer, desktop feed, download feed and web assets must all match this source. `practice.js` and `practice.css` are already included in the installer file allowlist and must also be in the PWA cache. Physical Windows upgrade/relaunch and a real user's sync service remain separate verification steps when that environment is available.
+
 # 0.11.0 — wheel navigation and up to four charts (2026-12-12)
 
 The review workspace supports six arrangements from one to four charts of the same reviewed trade. Each pane has its own timeframe, drawings, indicators and viewport. Optional time-range and crosshair-time links, selected-pane maximize, and composite screenshots are included. Wheel zoom is cursor anchored, eased and delta-mode aware; Shift/horizontal wheel pans and the price axis scales around the cursor.

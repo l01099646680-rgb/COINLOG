@@ -2,13 +2,15 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "pwa-shell:" + scope + ":";
-const cacheName = cachePrefix + "0.11.0-multi-chart-smooth-wheel-v1";
+const cacheName = cachePrefix + "0.11.1-practice-sync-protection-v1";
 const entry = new URL("./coinlog.html", scope).href;
 const shell = new Set([entry, ...[
   "pwa-install.js",
   "mobile-link.js",
   "review.js",
   "review.css",
+  "practice.js",
+  "practice.css",
   "review-geometry.js",
   "review-fib.js",
   "desktop-update.js",
@@ -59,4 +61,5 @@ self.addEventListener("fetch", event => {
     return response;
   })());
 });
+
 
