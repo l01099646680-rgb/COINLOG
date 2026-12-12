@@ -7,19 +7,21 @@ const legacy=(text='legacy')=>({format:'coinlog-encrypted',version:2,kdf:{name:'
 const protectedData=(text='protected')=>({...legacy(text),stateSchema:3});
 const legacyRecord=(data=legacy())=>({authHash:hash(token),revision:'legacy-revision',savedAt:'2026-12-12T00:00:00.000Z',data});
 const deferred=()=>{let resolve;const promise=new Promise(done=>resolve=done);return {promise,resolve}};
-function storage({r2=true,namespace}={}){
+function storage({r2=true,namespace,binding='PHOTOS'}={}){
  const kv=new Map(),objects=new Map(),calls=[],hooks={};let counter=0;
  const env={COINLOG:{get:async(key,type)=>{calls.push(['kv-get',key]);if(hooks.kvGet)await hooks.kvGet(key);const value=kv.get(key);return value===undefined?null:type==='json'?JSON.parse(value):value},put:async(key,value)=>{calls.push(['kv-put',key]);kv.set(key,value)}}};
  if(namespace!==undefined)env.RECORD_NAMESPACE=namespace;
- if(r2)env.PHOTOS={
+ if(r2)env[binding]={
   get:async key=>{calls.push(['r2-get',key]);const saved=objects.get(key);if(hooks.get)await hooks.get(key,saved);return !saved?null:{etag:saved.etag,body:saved.raw,text:async()=>saved.raw}},
-  head:async key=>{calls.push(['r2-head',key]);const saved=objects.get(key);return saved?{etag:saved.etag}:null},
+  head:async key=>{calls.push(['r2-head',key]);const saved=objects.get(key);return saved?{etag:saved.etag,size:Buffer.byteLength(saved.raw)}:null},
   put:async(key,raw,options={})=>{
    calls.push(['r2-put-attempt',key]);if(hooks.put)await hooks.put(key,raw,options);
    const saved=objects.get(key),condition=options.onlyIf;
    if(condition?.etagMatches&&saved?.etag!==condition.etagMatches)return null;
+   if(condition?.etagDoesNotMatch==='*'&&saved)return null;
    if(condition instanceof Headers&&condition.get('If-None-Match')==='*'&&saved)return null;
-   const object={raw:String(raw),etag:'etag-'+(++counter)};objects.set(key,object);calls.push(['r2-put',key]);return {etag:object.etag};
+   const text=typeof raw==='string'?raw:Buffer.from(raw).toString('utf8');
+   const object={raw:text,etag:'etag-'+(++counter)};objects.set(key,object);calls.push(['r2-put',key]);return {etag:object.etag};
   }
  };
  return {env,kv,objects,calls,hooks,seed:record=>kv.set('coinlog:v2',JSON.stringify(record)),recordKey:()=>[...objects.keys()].find(key=>key.startsWith('records/'))};
@@ -88,7 +90,53 @@ function storage({r2=true,namespace}={}){
  assert(rotation.objects.has('shots/'+hash(nextToken)+'/'+digest));assert.equal((await call(rotation,'/shots/'+digest,'HEAD',undefined,nextToken)).status,200);assert.equal(await (await call(rotation,'/shots/'+digest,'GET',undefined,nextToken)).text(),JSON.stringify(photo));
  assert.equal((await call(rotation,'/shots/'+digest,'PUT',{...photo,ciphertext:'tampered'},nextToken)).status,400);
  assert.equal((await call(rotation,'/shots/'+digest,'DELETE',undefined,nextToken)).status,404);
- const photosInUse=storage();photosInUse.seed({...legacyRecord(),storageMode:'r2-shots-v1'});const photoState=await json(await post(photosInUse,protectedData(),'legacy-revision'));assert.equal((await call(photosInUse,'/rotate','POST',{data:protectedData(),baseRevision:photoState.revision,newAuthToken:nextToken})).status,409);
+ const photosInUse=storage();photosInUse.seed({...legacyRecord(),storageMode:'r2-shots-v1'});const photoState=await json(await post(photosInUse,protectedData(),'legacy-revision',{storageMode:'r2-shots-v1'}));assert.equal(photoState.status,200);assert.equal((await call(photosInUse,'/rotate','POST',{data:protectedData(),baseRevision:photoState.revision,newAuthToken:nextToken,storageMode:'r2-shots-v1'})).status,409);
+
+ // The actual production v2.1 installation uses COINLOG_SHOTS and shots/v1,
+ // unlike the historical PHOTOS template. Preserve byte-identical images and
+ // KV records before/after CAS migration; retries must not rewrite an image.
+ const production=storage({binding:'COINLOG_SHOTS'}),productionRecord={...legacyRecord(),storageMode:'r2-shots-v1'};
+ production.seed(productionRecord);const originalProduction=production.kv.get('coinlog:v2'),productionPhotoKey='shots/v1/'+digest;
+ production.objects.set(productionPhotoKey,{raw:JSON.stringify(photo),etag:'original-photo-etag'});
+ assert.equal((await call(production,'/shots/'+digest,'HEAD')).status,200);
+ assert.equal(await (await call(production,'/shots/'+digest)).text(),JSON.stringify(photo));
+ const priorPhoto=production.objects.get(productionPhotoKey),retry=await json(await call(production,'/shots/'+digest,'PUT',photo));assert.equal(retry.status,200);assert.equal(retry.existing,true);assert.equal(production.objects.get(productionPhotoKey),priorPhoto);
+ assert.equal((await post(production,legacy('old inline'),'legacy-revision')).status,409);
+ assert.equal((await post(production,protectedData('missing mode'),'legacy-revision')).status,409);
+ assert.equal((await post(production,protectedData(),'legacy-revision',{storageMode:'unsupported'})).status,400);
+ assert.equal(production.recordKey(),undefined);
+ const productionMigration=await json(await post(production,protectedData('production migrated'),'legacy-revision',{storageMode:'r2-shots-v1'}));assert.equal(productionMigration.status,200);
+ assert.equal(production.kv.get('coinlog:v2'),originalProduction);assert.equal(production.objects.get(productionPhotoKey),priorPhoto);
+ assert.equal(await (await call(production,'/shots/'+digest)).text(),JSON.stringify(photo));assert.equal((await call(production,'/shots/'+digest,'HEAD')).status,200);
+ assert.equal((await json(await call(production))).storageMode,'r2-shots-v1');
+ assert.equal((await post(production,legacy('old manifest'),productionMigration.revision,{storageMode:'r2-shots-v1'})).status,426);
+ assert.equal((await post(production,protectedData('lost refs'),productionMigration.revision,{storageMode:'inline'})).status,409);
+ assert.equal((await call(production,'/rotate','POST',{data:protectedData(),baseRevision:productionMigration.revision,newAuthToken:nextToken,storageMode:'r2-shots-v1'})).status,409);
+ const newPhoto=legacy('new production photo'),newDigest=hash(JSON.stringify(newPhoto));assert.equal((await call(production,'/shots/'+newDigest,'PUT',newPhoto)).status,200);assert.equal(production.objects.get('shots/v1/'+newDigest).raw,JSON.stringify(newPhoto));
+ assert.equal((await call(production,'/shots/'+digest,'HEAD',undefined,other)).status,401);
+ const inlineProduction=storage({binding:'COINLOG_SHOTS'});inlineProduction.seed(legacyRecord());assert.equal((await call(inlineProduction,'/rotate','POST',{data:legacy(),baseRevision:'legacy-revision',newAuthToken:nextToken,storageMode:'r2-shots-v1'})).status,409);
+ assert.equal(inlineProduction.recordKey(),undefined);
+
+ // If both bindings are present, every canonical/photo operation must use the
+ // production bucket. A missing bucket must not accept R2/protected writes.
+ production.env.PHOTOS={get:async()=>{throw Error('wrong bucket')},head:async()=>{throw Error('wrong bucket')},put:async()=>{throw Error('wrong bucket')}};
+ assert.equal((await call(production)).status,200);assert.equal((await call(production,'/shots/'+digest,'HEAD')).status,200);
+ const missingProduction=storage({r2:false});missingProduction.seed(productionRecord);
+ assert.equal((await post(missingProduction,legacy(),'legacy-revision',{storageMode:'r2-shots-v1'})).status,503);assert.equal((await post(missingProduction,protectedData(),'legacy-revision',{storageMode:'r2-shots-v1'})).status,426);
+ assert.equal((await call(missingProduction,'/shots/'+digest,'HEAD')).status,503);assert.equal(missingProduction.kv.get('coinlog:v2'),JSON.stringify(productionRecord));
+ const fresh=storage({binding:'COINLOG_SHOTS'}),caps=await json(await call(fresh,'/capabilities','GET',undefined,null));assert.equal(caps.recordProtocol,'r2-cas-v1');assert.equal(caps.maxShotBytes,10*1024*1024);assert.equal(caps.migrationAutomatic,false);assert.equal(caps.storageMode,undefined);assert.equal(fresh.calls.length,0);
+ const missingCaps=await json(await call(missingProduction,'/capabilities','GET',undefined,null));assert.equal(missingCaps.recordProtocol,undefined);assert.equal(missingCaps.maxStateSchema,undefined);
+
+ // Stream limits are enforced while reading, even without Content-Length.
+ // Invalid UTF-8 never silently replaces bytes in the encrypted JSON envelope.
+ const rawRequest=(route,body,headers={})=>new Request('https://sync.invalid'+route,{method:route.startsWith('/shots/')?'PUT':'POST',headers:{Authorization:'Bearer '+token,...headers},body,duplex:'half'});
+ const invalidUtf8=new Uint8Array([123,34,120,34,58,34,0xff,34,125]);assert.equal((await worker.fetch(rawRequest('/data',invalidUtf8),production.env)).status,400);
+ assert.equal((await worker.fetch(rawRequest('/data','{}',{'Content-Length':String(24*1024*1024+1)}),production.env)).status,413);
+ for(const [route,limit] of [['/data',24],['/shots/'+digest,10]]){
+  let chunks=0,cancelled=false;const chunk=new Uint8Array(1024*1024);
+  const body=new ReadableStream({pull(controller){chunks++;controller.enqueue(chunk)},cancel(){cancelled=true}});
+  assert.equal((await worker.fetch(rawRequest(route,body),production.env)).status,413);assert.equal(cancelled,true);assert(chunks<=limit+2);
+ }
 
  // Shared buckets isolate unrelated Worker hostnames by default. Explicit stable
  // namespace connects aliases and remains independent of the password identity.
@@ -97,5 +145,5 @@ function storage({r2=true,namespace}={}){
  assert.equal((await call(namespaces,'/data','POST',{data:protectedData('other journal'),baseRevision:null},other,'two.invalid')).status,200);assert.equal([...namespaces.objects.keys()].filter(k=>k.startsWith('records/')).length,2);
  const alias=storage({namespace:'coinlog-owner-journal'});await call(alias,'/data','POST',{data:protectedData(),baseRevision:null},token,'one.invalid');assert.equal((await json(await call(alias,'/data','GET',undefined,token,'alias.invalid'))).data.stateSchema,3);assert.equal([...alias.objects.keys()].filter(k=>k.startsWith('records/')).length,1);
  const invalid=storage({namespace:'../../bad'});assert.equal((await call(invalid,'/capabilities')).status,500);assert.equal((await post(invalid,protectedData(),null)).status,500);
- console.log('PASS guarded sync Worker: non-destructive KV migration, atomic create/update CAS, interleaved old/new writers, late legacy KV writes, monotonic schema, auth/rotation/photo identity, fail-closed storage/schema errors and stable isolated namespaces');
+ console.log('PASS guarded sync Worker: atomic CAS and non-destructive KV migration, mixed-version races, monotonic schema, production COINLOG_SHOTS and template PHOTOS identity, R2 mode/rotation guards, bounded streaming, fail-closed errors and stable namespaces');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -81,9 +81,9 @@ async function rawEnvelope(w,payload,{schema,aad='coinlog-sync-v2'}={}){
  const serverSource=fs.readFileSync('server/coinlog-sync-worker.js','utf8'),{default:worker}=await import('data:text/javascript;base64,'+Buffer.from(serverSource).toString('base64'));
  const kv=new Map(),objects=new Map(),requests=[];let etag=0;
  const env={COINLOG:{get:async(key,type)=>{const value=kv.get(key);return value===undefined?null:type==='json'?JSON.parse(value):value},put:async(key,value)=>{kv.set(key,value)}},PHOTOS:{
-  get:async key=>{const value=objects.get(key);return value?{etag:value.etag,body:value.raw,text:async()=>value.raw}:null},
-  head:async key=>objects.has(key)?{etag:objects.get(key).etag}:null,
-  put:async(key,raw,options={})=>{const previous=objects.get(key),condition=options.onlyIf;if(condition?.etagMatches&&previous?.etag!==condition.etagMatches)return null;if(condition instanceof Headers&&condition.get('If-None-Match')==='*'&&previous)return null;const value={raw:String(raw),etag:'etag-'+(++etag)};objects.set(key,value);return {etag:value.etag}}
+  get:async key=>{const value=objects.get(key);return value?{etag:value.etag,size:value.raw.byteLength,body:value.raw,text:async()=>new TextDecoder().decode(value.raw)}:null},
+  head:async key=>objects.has(key)?{etag:objects.get(key).etag,size:objects.get(key).raw.byteLength}:null,
+  put:async(key,raw,options={})=>{const previous=objects.get(key),condition=options.onlyIf;if(condition?.etagMatches&&previous?.etag!==condition.etagMatches)return null;if(condition instanceof Headers&&condition.get('If-None-Match')==='*'&&previous)return null;const value={raw:new Uint8Array(await new Response(raw).arrayBuffer()),etag:'etag-'+(++etag)};objects.set(key,value);return {etag:value.etag,size:value.raw.byteLength}}
  }};
  const route=(url,options={})=>{requests.push({url:String(url),method:options.method||'GET'});return worker.fetch(new Request(url,options),env)};
  h=await boot({practices:[practice]});try{
